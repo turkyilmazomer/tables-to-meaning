@@ -1,0 +1,1769 @@
+{
+  "promptVersion": "m5-v1",
+  "model": "claude-sonnet-5-5",
+  "databaseChecksum": "d93b5fd9d839ac3a4f36d4fbc6d54ee527c1f16aaf950297783d7006a5c198a5",
+  "repeats": 1,
+  "generatedAt": "2026-12-06T20:37:46.611085+00:00",
+  "items": [
+    {
+      "questionId": "n1",
+      "repeat": 1,
+      "condition": "Ontology",
+      "trace": {
+        "question": "What was the net revenue in 1997?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "net revenue",
+            "elementId": "metric.revenue",
+            "kind": "Metric",
+            "label": "Net Revenue"
+          }
+        ],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT {{metric:revenue}} AS net_revenue_1997 FROM \u0022Order Details\u0022 JOIN Orders ON Orders.OrderID = \u0022Order Details\u0022.OrderID WHERE strftime(\u0027%Y\u0027, Orders.OrderDate) = \u00271997\u0027",
+            "sql": "SELECT (SUM(\u0022Order Details\u0022.UnitPrice * \u0022Order Details\u0022.Quantity * (1 - \u0022Order Details\u0022.Discount))) AS net_revenue_1997 FROM \u0022Order Details\u0022 JOIN Orders ON Orders.OrderID = \u0022Order Details\u0022.OrderID WHERE strftime(\u0027%Y\u0027, Orders.OrderDate) = \u00271997\u0027",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT {{metric:revenue}} AS net_revenue_1997 FROM \u0022Order Details\u0022 JOIN Orders ON Orders.OrderID = \u0022Order Details\u0022.OrderID WHERE strftime(\u0027%Y\u0027, Orders.OrderDate) = \u00271997\u0027",
+        "sql": "SELECT (SUM(\u0022Order Details\u0022.UnitPrice * \u0022Order Details\u0022.Quantity * (1 - \u0022Order Details\u0022.Discount))) AS net_revenue_1997 FROM \u0022Order Details\u0022 JOIN Orders ON Orders.OrderID = \u0022Order Details\u0022.OrderID WHERE strftime(\u0027%Y\u0027, Orders.OrderDate) = \u00271997\u0027",
+        "metricIds": [
+          "revenue"
+        ],
+        "explanation": "Joins each order line to its order to get the order date, keeps orders placed in 1997, and computes the certified net revenue metric over those lines. The Orders table and its OrderDate column are not in the ontology provided, so their names are assumed from the standard Northwind schema.",
+        "result": {
+          "columns": [
+            "net_revenue_1997"
+          ],
+          "rows": [
+            [
+              617085.2035
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "OrderDetails",
+            "hash": "d166a7f07c9a6961"
+          },
+          {
+            "id": "metric.revenue",
+            "hash": "a5da2068a0ebc9e4"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 3928,
+          "outputTokens": 396,
+          "calls": 2,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "n1",
+      "repeat": 1,
+      "condition": "SchemaOnly",
+      "trace": {
+        "question": "What was the net revenue in 1997?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT ROUND(SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)), 2) AS net_revenue_1997 FROM Orders o JOIN \u0022Order Details\u0022 od ON od.OrderID = o.OrderID WHERE strftime(\u0027%Y\u0027, o.OrderDate) = \u00271997\u0027",
+            "sql": "SELECT ROUND(SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)), 2) AS net_revenue_1997 FROM Orders o JOIN \u0022Order Details\u0022 od ON od.OrderID = o.OrderID WHERE strftime(\u0027%Y\u0027, o.OrderDate) = \u00271997\u0027",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT ROUND(SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)), 2) AS net_revenue_1997 FROM Orders o JOIN \u0022Order Details\u0022 od ON od.OrderID = o.OrderID WHERE strftime(\u0027%Y\u0027, o.OrderDate) = \u00271997\u0027",
+        "sql": "SELECT ROUND(SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)), 2) AS net_revenue_1997 FROM Orders o JOIN \u0022Order Details\u0022 od ON od.OrderID = o.OrderID WHERE strftime(\u0027%Y\u0027, o.OrderDate) = \u00271997\u0027",
+        "metricIds": [],
+        "explanation": "Joins orders to their order details, keeps orders dated in 1997, and sums unit price times quantity after applying the discount to get net revenue.",
+        "result": {
+          "columns": [
+            "net_revenue_1997"
+          ],
+          "rows": [
+            [
+              617085.2
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2505,
+          "outputTokens": 174,
+          "calls": 1,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "n2",
+      "repeat": 1,
+      "condition": "Ontology",
+      "trace": {
+        "question": "Which three product categories had the highest net revenue?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "product categories",
+            "elementId": "Categories",
+            "kind": "Concept",
+            "label": "Product Category"
+          },
+          {
+            "text": "net revenue",
+            "elementId": "metric.revenue",
+            "kind": "Metric",
+            "label": "Net Revenue"
+          }
+        ],
+        "unlinked": [],
+        "paths": [
+          {
+            "fromClassId": "OrderDetails",
+            "toClassId": "Categories",
+            "steps": [
+              {
+                "propertyId": "OrderDetails.forProduct",
+                "fromClassId": "OrderDetails",
+                "toClassId": "Products",
+                "forward": true
+              },
+              {
+                "propertyId": "Products.inCategory",
+                "fromClassId": "Products",
+                "toClassId": "Categories",
+                "forward": true
+              }
+            ],
+            "count": 1
+          }
+        ],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT c.CategoryName AS category_name, {{metric:revenue}} AS net_revenue FROM \u0022Order Details\u0022 od JOIN Products p ON od.ProductID = p.ProductID JOIN Categories c ON p.CategoryID = c.CategoryID GROUP BY c.CategoryID, c.CategoryName ORDER BY net_revenue DESC LIMIT 3",
+            "sql": "SELECT c.CategoryName AS category_name, (SUM(od.UnitPrice * od.Quantity * (1 - od.Discount))) AS net_revenue FROM \u0022Order Details\u0022 od JOIN Products p ON od.ProductID = p.ProductID JOIN Categories c ON p.CategoryID = c.CategoryID GROUP BY c.CategoryID, c.CategoryName ORDER BY net_revenue DESC LIMIT 3",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT c.CategoryName AS category_name, {{metric:revenue}} AS net_revenue FROM \u0022Order Details\u0022 od JOIN Products p ON od.ProductID = p.ProductID JOIN Categories c ON p.CategoryID = c.CategoryID GROUP BY c.CategoryID, c.CategoryName ORDER BY net_revenue DESC LIMIT 3",
+        "sql": "SELECT c.CategoryName AS category_name, (SUM(od.UnitPrice * od.Quantity * (1 - od.Discount))) AS net_revenue FROM \u0022Order Details\u0022 od JOIN Products p ON od.ProductID = p.ProductID JOIN Categories c ON p.CategoryID = c.CategoryID GROUP BY c.CategoryID, c.CategoryName ORDER BY net_revenue DESC LIMIT 3",
+        "metricIds": [
+          "revenue"
+        ],
+        "explanation": "Joins order lines to products and categories, computes the certified net revenue metric per category, and returns the top three by revenue.",
+        "result": {
+          "columns": [
+            "category_name",
+            "net_revenue"
+          ],
+          "rows": [
+            [
+              "Beverages",
+              267868.18
+            ],
+            [
+              "Dairy Products",
+              234507.285
+            ],
+            [
+              "Confections",
+              167357.225
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "Categories",
+            "hash": "649546e88e7ec734"
+          },
+          {
+            "id": "OrderDetails",
+            "hash": "d166a7f07c9a6961"
+          },
+          {
+            "id": "OrderDetails.forProduct",
+            "hash": "3654d4ef03e5d387"
+          },
+          {
+            "id": "Products",
+            "hash": "397d758ae8e24fdc"
+          },
+          {
+            "id": "Products.inCategory",
+            "hash": "ff475d6c862f5778"
+          },
+          {
+            "id": "metric.revenue",
+            "hash": "a5da2068a0ebc9e4"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 4501,
+          "outputTokens": 246,
+          "calls": 2,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "n2",
+      "repeat": 1,
+      "condition": "SchemaOnly",
+      "trace": {
+        "question": "Which three product categories had the highest net revenue?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT c.CategoryName AS category_name, ROUND(SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)), 2) AS net_revenue FROM \u0022Order Details\u0022 od JOIN Products p ON p.ProductID = od.ProductID JOIN Categories c ON c.CategoryID = p.CategoryID GROUP BY c.CategoryID, c.CategoryName ORDER BY SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) DESC LIMIT 3",
+            "sql": "SELECT c.CategoryName AS category_name, ROUND(SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)), 2) AS net_revenue FROM \u0022Order Details\u0022 od JOIN Products p ON p.ProductID = od.ProductID JOIN Categories c ON c.CategoryID = p.CategoryID GROUP BY c.CategoryID, c.CategoryName ORDER BY SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) DESC LIMIT 3",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT c.CategoryName AS category_name, ROUND(SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)), 2) AS net_revenue FROM \u0022Order Details\u0022 od JOIN Products p ON p.ProductID = od.ProductID JOIN Categories c ON c.CategoryID = p.CategoryID GROUP BY c.CategoryID, c.CategoryName ORDER BY SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) DESC LIMIT 3",
+        "sql": "SELECT c.CategoryName AS category_name, ROUND(SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)), 2) AS net_revenue FROM \u0022Order Details\u0022 od JOIN Products p ON p.ProductID = od.ProductID JOIN Categories c ON c.CategoryID = p.CategoryID GROUP BY c.CategoryID, c.CategoryName ORDER BY SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) DESC LIMIT 3",
+        "metricIds": [],
+        "explanation": "Joins order details to products and categories, computes net revenue as unit price times quantity after discount, sums it per category, and returns the top three by revenue.",
+        "result": {
+          "columns": [
+            "category_name",
+            "net_revenue"
+          ],
+          "rows": [
+            [
+              "Beverages",
+              267868.18
+            ],
+            [
+              "Dairy Products",
+              234507.29
+            ],
+            [
+              "Confections",
+              167357.23
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2508,
+          "outputTokens": 251,
+          "calls": 1,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "n3",
+      "repeat": 1,
+      "condition": "Ontology",
+      "trace": {
+        "question": "Which employee took the most orders in 1997?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "employee",
+            "elementId": "Employees",
+            "kind": "Concept",
+            "label": "Employee"
+          },
+          {
+            "text": "took",
+            "elementId": "Orders.takenBy",
+            "kind": "Relationship",
+            "label": "takenBy"
+          },
+          {
+            "text": "orders",
+            "elementId": "Orders",
+            "kind": "Concept",
+            "label": "Order"
+          }
+        ],
+        "unlinked": [],
+        "paths": [
+          {
+            "fromClassId": "Employees",
+            "toClassId": "Orders",
+            "steps": [
+              {
+                "propertyId": "Orders.takenBy",
+                "fromClassId": "Employees",
+                "toClassId": "Orders",
+                "forward": false
+              }
+            ],
+            "count": 1
+          }
+        ],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT e.EmployeeID, e.FirstName || \u0027 \u0027 || e.LastName AS EmployeeName, COUNT(o.OrderID) AS OrderCount FROM Orders o JOIN Employees e ON o.EmployeeID = e.EmployeeID WHERE o.OrderDate \u003E= \u00271997-01-01\u0027 AND o.OrderDate \u003C \u00271998-01-01\u0027 GROUP BY e.EmployeeID, e.FirstName, e.LastName ORDER BY OrderCount DESC LIMIT 1",
+            "sql": "SELECT e.EmployeeID, e.FirstName || \u0027 \u0027 || e.LastName AS EmployeeName, COUNT(o.OrderID) AS OrderCount FROM Orders o JOIN Employees e ON o.EmployeeID = e.EmployeeID WHERE o.OrderDate \u003E= \u00271997-01-01\u0027 AND o.OrderDate \u003C \u00271998-01-01\u0027 GROUP BY e.EmployeeID, e.FirstName, e.LastName ORDER BY OrderCount DESC LIMIT 1",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT e.EmployeeID, e.FirstName || \u0027 \u0027 || e.LastName AS EmployeeName, COUNT(o.OrderID) AS OrderCount FROM Orders o JOIN Employees e ON o.EmployeeID = e.EmployeeID WHERE o.OrderDate \u003E= \u00271997-01-01\u0027 AND o.OrderDate \u003C \u00271998-01-01\u0027 GROUP BY e.EmployeeID, e.FirstName, e.LastName ORDER BY OrderCount DESC LIMIT 1",
+        "sql": "SELECT e.EmployeeID, e.FirstName || \u0027 \u0027 || e.LastName AS EmployeeName, COUNT(o.OrderID) AS OrderCount FROM Orders o JOIN Employees e ON o.EmployeeID = e.EmployeeID WHERE o.OrderDate \u003E= \u00271997-01-01\u0027 AND o.OrderDate \u003C \u00271998-01-01\u0027 GROUP BY e.EmployeeID, e.FirstName, e.LastName ORDER BY OrderCount DESC LIMIT 1",
+        "metricIds": [],
+        "explanation": "Counts orders per employee whose OrderDate falls in 1997, joining Orders to Employees through the takenBy relationship, and returns the employee with the highest count.",
+        "result": {
+          "columns": [
+            "EmployeeID",
+            "EmployeeName",
+            "OrderCount"
+          ],
+          "rows": [
+            [
+              4,
+              "Margaret Peacock",
+              81
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "Employees",
+            "hash": "7468d2ee7b306fd1"
+          },
+          {
+            "id": "Orders",
+            "hash": "514eb36a339e3900"
+          },
+          {
+            "id": "Orders.takenBy",
+            "hash": "33f6de17a67fbb23"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 4721,
+          "outputTokens": 322,
+          "calls": 2,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "n3",
+      "repeat": 1,
+      "condition": "SchemaOnly",
+      "trace": {
+        "question": "Which employee took the most orders in 1997?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT e.EmployeeID, e.FirstName || \u0027 \u0027 || e.LastName AS EmployeeName, COUNT(o.OrderID) AS OrderCount FROM Orders o JOIN Employees e ON e.EmployeeID = o.EmployeeID WHERE o.OrderDate \u003E= \u00271997-01-01\u0027 AND o.OrderDate \u003C \u00271998-01-01\u0027 GROUP BY e.EmployeeID, e.FirstName, e.LastName ORDER BY OrderCount DESC LIMIT 1",
+            "sql": "SELECT e.EmployeeID, e.FirstName || \u0027 \u0027 || e.LastName AS EmployeeName, COUNT(o.OrderID) AS OrderCount FROM Orders o JOIN Employees e ON e.EmployeeID = o.EmployeeID WHERE o.OrderDate \u003E= \u00271997-01-01\u0027 AND o.OrderDate \u003C \u00271998-01-01\u0027 GROUP BY e.EmployeeID, e.FirstName, e.LastName ORDER BY OrderCount DESC LIMIT 1",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT e.EmployeeID, e.FirstName || \u0027 \u0027 || e.LastName AS EmployeeName, COUNT(o.OrderID) AS OrderCount FROM Orders o JOIN Employees e ON e.EmployeeID = o.EmployeeID WHERE o.OrderDate \u003E= \u00271997-01-01\u0027 AND o.OrderDate \u003C \u00271998-01-01\u0027 GROUP BY e.EmployeeID, e.FirstName, e.LastName ORDER BY OrderCount DESC LIMIT 1",
+        "sql": "SELECT e.EmployeeID, e.FirstName || \u0027 \u0027 || e.LastName AS EmployeeName, COUNT(o.OrderID) AS OrderCount FROM Orders o JOIN Employees e ON e.EmployeeID = o.EmployeeID WHERE o.OrderDate \u003E= \u00271997-01-01\u0027 AND o.OrderDate \u003C \u00271998-01-01\u0027 GROUP BY e.EmployeeID, e.FirstName, e.LastName ORDER BY OrderCount DESC LIMIT 1",
+        "metricIds": [],
+        "explanation": "Counts orders per employee with an order date in 1997, joins to Employees for the name, and returns the employee with the highest count.",
+        "result": {
+          "columns": [
+            "EmployeeID",
+            "EmployeeName",
+            "OrderCount"
+          ],
+          "rows": [
+            [
+              4,
+              "Margaret Peacock",
+              81
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2507,
+          "outputTokens": 233,
+          "calls": 1,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "n4",
+      "repeat": 1,
+      "condition": "Ontology",
+      "trace": {
+        "question": "What is the average order value for each shipper?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "average order value",
+            "elementId": "metric.average-order-value",
+            "kind": "Metric",
+            "label": "Average Order Value"
+          },
+          {
+            "text": "shipper",
+            "elementId": "Shippers",
+            "kind": "Concept",
+            "label": "Shipper"
+          }
+        ],
+        "unlinked": [],
+        "paths": [
+          {
+            "fromClassId": "OrderDetails",
+            "toClassId": "Shippers",
+            "steps": [
+              {
+                "propertyId": "OrderDetails.partOfOrder",
+                "fromClassId": "OrderDetails",
+                "toClassId": "Orders",
+                "forward": true
+              },
+              {
+                "propertyId": "Orders.shippedVia",
+                "fromClassId": "Orders",
+                "toClassId": "Shippers",
+                "forward": true
+              }
+            ],
+            "count": 1
+          }
+        ],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT s.CompanyName AS shipper, {{metric:average-order-value}} AS average_order_value FROM \u0022Order Details\u0022 JOIN Orders o ON \u0022Order Details\u0022.OrderID = o.OrderID JOIN Shippers s ON o.ShipVia = s.ShipperID GROUP BY s.ShipperID, s.CompanyName ORDER BY average_order_value DESC",
+            "sql": "SELECT s.CompanyName AS shipper, (SUM(\u0022Order Details\u0022.UnitPrice * \u0022Order Details\u0022.Quantity * (1 - \u0022Order Details\u0022.Discount)) / COUNT(DISTINCT \u0022Order Details\u0022.OrderID)) AS average_order_value FROM \u0022Order Details\u0022 JOIN Orders o ON \u0022Order Details\u0022.OrderID = o.OrderID JOIN Shippers s ON o.ShipVia = s.ShipperID GROUP BY s.ShipperID, s.CompanyName ORDER BY average_order_value DESC",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT s.CompanyName AS shipper, {{metric:average-order-value}} AS average_order_value FROM \u0022Order Details\u0022 JOIN Orders o ON \u0022Order Details\u0022.OrderID = o.OrderID JOIN Shippers s ON o.ShipVia = s.ShipperID GROUP BY s.ShipperID, s.CompanyName ORDER BY average_order_value DESC",
+        "sql": "SELECT s.CompanyName AS shipper, (SUM(\u0022Order Details\u0022.UnitPrice * \u0022Order Details\u0022.Quantity * (1 - \u0022Order Details\u0022.Discount)) / COUNT(DISTINCT \u0022Order Details\u0022.OrderID)) AS average_order_value FROM \u0022Order Details\u0022 JOIN Orders o ON \u0022Order Details\u0022.OrderID = o.OrderID JOIN Shippers s ON o.ShipVia = s.ShipperID GROUP BY s.ShipperID, s.CompanyName ORDER BY average_order_value DESC",
+        "metricIds": [
+          "average-order-value"
+        ],
+        "explanation": "Joins order lines to their orders and shippers, then applies the certified average order value metric grouped by shipper.",
+        "result": {
+          "columns": [
+            "shipper",
+            "average_order_value"
+          ],
+          "rows": [
+            [
+              "United Package",
+              1636.6491840490796
+            ],
+            [
+              "Federal Shipping",
+              1503.5508549019607
+            ],
+            [
+              "Speedy Express",
+              1400.9636044176707
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "OrderDetails",
+            "hash": "d166a7f07c9a6961"
+          },
+          {
+            "id": "OrderDetails.partOfOrder",
+            "hash": "8a320bf7e3bb5fb7"
+          },
+          {
+            "id": "Orders",
+            "hash": "514eb36a339e3900"
+          },
+          {
+            "id": "Orders.shippedVia",
+            "hash": "d5e9ba65562d8cda"
+          },
+          {
+            "id": "Shippers",
+            "hash": "f24c3301099c3bd5"
+          },
+          {
+            "id": "metric.average-order-value",
+            "hash": "8191b5464bece060"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 4738,
+          "outputTokens": 247,
+          "calls": 2,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "n4",
+      "repeat": 1,
+      "condition": "SchemaOnly",
+      "trace": {
+        "question": "What is the average order value for each shipper?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT s.ShipperID AS shipper_id, s.CompanyName AS shipper_name, AVG(o.order_value) AS avg_order_value FROM Shippers s LEFT JOIN (SELECT o.OrderID, o.ShipVia, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS order_value FROM Orders o JOIN \u0022Order Details\u0022 od ON od.OrderID = o.OrderID GROUP BY o.OrderID, o.ShipVia) o ON o.ShipVia = s.ShipperID GROUP BY s.ShipperID, s.CompanyName ORDER BY avg_order_value DESC",
+            "sql": "SELECT s.ShipperID AS shipper_id, s.CompanyName AS shipper_name, AVG(o.order_value) AS avg_order_value FROM Shippers s LEFT JOIN (SELECT o.OrderID, o.ShipVia, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS order_value FROM Orders o JOIN \u0022Order Details\u0022 od ON od.OrderID = o.OrderID GROUP BY o.OrderID, o.ShipVia) o ON o.ShipVia = s.ShipperID GROUP BY s.ShipperID, s.CompanyName ORDER BY avg_order_value DESC",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT s.ShipperID AS shipper_id, s.CompanyName AS shipper_name, AVG(o.order_value) AS avg_order_value FROM Shippers s LEFT JOIN (SELECT o.OrderID, o.ShipVia, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS order_value FROM Orders o JOIN \u0022Order Details\u0022 od ON od.OrderID = o.OrderID GROUP BY o.OrderID, o.ShipVia) o ON o.ShipVia = s.ShipperID GROUP BY s.ShipperID, s.CompanyName ORDER BY avg_order_value DESC",
+        "sql": "SELECT s.ShipperID AS shipper_id, s.CompanyName AS shipper_name, AVG(o.order_value) AS avg_order_value FROM Shippers s LEFT JOIN (SELECT o.OrderID, o.ShipVia, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS order_value FROM Orders o JOIN \u0022Order Details\u0022 od ON od.OrderID = o.OrderID GROUP BY o.OrderID, o.ShipVia) o ON o.ShipVia = s.ShipperID GROUP BY s.ShipperID, s.CompanyName ORDER BY avg_order_value DESC",
+        "metricIds": [],
+        "explanation": "Computes each order\u0027s value as the sum of UnitPrice*Quantity*(1-Discount) over its details, then averages those order values per shipper via Orders.ShipVia.",
+        "result": {
+          "columns": [
+            "shipper_id",
+            "shipper_name",
+            "avg_order_value"
+          ],
+          "rows": [
+            [
+              2,
+              "United Package",
+              1636.6491840490796
+            ],
+            [
+              3,
+              "Federal Shipping",
+              1503.5508549019607
+            ],
+            [
+              1,
+              "Speedy Express",
+              1400.9636044176707
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2505,
+          "outputTokens": 305,
+          "calls": 1,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "n5",
+      "repeat": 1,
+      "condition": "Ontology",
+      "trace": {
+        "question": "How many orders are still open?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "orders",
+            "elementId": "Orders",
+            "kind": "Concept",
+            "label": "Order"
+          }
+        ],
+        "unlinked": [
+          {
+            "text": "still open",
+            "essential": true
+          }
+        ],
+        "paths": [],
+        "attempts": [],
+        "sqlTemplate": null,
+        "sql": null,
+        "metricIds": [],
+        "explanation": null,
+        "result": null,
+        "outcome": "NotCovered",
+        "message": null,
+        "elements": [
+          {
+            "id": "Orders",
+            "hash": "514eb36a339e3900"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2811,
+          "outputTokens": 48,
+          "calls": 1,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "n5",
+      "repeat": 1,
+      "condition": "SchemaOnly",
+      "trace": {
+        "question": "How many orders are still open?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT COUNT(*) AS open_orders FROM Orders WHERE ShippedDate IS NULL",
+            "sql": "SELECT COUNT(*) AS open_orders FROM Orders WHERE ShippedDate IS NULL",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT COUNT(*) AS open_orders FROM Orders WHERE ShippedDate IS NULL",
+        "sql": "SELECT COUNT(*) AS open_orders FROM Orders WHERE ShippedDate IS NULL",
+        "metricIds": [],
+        "explanation": "The schema has no explicit status column, so an order is treated as open when it has not shipped yet (ShippedDate is NULL). The query counts those orders.",
+        "result": {
+          "columns": [
+            "open_orders"
+          ],
+          "rows": [
+            [
+              21
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2501,
+          "outputTokens": 101,
+          "calls": 1,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "n6",
+      "repeat": 1,
+      "condition": "Ontology",
+      "trace": {
+        "question": "Which suppliers provide products in the Seafood category?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "suppliers",
+            "elementId": "Suppliers",
+            "kind": "Concept",
+            "label": "Supplier"
+          },
+          {
+            "text": "provide",
+            "elementId": "Products.suppliedBy",
+            "kind": "Relationship",
+            "label": "suppliedBy"
+          },
+          {
+            "text": "products",
+            "elementId": "Products",
+            "kind": "Concept",
+            "label": "Product"
+          },
+          {
+            "text": "Seafood category",
+            "elementId": "Categories",
+            "kind": "Concept",
+            "label": "Product Category"
+          }
+        ],
+        "unlinked": [],
+        "paths": [
+          {
+            "fromClassId": "Suppliers",
+            "toClassId": "Products",
+            "steps": [
+              {
+                "propertyId": "Products.suppliedBy",
+                "fromClassId": "Suppliers",
+                "toClassId": "Products",
+                "forward": false
+              }
+            ],
+            "count": 1
+          },
+          {
+            "fromClassId": "Suppliers",
+            "toClassId": "Categories",
+            "steps": [
+              {
+                "propertyId": "Products.suppliedBy",
+                "fromClassId": "Suppliers",
+                "toClassId": "Products",
+                "forward": false
+              },
+              {
+                "propertyId": "Products.inCategory",
+                "fromClassId": "Products",
+                "toClassId": "Categories",
+                "forward": true
+              }
+            ],
+            "count": 1
+          }
+        ],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT DISTINCT s.SupplierID, s.CompanyName AS SupplierName FROM Suppliers s JOIN Products p ON p.SupplierID = s.SupplierID JOIN Categories c ON p.CategoryID = c.CategoryID WHERE c.CategoryName = \u0027Seafood\u0027 ORDER BY s.CompanyName",
+            "sql": "SELECT DISTINCT s.SupplierID, s.CompanyName AS SupplierName FROM Suppliers s JOIN Products p ON p.SupplierID = s.SupplierID JOIN Categories c ON p.CategoryID = c.CategoryID WHERE c.CategoryName = \u0027Seafood\u0027 ORDER BY s.CompanyName",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT DISTINCT s.SupplierID, s.CompanyName AS SupplierName FROM Suppliers s JOIN Products p ON p.SupplierID = s.SupplierID JOIN Categories c ON p.CategoryID = c.CategoryID WHERE c.CategoryName = \u0027Seafood\u0027 ORDER BY s.CompanyName",
+        "sql": "SELECT DISTINCT s.SupplierID, s.CompanyName AS SupplierName FROM Suppliers s JOIN Products p ON p.SupplierID = s.SupplierID JOIN Categories c ON p.CategoryID = c.CategoryID WHERE c.CategoryName = \u0027Seafood\u0027 ORDER BY s.CompanyName",
+        "metricIds": [],
+        "explanation": "Joins suppliers to their products and the products\u0027 categories, keeping those in the Seafood category, and returns each supplier once.",
+        "result": {
+          "columns": [
+            "SupplierID",
+            "SupplierName"
+          ],
+          "rows": [
+            [
+              27,
+              "Escargots Nouveaux"
+            ],
+            [
+              21,
+              "Lyngbysild"
+            ],
+            [
+              6,
+              "Mayumi\u0027s"
+            ],
+            [
+              19,
+              "New England Seafood Cannery"
+            ],
+            [
+              13,
+              "Nord-Ost-Fisch Handelsgesellschaft mbH"
+            ],
+            [
+              7,
+              "Pavlova, Ltd."
+            ],
+            [
+              17,
+              "Svensk Sj\u00F6f\u00F6da AB"
+            ],
+            [
+              4,
+              "Tokyo Traders"
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "Categories",
+            "hash": "649546e88e7ec734"
+          },
+          {
+            "id": "Products",
+            "hash": "397d758ae8e24fdc"
+          },
+          {
+            "id": "Products.inCategory",
+            "hash": "ff475d6c862f5778"
+          },
+          {
+            "id": "Products.suppliedBy",
+            "hash": "7e2a49fbc1db1d5f"
+          },
+          {
+            "id": "Suppliers",
+            "hash": "592e6f112fde4530"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 4523,
+          "outputTokens": 275,
+          "calls": 2,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "n6",
+      "repeat": 1,
+      "condition": "SchemaOnly",
+      "trace": {
+        "question": "Which suppliers provide products in the Seafood category?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT DISTINCT s.SupplierID, s.CompanyName AS SupplierName FROM Suppliers s JOIN Products p ON p.SupplierID = s.SupplierID JOIN Categories c ON c.CategoryID = p.CategoryID WHERE c.CategoryName = \u0027Seafood\u0027 ORDER BY s.CompanyName",
+            "sql": "SELECT DISTINCT s.SupplierID, s.CompanyName AS SupplierName FROM Suppliers s JOIN Products p ON p.SupplierID = s.SupplierID JOIN Categories c ON c.CategoryID = p.CategoryID WHERE c.CategoryName = \u0027Seafood\u0027 ORDER BY s.CompanyName",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT DISTINCT s.SupplierID, s.CompanyName AS SupplierName FROM Suppliers s JOIN Products p ON p.SupplierID = s.SupplierID JOIN Categories c ON c.CategoryID = p.CategoryID WHERE c.CategoryName = \u0027Seafood\u0027 ORDER BY s.CompanyName",
+        "sql": "SELECT DISTINCT s.SupplierID, s.CompanyName AS SupplierName FROM Suppliers s JOIN Products p ON p.SupplierID = s.SupplierID JOIN Categories c ON c.CategoryID = p.CategoryID WHERE c.CategoryName = \u0027Seafood\u0027 ORDER BY s.CompanyName",
+        "metricIds": [],
+        "explanation": "Joins Suppliers to Products and Categories, filters to the Seafood category, and returns each distinct supplier once with its name.",
+        "result": {
+          "columns": [
+            "SupplierID",
+            "SupplierName"
+          ],
+          "rows": [
+            [
+              27,
+              "Escargots Nouveaux"
+            ],
+            [
+              21,
+              "Lyngbysild"
+            ],
+            [
+              6,
+              "Mayumi\u0027s"
+            ],
+            [
+              19,
+              "New England Seafood Cannery"
+            ],
+            [
+              13,
+              "Nord-Ost-Fisch Handelsgesellschaft mbH"
+            ],
+            [
+              7,
+              "Pavlova, Ltd."
+            ],
+            [
+              17,
+              "Svensk Sj\u00F6f\u00F6da AB"
+            ],
+            [
+              4,
+              "Tokyo Traders"
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2510,
+          "outputTokens": 178,
+          "calls": 1,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "n7",
+      "repeat": 1,
+      "condition": "Ontology",
+      "trace": {
+        "question": "In which regions are the territories Robert King covers?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "regions",
+            "elementId": "Regions",
+            "kind": "Concept",
+            "label": "Region"
+          },
+          {
+            "text": "territories",
+            "elementId": "Territories",
+            "kind": "Concept",
+            "label": "Sales Territory"
+          },
+          {
+            "text": "covers",
+            "elementId": "Employees.covers",
+            "kind": "Relationship",
+            "label": "covers"
+          }
+        ],
+        "unlinked": [],
+        "paths": [
+          {
+            "fromClassId": "Regions",
+            "toClassId": "Territories",
+            "steps": [
+              {
+                "propertyId": "Territories.inRegion",
+                "fromClassId": "Regions",
+                "toClassId": "Territories",
+                "forward": false
+              }
+            ],
+            "count": 1
+          },
+          {
+            "fromClassId": "Regions",
+            "toClassId": "Employees",
+            "steps": [
+              {
+                "propertyId": "Territories.inRegion",
+                "fromClassId": "Regions",
+                "toClassId": "Territories",
+                "forward": false
+              },
+              {
+                "propertyId": "Employees.covers",
+                "fromClassId": "Territories",
+                "toClassId": "Employees",
+                "forward": false
+              }
+            ],
+            "count": 1
+          }
+        ],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT DISTINCT r.RegionDescription AS Region FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027",
+            "sql": "SELECT DISTINCT r.RegionDescription AS Region FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT DISTINCT r.RegionDescription AS Region FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027",
+        "sql": "SELECT DISTINCT r.RegionDescription AS Region FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027",
+        "metricIds": [],
+        "explanation": "Finds the employee Robert King, follows the territories he covers through EmployeeTerritories, and returns the distinct regions of those territories.",
+        "result": {
+          "columns": [
+            "Region"
+          ],
+          "rows": [
+            [
+              "Western"
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "Employees",
+            "hash": "7468d2ee7b306fd1"
+          },
+          {
+            "id": "Employees.covers",
+            "hash": "f5a5cf49bcb7d098"
+          },
+          {
+            "id": "Regions",
+            "hash": "9e3a558bb6aa81b7"
+          },
+          {
+            "id": "Territories",
+            "hash": "fc295bcb31e6c55b"
+          },
+          {
+            "id": "Territories.inRegion",
+            "hash": "6afce8444df2de4f"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 4523,
+          "outputTokens": 274,
+          "calls": 2,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "n7",
+      "repeat": 1,
+      "condition": "SchemaOnly",
+      "trace": {
+        "question": "In which regions are the territories Robert King covers?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT DISTINCT r.RegionID, r.RegionDescription AS RegionName FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027 ORDER BY r.RegionDescription",
+            "sql": "SELECT DISTINCT r.RegionID, r.RegionDescription AS RegionName FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027 ORDER BY r.RegionDescription",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT DISTINCT r.RegionID, r.RegionDescription AS RegionName FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027 ORDER BY r.RegionDescription",
+        "sql": "SELECT DISTINCT r.RegionID, r.RegionDescription AS RegionName FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027 ORDER BY r.RegionDescription",
+        "metricIds": [],
+        "explanation": "Finds employee Robert King, follows his territory assignments to the territories and then to their regions, returning the distinct regions.",
+        "result": {
+          "columns": [
+            "RegionID",
+            "RegionName"
+          ],
+          "rows": [
+            [
+              2,
+              "Western"
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2508,
+          "outputTokens": 217,
+          "calls": 1,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "n-x1",
+      "repeat": 1,
+      "condition": "Ontology",
+      "trace": {
+        "question": "What was the profit margin per product?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "product",
+            "elementId": "Products",
+            "kind": "Concept",
+            "label": "Product"
+          }
+        ],
+        "unlinked": [
+          {
+            "text": "profit margin",
+            "essential": true
+          }
+        ],
+        "paths": [],
+        "attempts": [],
+        "sqlTemplate": null,
+        "sql": null,
+        "metricIds": [],
+        "explanation": null,
+        "result": null,
+        "outcome": "NotCovered",
+        "message": null,
+        "elements": [
+          {
+            "id": "Products",
+            "hash": "397d758ae8e24fdc"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2813,
+          "outputTokens": 48,
+          "calls": 1,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "n-x1",
+      "repeat": 1,
+      "condition": "SchemaOnly",
+      "trace": {
+        "question": "What was the profit margin per product?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT p.ProductID, p.ProductName, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS total_revenue, SUM(p.UnitPrice * od.Quantity) AS reference_cost, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) - SUM(p.UnitPrice * od.Quantity) AS profit FROM Products p JOIN \u0022Order Details\u0022 od ON od.ProductID = p.ProductID GROUP BY p.ProductID, p.ProductName ORDER BY p.ProductName",
+            "sql": "SELECT p.ProductID, p.ProductName, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS total_revenue, SUM(p.UnitPrice * od.Quantity) AS reference_cost, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) - SUM(p.UnitPrice * od.Quantity) AS profit FROM Products p JOIN \u0022Order Details\u0022 od ON od.ProductID = p.ProductID GROUP BY p.ProductID, p.ProductName ORDER BY p.ProductName",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT p.ProductID, p.ProductName, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS total_revenue, SUM(p.UnitPrice * od.Quantity) AS reference_cost, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) - SUM(p.UnitPrice * od.Quantity) AS profit FROM Products p JOIN \u0022Order Details\u0022 od ON od.ProductID = p.ProductID GROUP BY p.ProductID, p.ProductName ORDER BY p.ProductName",
+        "sql": "SELECT p.ProductID, p.ProductName, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS total_revenue, SUM(p.UnitPrice * od.Quantity) AS reference_cost, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) - SUM(p.UnitPrice * od.Quantity) AS profit FROM Products p JOIN \u0022Order Details\u0022 od ON od.ProductID = p.ProductID GROUP BY p.ProductID, p.ProductName ORDER BY p.ProductName",
+        "metricIds": [],
+        "explanation": "The schema has no cost column, so this is an approximation. Per product it compares discounted revenue from Order Details against the product\u0027s catalog UnitPrice times quantity sold, which stands in for cost. The difference between the two is shown as profit.",
+        "result": {
+          "columns": [
+            "ProductID",
+            "ProductName",
+            "total_revenue",
+            "reference_cost",
+            "profit"
+          ],
+          "rows": [
+            [
+              17,
+              "Alice Mutton",
+              32698.38,
+              38142,
+              -5443.619999999999
+            ],
+            [
+              3,
+              "Aniseed Syrup",
+              3044,
+              3280,
+              -236
+            ],
+            [
+              40,
+              "Boston Crab Meat",
+              17910.63,
+              20295.2,
+              -2384.5699999999997
+            ],
+            [
+              60,
+              "Camembert Pierrot",
+              46825.48,
+              53618,
+              -6792.519999999997
+            ],
+            [
+              18,
+              "Carnarvon Tigers",
+              29171.875,
+              33687.5,
+              -4515.625
+            ],
+            [
+              1,
+              "Chai",
+              12788.1,
+              14904,
+              -2115.8999999999996
+            ],
+            [
+              2,
+              "Chang",
+              16355.96,
+              20083,
+              -3727.040000000001
+            ],
+            [
+              39,
+              "Chartreuse verte",
+              12294.54,
+              14274,
+              -1979.4599999999991
+            ],
+            [
+              4,
+              "Chef Anton\u0027s Cajun Seasoning",
+              8567.9,
+              9966,
+              -1398.1000000000004
+            ],
+            [
+              5,
+              "Chef Anton\u0027s Gumbo Mix",
+              5347.2,
+              6362.3,
+              -1015.1000000000004
+            ],
+            [
+              48,
+              "Chocolade",
+              1368.7125,
+              1759.5,
+              -390.7874999999999
+            ],
+            [
+              38,
+              "C\u00F4te de Blaye",
+              141396.735,
+              164160.5,
+              -22763.765000000014
+            ],
+            [
+              58,
+              "Escargots de Bourgogne",
+              5881.675,
+              7075.5,
+              -1193.8249999999998
+            ],
+            [
+              52,
+              "Filo Mix",
+              3232.95,
+              3500,
+              -267.0500000000002
+            ],
+            [
+              71,
+              "Flotemysost",
+              19551.025,
+              22725.5,
+              -3174.4749999999985
+            ],
+            [
+              33,
+              "Geitost",
+              1648.125,
+              1887.5,
+              -239.375
+            ],
+            [
+              15,
+              "Genen Shouyu",
+              1784.825,
+              1891,
+              -106.17499999999995
+            ],
+            [
+              56,
+              "Gnocchi di nonna Alice",
+              42593.06,
+              47994,
+              -5400.940000000002
+            ],
+            [
+              31,
+              "Gorgonzola Telino",
+              14920.875,
+              17462.5,
+              -2541.625
+            ],
+            [
+              6,
+              "Grandma\u0027s Boysenberry Spread",
+              7137,
+              7525,
+              -388
+            ],
+            [
+              37,
+              "Gravad lax",
+              2688.4,
+              3250,
+              -561.5999999999999
+            ],
+            [
+              24,
+              "Guaran\u00E1 Fant\u00E1stica",
+              4504.365,
+              5062.5,
+              -558.1350000000002
+            ],
+            [
+              69,
+              "Gudbrandsdalsost",
+              21942.36,
+              25704,
+              -3761.6399999999994
+            ],
+            [
+              44,
+              "Gula Malacca",
+              9915.945,
+              11689.449999999999,
+              -1773.5049999999992
+            ],
+            [
+              26,
+              "Gumb\u00E4r Gummib\u00E4rchen",
+              19849.1445,
+              23516.19,
+              -3667.0455
+            ],
+            [
+              22,
+              "Gustaf\u0027s Kn\u00E4ckebr\u00F6d",
+              7122.36,
+              7308,
+              -185.64000000000033
+            ],
+            [
+              10,
+              "Ikura",
+              20867.34,
+              23002,
+              -2134.66
+            ],
+            [
+              36,
+              "Inlagd Sill",
+              13458.46,
+              15295,
+              -1836.5400000000009
+            ],
+            [
+              43,
+              "Ipoh Coffee",
+              23526.7,
+              26680,
+              -3153.2999999999993
+            ],
+            [
+              41,
+              "Jack\u0027s New England Clam Chowder",
+              8680.345,
+              9466.65,
+              -786.3050000000003
+            ],
+            [
+              13,
+              "Konbu",
+              4960.44,
+              5346,
+              -385.5600000000004
+            ],
+            [
+              76,
+              "Lakkalik\u00F6\u00F6ri",
+              15760.44,
+              17658,
+              -1897.5599999999995
+            ],
+            [
+              67,
+              "Laughing Lumberjack Lager",
+              2396.8,
+              2576,
+              -179.19999999999982
+            ],
+            [
+              74,
+              "Longlife Tofu",
+              2432.5,
+              2970,
+              -537.5
+            ],
+            [
+              65,
+              "Louisiana Fiery Hot Pepper Sauce",
+              13869.89,
+              15682.25,
+              -1812.3600000000006
+            ],
+            [
+              66,
+              "Louisiana Hot Spiced Okra",
+              3383,
+              4063,
+              -680
+            ],
+            [
+              51,
+              "Manjimup Dried Apples",
+              41819.65,
+              46958,
+              -5138.3499999999985
+            ],
+            [
+              32,
+              "Mascarpone Fabioli",
+              8404.16,
+              9504,
+              -1099.8400000000001
+            ],
+            [
+              49,
+              "Maxilaku",
+              9244.6,
+              10400,
+              -1155.3999999999996
+            ],
+            [
+              9,
+              "Mishi Kobe Niku",
+              7226.5,
+              9215,
+              -1988.5
+            ],
+            [
+              72,
+              "Mozzarella di Giovanni",
+              24900.13,
+              28048.8,
+              -3148.6699999999983
+            ],
+            [
+              30,
+              "Nord-Ost Matjeshering",
+              13424.1975,
+              15844.68,
+              -2420.4825
+            ],
+            [
+              8,
+              "Northwoods Cranberry Sauce",
+              12772,
+              14880,
+              -2108
+            ],
+            [
+              25,
+              "NuNuCa Nu\u00DF-Nougat-Creme",
+              3704.4,
+              4452,
+              -747.5999999999999
+            ],
+            [
+              77,
+              "Original Frankfurter gr\u00FCne So\u00DFe",
+              9171.63,
+              10283,
+              -1111.3700000000008
+            ],
+            [
+              70,
+              "Outback Lager",
+              10672.65,
+              12255,
+              -1582.3500000000004
+            ],
+            [
+              16,
+              "Pavlova",
+              17215.7755,
+              20207.1,
+              -2991.324499999999
+            ],
+            [
+              53,
+              "Perth Pasties",
+              20574.17,
+              23681.6,
+              -3107.4300000000003
+            ],
+            [
+              55,
+              "P\u00E2t\u00E9 chinois",
+              17426.4,
+              21672,
+              -4245.5999999999985
+            ],
+            [
+              11,
+              "Queso Cabrales",
+              12901.77,
+              14826,
+              -1924.2299999999996
+            ],
+            [
+              12,
+              "Queso Manchego La Pastora",
+              12257.66,
+              13072,
+              -814.3400000000001
+            ],
+            [
+              59,
+              "Raclette Courdavault",
+              71155.7,
+              82280,
+              -11124.300000000003
+            ],
+            [
+              57,
+              "Ravioli Angelo",
+              7661.55,
+              8463,
+              -801.4499999999998
+            ],
+            [
+              75,
+              "Rh\u00F6nbr\u00E4u Klosterbier",
+              8177.49,
+              8951.25,
+              -773.7600000000002
+            ],
+            [
+              45,
+              "Rogede sild",
+              4338.175,
+              4826,
+              -487.8249999999998
+            ],
+            [
+              73,
+              "R\u00F6d Kaviar",
+              3997.2,
+              4395,
+              -397.8000000000002
+            ],
+            [
+              28,
+              "R\u00F6ssle Sauerkraut",
+              25696.64,
+              29184,
+              -3487.3600000000006
+            ],
+            [
+              34,
+              "Sasquatch Ale",
+              6350.4,
+              7084,
+              -733.6000000000004
+            ],
+            [
+              27,
+              "Schoggi Schokolade",
+              15099.875,
+              16023.5,
+              -923.625
+            ],
+            [
+              68,
+              "Scottish Longbreads",
+              8714,
+              9987.5,
+              -1273.5
+            ],
+            [
+              42,
+              "Singaporean Hokkien Fried Mee",
+              8575,
+              9758,
+              -1183
+            ],
+            [
+              20,
+              "Sir Rodney\u0027s Marmalade",
+              22563.36,
+              25353,
+              -2789.6399999999994
+            ],
+            [
+              21,
+              "Sir Rodney\u0027s Scones",
+              9104,
+              10160,
+              -1056
+            ],
+            [
+              61,
+              "Sirop d\u0027\u00E9rable",
+              14352.6,
+              17185.5,
+              -2832.8999999999996
+            ],
+            [
+              46,
+              "Spegesild",
+              5883,
+              6576,
+              -693
+            ],
+            [
+              35,
+              "Steeleye Stout",
+              13644,
+              15894,
+              -2250
+            ],
+            [
+              62,
+              "Tarte au sucre",
+              47234.97,
+              53391.9,
+              -6156.93
+            ],
+            [
+              19,
+              "Teatime Chocolate Biscuits",
+              5862.62,
+              6651.599999999999,
+              -788.9799999999996
+            ],
+            [
+              29,
+              "Th\u00FCringer Rostbratwurst",
+              80368.672,
+              92347.34000000001,
+              -11978.668000000005
+            ],
+            [
+              14,
+              "Tofu",
+              7991.49,
+              9393,
+              -1401.5100000000002
+            ],
+            [
+              54,
+              "Tourti\u00E8re",
+              4728.2375,
+              5624.75,
+              -896.5124999999998
+            ],
+            [
+              23,
+              "Tunnbr\u00F6d",
+              4601.7,
+              5220,
+              -618.3000000000002
+            ],
+            [
+              7,
+              "Uncle Bob\u0027s Organic Dried Pears",
+              22044.3,
+              22890,
+              -845.7000000000007
+            ],
+            [
+              50,
+              "Valkoinen suklaa",
+              3437.6875,
+              3818.75,
+              -381.0625
+            ],
+            [
+              63,
+              "Vegie-spread",
+              16701.095,
+              19535.5,
+              -2834.404999999999
+            ],
+            [
+              64,
+              "Wimmers gute Semmelkn\u00F6del",
+              21957.9675,
+              24605,
+              -2647.032500000001
+            ],
+            [
+              47,
+              "Zaanse koeken",
+              3958.08,
+              4607.5,
+              -649.4200000000001
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2503,
+          "outputTokens": 296,
+          "calls": 1,
+          "promptVersion": "m5-v1"
+        }
+      }
+    }
+  ]
+}

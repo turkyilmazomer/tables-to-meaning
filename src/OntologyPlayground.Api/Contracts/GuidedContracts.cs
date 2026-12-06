@@ -175,6 +175,8 @@ public sealed record StepCounterDto(CounterBasis Basis, int Matched, int Compare
 /// <param name="FirstAnswerMatched">Whether the scored first answer matched.</param>
 /// <param name="Reveal">Suggestion and notes (only once answered or skipped).</param>
 /// <param name="Metric">Metric facts (step 4).</param>
+/// <param name="Mark">How a change in an earlier step affected this item.</param>
+/// <param name="Impact">After a change in a completed step: what it did to later items.</param>
 public sealed record StepItemDto(
     string TargetId,
     GuidedItemKind Kind,
@@ -184,7 +186,9 @@ public sealed record StepItemDto(
     DecisionValueDto? Answer,
     bool? FirstAnswerMatched,
     ItemRevealDto? Reveal,
-    MetricFactsDto? Metric)
+    MetricFactsDto? Metric,
+    ImpactMark? Mark = null,
+    IReadOnlyList<ImpactMark>? Impact = null)
 {
     /// <summary>Maps an item view.</summary>
     /// <param name="item">The item.</param>
@@ -198,7 +202,9 @@ public sealed record StepItemDto(
         item.Answer is null ? null : DecisionValueDto.From(item.Answer),
         item.FirstAnswerMatched,
         item.Reveal is null ? null : ItemRevealDto.From(item.Reveal),
-        item.Metric is null ? null : MetricFactsDto.From(item.Metric));
+        item.Metric is null ? null : MetricFactsDto.From(item.Metric),
+        item.Mark,
+        item.Impact);
 }
 
 /// <summary>What a metric card shows before the answer.</summary>

@@ -195,3 +195,35 @@ describe('DecisionCard', () => {
     expect(onSubmit).toHaveBeenCalledWith({ name: { label: 'Flight', description: null, synonyms: [], columnLabels: { DEP_STN: 'Departure airport' } } });
   });
 });
+
+describe('DecisionCard in a completed step', () => {
+  it('shows the mark, lets the user keep the decision and lists what a change affected', async () => {
+    const onDismiss = vi.fn();
+    const item: StepItem = {
+      ...tableItem,
+      status: 'decided',
+      answer: { ...none, role: 'concept' },
+      mark: { step: 'classifyTables', targetId: 'PlaylistTrack', kind: 'review', reason: 'roleChanged', causeStep: 'classifyTables', causeTargetId: 'Track' },
+    };
+    render(
+      <DecisionCard
+        step="classifyTables"
+        item={item}
+        editable
+        completed
+        busy={false}
+        error={null}
+        impact={[{ step: 'nameConcepts', targetId: 'Track', kind: 'updated', reason: 'labelChanged', causeStep: 'nameConcepts', causeTargetId: 'Track' }]}
+        onSubmit={vi.fn()}
+        onSkip={vi.fn()}
+        onDismiss={onDismiss}
+      />,
+    );
+
+    expect(screen.getByText(/review: Track was classified differently/)).toBeInTheDocument();
+    expect(screen.getByText('This step is completed. Changing this answer recomputes the later steps.')).toBeInTheDocument();
+    expect(screen.getByText('This change affected later steps:')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Still correct' }));
+    expect(onDismiss).toHaveBeenCalledOnce();
+  });
+});

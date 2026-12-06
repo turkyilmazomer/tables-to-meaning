@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { checkMetric, type MetricFacts } from './api/guided';
+import { checkMetric, submitDecision, type MetricFacts } from './api/guided';
+import type { BreakRequest, DecisionChange } from './api/query';
 import type { Sample } from './api/types';
 import { AiPanel } from './components/AiPanel';
+import { AnswerCard, useStages } from './components/AnswerCard';
+import { BreakCard } from './components/BreakCard';
+import { BreakItPanel, type BreakTarget } from './components/BreakItPanel';
 import { ApiStatus } from './components/ApiStatus';
 import { DecisionCard, NewMetricCard } from './components/DecisionCard';
 import { DetailPanel } from './components/DetailPanel';
@@ -9,15 +13,18 @@ import { GraphPanel, type GraphView } from './components/GraphPanel';
 import { KnowledgeGraphPanel } from './components/KnowledgeGraphPanel';
 import { PipelinePanel } from './components/PipelinePanel';
 import { QueryBar } from './components/QueryBar';
+import { QueryPanel } from './components/QueryPanel';
 import { StepBar } from './components/StepBar';
 import { StepPanel } from './components/StepPanel';
 import { WhyPanel } from './components/WhyPanel';
 import { edgeIdsForItem } from './graph/toCytoscapeElements';
+import { decisionOf, pathHighlights } from './guided/queryFormat';
 import { t } from './i18n';
-import { newMetricTarget, useGuided } from './state/useGuided';
+import { decisionSteps, newMetricTarget, useGuided } from './state/useGuided';
 import { useInstances, useWhy } from './state/useInferences';
 import { useKnowledgeGraph } from './state/useKnowledgeGraph';
 import { useLlm } from './state/useLlm';
+import { useQueries } from './state/useQueries';
 import { useSamples } from './state/useSamples';
 import { sessionIdFromHash, useSession } from './state/useSession';
 
@@ -43,6 +50,13 @@ export function App() {
   const instancesAvailable = knowledgeGraph.state?.status === 'completed' && knowledgeGraph.quality !== null;
   const { instances } = useInstances(sessionId, selectedClassId, instancesAvailable && graphView === 'instances');
   const why = useWhy(sessionId, whyTripleId);
+  const queriesAvailable = guided.overview?.steps.some((candidate) => candidate.step === 'defineMetrics' && candidate.status === 'completed') ?? false;
+  const queries = useQueries(sessionId, queriesAvailable);
+  const answer = queries.answer;
+  const { stage, replay } = useStages(answer ? `${answer.id}:${answer.askedAt}` : '');
+  const [breakTarget, setBreakTarget] = useState<BreakTarget | null>(null);
+  const [breakAskedId, setBreakAskedId] = useState<string | null>(null);
+  const [breakRun, setBreakRun] = useState<{ request: BreakRequest; changes: DecisionChange[] } | null>(null);
   const onCheck = useCallback((grain: string, expression: string) => (sessionId ? checkMetric(sessionId, grain, expression) : Promise.reject(new Error(t('session.expired')))), [sessionId]);
   const metricFacts = useMemo<MetricFacts>(() => {
     const tables = (state.ontology?.classes ?? []).map((ontClass) => ({
@@ -77,7 +91,36 @@ export function App() {
   const item = guided.selectedItem;
   const itemClassId =
     item?.table && state.ontology ? (state.ontology.classes.find((candidate) => candidate.sourceTable === item.targetId)?.id ?? null) : null;
-  const highlightedEdgeIds = item && step?.step === 'defineRelationships' && state.ontology ? edgeIdsForItem(state.ontology, item.targetId) : [];
+  const traceHighlights = step?.step === 'askQuestions' && answer && stage >= 2 ? pathHighlights(answer.ontology.trace.paths) : null;
+  const highlightedEdgeIds =
+    traceHighlights?.edgeIds ?? (item && step?.step === 'defineRelationships' && state.ontology ? edgeIdsForItem(state.ontology, item.targetId) : []);
+  const editableCompleted = step?.status === 'completed' && decisionSteps.includes(step.step);
+
+  const runBreak = (request: BreakRequest, changes: DecisionChange[]) => {
+    setBreakRun({ request, changes });
+    void queries.runBreak(request);
+  };
+  const startBreak = (target: BreakTarget) => {
+    queries.clearBreak();
+    setBreakTarget(target);
+    if (target.kind === 'scenario') {
+      const scenario = queries.questions?.scenarios.find((candidate) => candidate.id === target.scenarioId);
+      runBreak({ questionId: target.questionId, scenarioId: target.scenarioId }, scenario?.changes ?? []);
+    }
+  };
+  const keepBreak = async () => {
+    if (!sessionId || !breakRun) return;
+    for (const change of breakRun.changes) await submitDecision(sessionId, change.step, change.targetId, change.value);
+    refreshOntology();
+    await guided.reload();
+    await queries.reload();
+    queries.clearBreak();
+    setBreakTarget(null);
+  };
+  const askFromBar = (question: string) => {
+    guided.selectStep('askQuestions');
+    void queries.ask({ question, ablation: true });
+  };
 
   const selectClass = (classId: string | null) => {
     const sourceTable = state.ontology?.classes.find((candidate) => candidate.id === classId)?.sourceTable;
@@ -96,7 +139,33 @@ export function App() {
     guided.overview && step ? (
       <>
         <StepBar overview={guided.overview} viewedStep={step.step} onSelect={guided.selectStep} />
-        <StepPanel
+        {step.step === 'askQuestions' && (
+          <QueryPanel
+            questions={queries.questions}
+            selectedAnswerId={answer?.id ?? null}
+            busy={queries.busy}
+            error={queries.error}
+            apiKey={queries.apiKey}
+            canContinue={step.status === 'current'}
+            onApiKey={queries.setApiKey}
+            onAsk={(request) => void queries.ask(request)}
+            onShowAnswer={queries.showAnswer}
+            onContinue={() => void guided.complete()}
+          />
+        )}
+        {step.step === 'breakIt' && (
+          <BreakItPanel
+            questions={queries.questions}
+            ontology={state.ontology}
+            selectedAskedId={breakAskedId}
+            busy={queries.busy}
+            error={queries.error}
+            onSelectAsked={setBreakAskedId}
+            onRun={startBreak}
+          />
+        )}
+        {decisionSteps.includes(step.step) && (
+          <StepPanel
           step={step}
           selectedTarget={item?.targetId ?? null}
           busy={guided.busy}
@@ -112,7 +181,7 @@ export function App() {
             guided.selectItem(newMetricTarget);
           }}
         />
-        {guided.overview.currentStep === 'askQuestions' && <p className="panel__hint">{t('step.later')}</p>}
+        )}
         {sessionId && <KnowledgeGraphPanel sessionId={sessionId} state={knowledgeGraph.state} quality={knowledgeGraph.quality} error={knowledgeGraph.error} />}
         {llm.status && (
           <AiPanel
@@ -136,11 +205,14 @@ export function App() {
       <DecisionCard
         step={step.step}
         item={item}
-        editable={step.status === 'current'}
+        editable={step.status === 'current' || editableCompleted}
+        completed={editableCompleted}
+        impact={guided.lastImpact}
         busy={guided.busy}
         error={guided.error}
-        onSubmit={(answer) => void guided.decide(answer)}
+        onSubmit={(value) => void guided.decide(value)}
         onSkip={() => void guided.skip()}
+        onDismiss={() => void guided.dismiss()}
         onCheck={onCheck}
       />
     ) : null;
@@ -167,7 +239,45 @@ export function App() {
       }}
     />
   ) : null;
-  const card = whyCard ?? newMetricCard ?? decisionCard;
+  const answerCard =
+    step?.step === 'askQuestions' && answer ? (
+      <AnswerCard
+        answer={answer}
+        ontology={state.ontology}
+        busy={queries.busy}
+        stage={stage}
+        onReplay={replay}
+        onAskAgain={() => {
+          if (answer.questionId) void queries.ask({ questionId: answer.questionId, ablation: true, regenerate: true });
+        }}
+        onClose={queries.closeAnswer}
+      />
+    ) : null;
+  const breakEdit = breakTarget?.kind === 'edit' ? decisionOf(state.ontology, breakTarget.elementId) : null;
+  const breakTitle = queries.broken?.question ?? queries.questions?.history.find((candidate) => candidate.id === breakAskedId)?.question ?? t('guidedStep.breakIt');
+  const breakCard =
+    step?.step === 'breakIt' && sessionId && breakTarget ? (
+      <BreakCard
+        sessionId={sessionId}
+        ontology={state.ontology}
+        title={breakTitle}
+        edit={breakEdit}
+        result={queries.broken}
+        busy={queries.busy}
+        apiKey={queries.apiKey}
+        onApiKey={queries.setApiKey}
+        onRun={(change) => {
+          if (change && breakTarget.kind === 'edit') runBreak({ askedId: breakTarget.askedId, changes: [change] }, [change]);
+          else if (breakRun) runBreak(breakRun.request, breakRun.changes);
+        }}
+        onKeep={() => void keepBreak()}
+        onDiscard={() => {
+          queries.clearBreak();
+          setBreakTarget(null);
+        }}
+      />
+    ) : null;
+  const card = whyCard ?? newMetricCard ?? answerCard ?? breakCard ?? decisionCard;
 
   return (
     <div className="app-shell">
@@ -203,6 +313,7 @@ export function App() {
         expired={state.expired}
         selectedClassId={itemClassId ?? selectedClassId}
         highlightedEdgeIds={highlightedEdgeIds}
+        highlightedNodeIds={traceHighlights?.nodeIds}
         onSelectSample={selectSample}
         onSelectClass={selectClass}
         instancesAvailable={instancesAvailable}
@@ -212,7 +323,12 @@ export function App() {
         onSelectInference={setWhyTripleId}
       />
       <DetailPanel ontology={state.ontology} schema={state.schema} selectedClassId={selectedClassId} card={card} />
-      <QueryBar />
+      <QueryBar
+        enabled={queriesAvailable && ((queries.questions?.freeText.serverModel ?? false) || queries.apiKey.trim().length > 0)}
+        busy={queries.busy}
+        onAsk={askFromBar}
+        disabledHint={queriesAvailable ? t('query.barNeedsKey') : undefined}
+      />
     </div>
   );
 }

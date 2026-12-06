@@ -41,15 +41,18 @@ Rules (deterministic; there are no AI suggestions for step 4):
 ## SQL guard
 
 `ISqlGuardedExecutor` runs every query the application composes (metric checks, enumeration values, materialization)
-and will run the generated SQL of step 5. It does not parse SQL to decide what is safe:
+and the generated SQL of step 5 ([querying.md](querying.md)). It does not parse SQL to decide what is safe:
 
 - a separate connection per query, opened read-only with `immutable=1`;
 - the statement is prepared with `sqlite3_prepare_v2`; if anything but whitespace or comments follows it, the query is
   refused (Microsoft.Data.Sqlite would otherwise run every statement in the text);
 - while it is prepared, SQLite's authorizer allows only `SELECT`, reads of the allowed tables and these functions:
   `count`, `sum`, `total`, `avg`, `min`, `max`, `round`, `abs`, `coalesce`, `ifnull`, `nullif`, `strftime`, `date`,
-  `datetime`, `julianday`, `lower`, `upper`, `length`, `substr`, `trim`. Writes, `PRAGMA`, `ATTACH`, recursive CTEs,
-  other tables and other functions are denied, and the message names what was denied;
+  `datetime`, `julianday`, `lower`, `upper`, `length`, `substr`, `trim`, `like`, `instr`, `replace`, `iif`, and
+  `WITH RECURSIVE`. Writes, `PRAGMA`, `ATTACH`, other tables and other functions are denied, and the message names what
+  was denied;
+- the connection keeps a small page cache and writes temporary data to disk, so a runaway recursion cannot grow memory
+  before the timeout stops it;
 - a progress handler stops the query at the timeout (2 seconds for interactive queries, 60 seconds per
   materialization query);
 - at most 500 rows are returned (materialization streams instead).

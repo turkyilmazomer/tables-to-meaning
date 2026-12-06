@@ -16,6 +16,8 @@ public static class GuidedResults
         [GuidedOutcome.StepIncomplete] = ("Some items still need an answer.", StatusCodes.Status409Conflict),
         [GuidedOutcome.StepNotAvailable] = ("This step is not available yet.", StatusCodes.Status409Conflict),
         [GuidedOutcome.ProviderUnavailable] = ("No AI provider is configured.", StatusCodes.Status400BadRequest),
+        [GuidedOutcome.QuotaExceeded] = ("No free questions are left today. Add your own key to keep asking.", StatusCodes.Status429TooManyRequests),
+        [GuidedOutcome.ProviderFailed] = ("The AI provider could not be reached. Check the provider settings or your key.", StatusCodes.Status502BadGateway),
     }.ToFrozenDictionary();
 
     /// <summary>Maps a result: 200 with the mapped value, or a problem with the outcome's status.</summary>

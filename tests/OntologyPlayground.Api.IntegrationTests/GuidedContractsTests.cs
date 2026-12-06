@@ -95,7 +95,7 @@ public sealed class GuidedContractsTests
 
         Names(json).ShouldBe(["counter", "intro", "items", "status", "step"]);
         Names(json.GetProperty("counter")).ShouldBe(["answered", "basis", "compared", "matched", "skipped", "total"]);
-        Names(item).ShouldBe(["answer", "firstAnswerMatched", "kind", "metric", "relationship", "reveal", "status", "table", "targetId"]);
+        Names(item).ShouldBe(["answer", "firstAnswerMatched", "impact", "kind", "mark", "metric", "relationship", "reveal", "status", "table", "targetId"]);
         Names(item.GetProperty("table")).ShouldBe(["columns", "incoming", "name", "outgoing", "role", "rowCount"]);
         Names(item.GetProperty("relationship")).ShouldBe(["columns", "fromLabel", "fromTable", "inferred", "kind", "selfReference", "targetIsEnumeration", "toLabel", "toTable"]);
         Names(item.GetProperty("answer").GetProperty("relationship")).ShouldBe(["characteristics", "defineValueClasses", "direction", "inferChain", "inverse", "name"]);

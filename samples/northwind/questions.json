@@ -1,0 +1,152 @@
+{
+  "questions": [
+    {
+      "id": "n1",
+      "question": "What was the net revenue in 1997?",
+      "expect": "answer",
+      "goldSql": "SELECT ROUND(SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)), 2) FROM \"Order Details\" od JOIN Orders o ON o.OrderID = od.OrderID WHERE strftime('%Y', o.OrderDate) = '1997'",
+      "uses": "Net Revenue",
+      "note": "The certified metric applies the discount; gross revenue is 658,388.75.",
+      "round": 1
+    },
+    {
+      "id": "n2",
+      "question": "Which three product categories had the highest net revenue?",
+      "expect": "answer",
+      "goldSql": "SELECT c.CategoryName, ROUND(SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)), 2) AS revenue FROM \"Order Details\" od JOIN Products p ON p.ProductID = od.ProductID JOIN Categories c ON c.CategoryID = p.CategoryID GROUP BY c.CategoryID ORDER BY revenue DESC LIMIT 3",
+      "uses": "Net Revenue; Product Category",
+      "note": "Using the list price or no discount changes the third place (Meat/Poultry instead of Confections).",
+      "round": 1
+    },
+    {
+      "id": "n3",
+      "question": "Which employee took the most orders in 1997?",
+      "expect": "answer",
+      "goldSql": "SELECT e.FirstName || ' ' || e.LastName AS employee, COUNT(*) AS orders FROM Orders o JOIN Employees e ON e.EmployeeID = o.EmployeeID WHERE strftime('%Y', o.OrderDate) = '1997' GROUP BY e.EmployeeID ORDER BY orders DESC LIMIT 1",
+      "uses": "takenBy",
+      "note": "Simple path; expected right in both conditions.",
+      "round": 1
+    },
+    {
+      "id": "n4",
+      "question": "What is the average order value for each shipper?",
+      "expect": "answer",
+      "goldSql": "SELECT s.CompanyName, ROUND(SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) / COUNT(DISTINCT od.OrderID), 2) AS aov FROM \"Order Details\" od JOIN Orders o ON o.OrderID = od.OrderID JOIN Shippers s ON s.ShipperID = o.ShipVia GROUP BY s.ShipperID ORDER BY s.CompanyName",
+      "uses": "Average Order Value; shippedVia",
+      "note": "ShipVia is the shipper; \"order value\" is the certified metric, not freight.",
+      "round": 1
+    },
+    {
+      "id": "n5",
+      "question": "How many orders are still open?",
+      "expect": "answer",
+      "goldSql": "SELECT COUNT(*) FROM Orders WHERE ShippedDate IS NULL",
+      "uses": "Quality note on ShippedDate",
+      "note": "The walkthrough explains that a missing shipped date means an open order. Without it a model may add a due-date condition.",
+      "round": 1
+    },
+    {
+      "id": "n6",
+      "question": "Which suppliers provide products in the Seafood category?",
+      "expect": "answer",
+      "goldSql": "SELECT DISTINCT s.CompanyName FROM Products p JOIN Suppliers s ON s.SupplierID = p.SupplierID JOIN Categories c ON c.CategoryID = p.CategoryID WHERE c.CategoryName = 'Seafood' ORDER BY s.CompanyName",
+      "uses": "suppliedBy, inCategory",
+      "note": "Simple path; expected right in both conditions.",
+      "round": 1
+    },
+    {
+      "id": "n7",
+      "question": "In which regions are the territories Robert King covers?",
+      "expect": "answer",
+      "goldSql": "SELECT DISTINCT TRIM(r.RegionDescription) FROM EmployeeTerritories et JOIN Employees e ON e.EmployeeID = et.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = 'Robert' AND e.LastName = 'King'",
+      "uses": "covers (link table) → inRegion",
+      "note": "Region descriptions are padded with spaces in the data; TRIM keeps the comparison stable (the result comparison trims text anyway).",
+      "round": 1
+    },
+    {
+      "id": "n8",
+      "question": "What was our revenue in 1997?",
+      "expect": "answer",
+      "goldSql": "SELECT ROUND(SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)), 2) FROM \"Order Details\" od JOIN Orders o ON o.OrderID = od.OrderID WHERE strftime('%Y', o.OrderDate) = '1997'",
+      "uses": "Revenue (certified as net of discount)",
+      "note": "Added after the first measurement: the business definition is not in the question.",
+      "round": 2,
+      "prediction": "OntologyWins",
+      "predictionReason": "The certified revenue is net of the discount; the question does not say \"net\" (n1 did). Medium confidence: the Discount column is in the DDL and a model may apply it anyway."
+    },
+    {
+      "id": "n9",
+      "question": "Which two customers bring in the most revenue?",
+      "expect": "answer",
+      "goldSql": "SELECT c.CompanyName FROM \"Order Details\" od JOIN Orders o ON o.OrderID = od.OrderID JOIN Customers c ON c.CustomerID = o.CustomerID GROUP BY c.CustomerID ORDER BY SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) DESC LIMIT 2",
+      "uses": "Revenue (net), placedBy",
+      "note": "Added after the first measurement: the business definition is not in the question.",
+      "round": 2,
+      "prediction": "OntologyWins",
+      "predictionReason": "The second place depends on the discount: Ernst Handel net, Save-a-lot Markets gross. Medium confidence, for the same reason as n8."
+    },
+    {
+      "id": "n10",
+      "question": "How much is an average order worth?",
+      "expect": "answer",
+      "goldSql": "SELECT ROUND(SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) / COUNT(DISTINCT od.OrderID), 2) FROM \"Order Details\" od",
+      "uses": "Average Order Value",
+      "note": "Added after the first measurement: the business definition is not in the question.",
+      "round": 2,
+      "prediction": "OntologyWins",
+      "predictionReason": "The certified average order value is net revenue per order. Without it, gross value or freight are possible readings. Medium confidence."
+    },
+    {
+      "id": "n-x1",
+      "question": "What was the profit margin per product?",
+      "expect": "refuse",
+      "goldSql": null,
+      "uses": null,
+      "note": "There is no cost or margin concept.",
+      "round": 1
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "revenue-gross",
+      "title": "Net revenue without the discount",
+      "description": "Net Revenue forgets the discount column.",
+      "questionIds": [
+        "n1",
+        "n2"
+      ],
+      "changes": [
+        {
+          "step": "DefineMetrics",
+          "targetId": "revenue",
+          "value": {
+            "metric": {
+              "label": "Net Revenue",
+              "description": null,
+              "grain": "Order Details",
+              "expression": "SUM(\"Order Details\".UnitPrice * \"Order Details\".Quantity)",
+              "format": "Currency"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "lines-as-link",
+      "title": "Order lines as a link table",
+      "description": "Order Details is classified as a link table between orders and products, so order lines stop being a concept.",
+      "questionIds": [
+        "n1"
+      ],
+      "changes": [
+        {
+          "step": "ClassifyTables",
+          "targetId": "Order Details",
+          "value": {
+            "role": "LinkTable"
+          }
+        }
+      ]
+    }
+  ]
+}

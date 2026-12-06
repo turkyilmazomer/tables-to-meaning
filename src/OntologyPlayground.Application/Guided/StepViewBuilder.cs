@@ -48,14 +48,15 @@ internal sealed class StepViewBuilder(SuggestionMerger suggestions)
         var table = item.Kind is GuidedItemKind.ForeignKey or GuidedItemKind.Metric ? null : TableFactsOf(schema, state, item.Table!);
         var relationship = step == GuidedStepKind.DefineRelationships ? RelationshipFactsOf(state, item) : null;
         var metric = item.Kind == GuidedItemKind.Metric ? MetricFactsOf(context, item) : null;
+        var mark = state.MarkOf(step, item.TargetId);
         if (decision is null)
         {
-            return new StepItemView(item.TargetId, item.Kind, ItemStatus.Pending, table, relationship, null, null, null, metric);
+            return new StepItemView(item.TargetId, item.Kind, ItemStatus.Pending, table, relationship, null, null, null, metric, mark);
         }
 
         var (reveal, firstMatched) = item.IsCustomMetric ? CustomReveal(step, decision) : Reveal(context, step, item, decision);
         var status = decision.Skipped ? ItemStatus.Skipped : ItemStatus.Decided;
-        return new StepItemView(item.TargetId, item.Kind, status, table, relationship, decision.Value, firstMatched, reveal, metric);
+        return new StepItemView(item.TargetId, item.Kind, status, table, relationship, decision.Value, firstMatched, reveal, metric, mark);
     }
 
     private (ItemReveal Reveal, bool? FirstMatched) Reveal(GuidedContext context, GuidedStepKind step, GuidedItem item, Decision decision)

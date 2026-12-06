@@ -128,7 +128,7 @@ public sealed class GuidedSessionServiceTests
     }
 
     [Fact]
-    public async Task A_step_completes_only_when_every_item_is_answered_and_is_then_read_only()
+    public async Task A_step_completes_only_when_every_item_is_answered_and_stays_editable()
     {
         var service = await CreateAsync(MusicWalkthrough);
         await service.SubmitAsync(_sessionId, GuidedStepKind.ClassifyTables, "Genre", Answers.Role(TableRole.Enumeration), Token);
@@ -141,7 +141,9 @@ public sealed class GuidedSessionServiceTests
         early.Outcome.ShouldBe(GuidedOutcome.StepIncomplete);
         early.Message.ShouldBe("8 item(s) still need an answer.");
         completed.Outcome.ShouldBe(GuidedOutcome.Ok);
-        late.Outcome.ShouldBe(GuidedOutcome.StepReadOnly);
+        late.Outcome.ShouldBe(GuidedOutcome.Ok);
+        late.Value!.Answer!.Role.ShouldBe(TableRole.Concept);
+        late.Value.Impact.ShouldNotBeNull().ShouldBeEmpty();
         (await service.GetOverviewAsync(_sessionId, Token)).Value!.CurrentStep.ShouldBe(GuidedStepKind.NameConcepts);
         (await service.GetStepAsync(_sessionId, GuidedStepKind.DefineRelationships, Token)).Outcome.ShouldBe(GuidedOutcome.StepNotAvailable);
     }

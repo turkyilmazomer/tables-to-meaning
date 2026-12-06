@@ -44,4 +44,7 @@ public enum SessionArtifact
 
     /// <summary>Individuals and relationships per class, for the Instances view.</summary>
     Instances,
+
+    /// <summary>Questions asked in step 5 and their traces (most recent last).</summary>
+    Queries,
 }

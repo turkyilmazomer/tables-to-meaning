@@ -29,6 +29,12 @@ public enum GuidedOutcome
 
     /// <summary>No AI provider is configured and the user gave no key.</summary>
     ProviderUnavailable,
+
+    /// <summary>The free-text quota is used up for today.</summary>
+    QuotaExceeded,
+
+    /// <summary>The AI provider failed or could not be reached.</summary>
+    ProviderFailed,
 }
 
 /// <summary>Result of a guided operation.</summary>

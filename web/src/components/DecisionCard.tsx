@@ -1,7 +1,8 @@
-import type { DecisionValue, GuidedStep, MetricCheck, MetricFacts, MetricValue, StepItem } from '../api/guided';
+import type { DecisionValue, GuidedStep, ImpactMark, MetricCheck, MetricFacts, MetricValue, StepItem } from '../api/guided';
 import { t } from '../i18n';
 import { roleLabel } from '../guided/format';
 import { ClassifyForm, MetricForm, NameForm, RelationshipForm } from './AnswerForms';
+import { ImpactList, markText } from './ImpactList';
 import { RevealPanel } from './RevealPanel';
 
 interface DecisionCardProps {
@@ -14,6 +15,12 @@ interface DecisionCardProps {
   onSkip: () => void;
   /** Computes a metric definition without saving it (step 4). */
   onCheck?: (grain: string, expression: string) => Promise<MetricCheck>;
+  /** The step is completed: changing the answer recomputes later steps. */
+  completed?: boolean;
+  /** What the last change of this item did to later items. */
+  impact?: ImpactMark[] | null;
+  /** Keeps a marked decision as it is. */
+  onDismiss?: () => void;
 }
 
 const noCheck = (): Promise<MetricCheck> => Promise.resolve({ value: null, sql: null, error: null });
@@ -73,7 +80,7 @@ function Facts({ item }: { item: StepItem }) {
 }
 
 /** Decide → see our suggestion → read the walkthrough note. */
-export function DecisionCard({ step, item, editable, busy, error, onSubmit, onSkip, onCheck = noCheck }: DecisionCardProps) {
+export function DecisionCard({ step, item, editable, busy, error, onSubmit, onSkip, onCheck = noCheck, completed = false, impact = null, onDismiss }: DecisionCardProps) {
   const pending = item.status === 'pending';
   const formProps = {
     current: item.answer,
@@ -87,6 +94,17 @@ export function DecisionCard({ step, item, editable, busy, error, onSubmit, onSk
       <h3 id="decision-card-title" className="decision-card__title">
         {item.metric ? metricTitle(item) : item.targetId}
       </h3>
+      {item.mark && (
+        <div className={`impact impact--${item.mark.kind}`} role="status">
+          {markText(item.mark)}{' '}
+          {onDismiss && item.status !== 'pending' && (
+            <button type="button" className="button button--small" disabled={busy} onClick={onDismiss}>
+              {t('impact.dismiss')}
+            </button>
+          )}
+        </div>
+      )}
+      {completed && editable && <p className="panel__hint">{t('step.editCompleted')}</p>}
       <Facts item={item} />
       <div key={`${item.targetId}:${item.status}`}>
         {step === 'classifyTables' && <ClassifyForm {...formProps} />}
@@ -104,6 +122,7 @@ export function DecisionCard({ step, item, editable, busy, error, onSubmit, onSk
           {error}
         </p>
       )}
+      {impact && <ImpactList marks={impact} />}
       {item.status === 'skipped' && <p className="panel__hint">{t('reveal.skippedNote')}</p>}
       {item.reveal && !item.metric?.custom && <RevealPanel reveal={item.reveal} />}
     </article>

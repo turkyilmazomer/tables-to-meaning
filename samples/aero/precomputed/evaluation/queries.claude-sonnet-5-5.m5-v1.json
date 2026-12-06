@@ -1,0 +1,1536 @@
+{
+  "promptVersion": "m5-v1",
+  "model": "claude-sonnet-5-5",
+  "databaseChecksum": "1427a64753ea9464e1d736a7042a3bfdf4c60292bc53758a1bdf59e0602fd10a",
+  "repeats": 1,
+  "generatedAt": "2026-12-06T20:35:45.696561+00:00",
+  "items": [
+    {
+      "questionId": "a1",
+      "repeat": 1,
+      "condition": "Ontology",
+      "trace": {
+        "question": "What percentage of flight legs departed on time?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "departed on time",
+            "elementId": "metric.on-time-performance",
+            "kind": "Metric",
+            "label": "On-Time Departure (D15)"
+          },
+          {
+            "text": "flight legs",
+            "elementId": "FLT_LEG",
+            "kind": "Concept",
+            "label": "Flight Leg"
+          }
+        ],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT {{metric:on-time-performance}} AS on_time_departure_pct FROM FLT_LEG",
+            "sql": "SELECT (100.0 * SUM(CASE WHEN FLT_LEG.DLY_MIN \u003C 15 THEN 1 ELSE 0 END) / COUNT(*)) AS on_time_departure_pct FROM FLT_LEG",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT {{metric:on-time-performance}} AS on_time_departure_pct FROM FLT_LEG",
+        "sql": "SELECT (100.0 * SUM(CASE WHEN FLT_LEG.DLY_MIN \u003C 15 THEN 1 ELSE 0 END) / COUNT(*)) AS on_time_departure_pct FROM FLT_LEG",
+        "metricIds": [
+          "on-time-performance"
+        ],
+        "explanation": "Uses the certified On-Time Departure (D15) metric over all flight legs, giving the percentage that departed less than 15 minutes late.",
+        "result": {
+          "columns": [
+            "on_time_departure_pct"
+          ],
+          "rows": [
+            [
+              80.16666666666667
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "FLT_LEG",
+            "hash": "8998bfbaa3f94c3b"
+          },
+          {
+            "id": "metric.on-time-performance",
+            "hash": "54b1ce85f69a77ad"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 3983,
+          "outputTokens": 165,
+          "calls": 2,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "a1",
+      "repeat": 1,
+      "condition": "SchemaOnly",
+      "trace": {
+        "question": "What percentage of flight legs departed on time?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT ROUND(100.0 * SUM(CASE WHEN DLY_MIN \u003C= 0 THEN 1 ELSE 0 END) / COUNT(*), 2) AS on_time_departure_pct FROM FLT_LEG",
+            "sql": "SELECT ROUND(100.0 * SUM(CASE WHEN DLY_MIN \u003C= 0 THEN 1 ELSE 0 END) / COUNT(*), 2) AS on_time_departure_pct FROM FLT_LEG",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT ROUND(100.0 * SUM(CASE WHEN DLY_MIN \u003C= 0 THEN 1 ELSE 0 END) / COUNT(*), 2) AS on_time_departure_pct FROM FLT_LEG",
+        "sql": "SELECT ROUND(100.0 * SUM(CASE WHEN DLY_MIN \u003C= 0 THEN 1 ELSE 0 END) / COUNT(*), 2) AS on_time_departure_pct FROM FLT_LEG",
+        "metricIds": [],
+        "explanation": "Counts flight legs with no departure delay (DLY_MIN \u003C= 0) as on time, divides by all legs, and expresses the result as a percentage rounded to two decimals.",
+        "result": {
+          "columns": [
+            "on_time_departure_pct"
+          ],
+          "rows": [
+            [
+              71.56
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 1621,
+          "outputTokens": 156,
+          "calls": 1,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "a2",
+      "repeat": 1,
+      "condition": "Ontology",
+      "trace": {
+        "question": "What was the load factor of each operating airline?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "load factor",
+            "elementId": "metric.load-factor",
+            "kind": "Metric",
+            "label": "Load Factor"
+          },
+          {
+            "text": "airline",
+            "elementId": "ARL",
+            "kind": "Concept",
+            "label": "Airline"
+          }
+        ],
+        "unlinked": [
+          {
+            "text": "operating",
+            "essential": false
+          }
+        ],
+        "paths": [
+          {
+            "fromClassId": "FLT_LEG",
+            "toClassId": "ARL",
+            "steps": [
+              {
+                "propertyId": "FLT_LEG.crewedBy",
+                "fromClassId": "FLT_LEG",
+                "toClassId": "CRW_MBR",
+                "forward": true
+              },
+              {
+                "propertyId": "CRW_MBR.employedBy",
+                "fromClassId": "CRW_MBR",
+                "toClassId": "ARL",
+                "forward": true
+              }
+            ],
+            "count": 3
+          }
+        ],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT a.ARL_NM AS airline_name, {{metric:load-factor}} AS load_factor FROM FLT_LEG f JOIN ACT_TYP t ON t.TYP_CD = f.ACT_REG JOIN ARL a ON a.ARL_CD = substr(f.FLT_NO, 1, 2) GROUP BY a.ARL_CD, a.ARL_NM ORDER BY a.ARL_NM",
+            "sql": "SELECT a.ARL_NM AS airline_name, (100.0 * SUM(f.PAX_CNT) / SUM(t.SEAT_CAP)) AS load_factor FROM FLT_LEG f JOIN ACT_TYP t ON t.TYP_CD = f.ACT_REG JOIN ARL a ON a.ARL_CD = substr(f.FLT_NO, 1, 2) GROUP BY a.ARL_CD, a.ARL_NM ORDER BY a.ARL_NM",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT a.ARL_NM AS airline_name, {{metric:load-factor}} AS load_factor FROM FLT_LEG f JOIN ACT_TYP t ON t.TYP_CD = f.ACT_REG JOIN ARL a ON a.ARL_CD = substr(f.FLT_NO, 1, 2) GROUP BY a.ARL_CD, a.ARL_NM ORDER BY a.ARL_NM",
+        "sql": "SELECT a.ARL_NM AS airline_name, (100.0 * SUM(f.PAX_CNT) / SUM(t.SEAT_CAP)) AS load_factor FROM FLT_LEG f JOIN ACT_TYP t ON t.TYP_CD = f.ACT_REG JOIN ARL a ON a.ARL_CD = substr(f.FLT_NO, 1, 2) GROUP BY a.ARL_CD, a.ARL_NM ORDER BY a.ARL_NM",
+        "metricIds": [
+          "load-factor"
+        ],
+        "explanation": "Groups the certified load-factor metric by airline. The ontology defines no direct join from Flight Leg to Aircraft Type or Airline, so this query assumes the airline is the flight-number prefix and that ACT_REG matches TYP_CD. Both assumptions are unverified, so the result may be empty or wrong.",
+        "result": {
+          "columns": [
+            "airline_name",
+            "load_factor"
+          ],
+          "rows": [],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "ACT_TYP",
+            "hash": "2c53eea01a591aa4"
+          },
+          {
+            "id": "ARL",
+            "hash": "182c10bb9b47a758"
+          },
+          {
+            "id": "CRW_MBR",
+            "hash": "a4c3b249eddbf483"
+          },
+          {
+            "id": "CRW_MBR.employedBy",
+            "hash": "6850fea75eda5b6a"
+          },
+          {
+            "id": "FLT_LEG",
+            "hash": "8998bfbaa3f94c3b"
+          },
+          {
+            "id": "FLT_LEG.crewedBy",
+            "hash": "6d7c7f34690329ad"
+          },
+          {
+            "id": "metric.load-factor",
+            "hash": "e6421b60c93a3dac"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 4845,
+          "outputTokens": 1176,
+          "calls": 2,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "a2",
+      "repeat": 1,
+      "condition": "SchemaOnly",
+      "trace": {
+        "question": "What was the load factor of each operating airline?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT a.ARL_CD AS airline_code, a.ARL_NM AS airline_name, SUM(l.PAX_CNT) AS total_passengers, SUM(t.SEAT_CAP) AS total_seats, ROUND(100.0 * SUM(l.PAX_CNT) / SUM(t.SEAT_CAP), 2) AS load_factor_pct FROM FLT_LEG l JOIN ACT c ON c.ACT_REG = l.ACT_REG JOIN ACT_TYP t ON t.TYP_CD = c.TYP_CD JOIN ARL a ON a.ARL_CD = c.ARL_CD GROUP BY a.ARL_CD, a.ARL_NM ORDER BY load_factor_pct DESC",
+            "sql": "SELECT a.ARL_CD AS airline_code, a.ARL_NM AS airline_name, SUM(l.PAX_CNT) AS total_passengers, SUM(t.SEAT_CAP) AS total_seats, ROUND(100.0 * SUM(l.PAX_CNT) / SUM(t.SEAT_CAP), 2) AS load_factor_pct FROM FLT_LEG l JOIN ACT c ON c.ACT_REG = l.ACT_REG JOIN ACT_TYP t ON t.TYP_CD = c.TYP_CD JOIN ARL a ON a.ARL_CD = c.ARL_CD GROUP BY a.ARL_CD, a.ARL_NM ORDER BY load_factor_pct DESC",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT a.ARL_CD AS airline_code, a.ARL_NM AS airline_name, SUM(l.PAX_CNT) AS total_passengers, SUM(t.SEAT_CAP) AS total_seats, ROUND(100.0 * SUM(l.PAX_CNT) / SUM(t.SEAT_CAP), 2) AS load_factor_pct FROM FLT_LEG l JOIN ACT c ON c.ACT_REG = l.ACT_REG JOIN ACT_TYP t ON t.TYP_CD = c.TYP_CD JOIN ARL a ON a.ARL_CD = c.ARL_CD GROUP BY a.ARL_CD, a.ARL_NM ORDER BY load_factor_pct DESC",
+        "sql": "SELECT a.ARL_CD AS airline_code, a.ARL_NM AS airline_name, SUM(l.PAX_CNT) AS total_passengers, SUM(t.SEAT_CAP) AS total_seats, ROUND(100.0 * SUM(l.PAX_CNT) / SUM(t.SEAT_CAP), 2) AS load_factor_pct FROM FLT_LEG l JOIN ACT c ON c.ACT_REG = l.ACT_REG JOIN ACT_TYP t ON t.TYP_CD = c.TYP_CD JOIN ARL a ON a.ARL_CD = c.ARL_CD GROUP BY a.ARL_CD, a.ARL_NM ORDER BY load_factor_pct DESC",
+        "metricIds": [],
+        "explanation": "Joins each flight leg to the aircraft that flew it (and its owning airline and seat capacity), then divides total passengers by total seats per airline to give load factor as a percentage.",
+        "result": {
+          "columns": [
+            "airline_code",
+            "airline_name",
+            "total_passengers",
+            "total_seats",
+            "load_factor_pct"
+          ],
+          "rows": [
+            [
+              "AF",
+              "Air France",
+              25201,
+              31576,
+              79.81
+            ],
+            [
+              "VF",
+              "AJet",
+              26863,
+              33660,
+              79.81
+            ],
+            [
+              "KL",
+              "KLM",
+              29718,
+              37239,
+              79.8
+            ],
+            [
+              "BA",
+              "British Airways",
+              21371,
+              27000,
+              79.15
+            ],
+            [
+              "PC",
+              "Pegasus Airlines",
+              46008,
+              58626,
+              78.48
+            ],
+            [
+              "XQ",
+              "SunExpress",
+              22174,
+              28350,
+              78.22
+            ],
+            [
+              "TK",
+              "Turkish Airlines",
+              91553,
+              117321,
+              78.04
+            ],
+            [
+              "LH",
+              "Lufthansa",
+              36844,
+              47332,
+              77.84
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 1620,
+          "outputTokens": 337,
+          "calls": 1,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "a3",
+      "repeat": 1,
+      "condition": "Ontology",
+      "trace": {
+        "question": "Which five airports had the most departing flight legs?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "airports",
+            "elementId": "STN",
+            "kind": "Concept",
+            "label": "Airport"
+          },
+          {
+            "text": "departing",
+            "elementId": "FLT.departsFrom",
+            "kind": "Relationship",
+            "label": "departsFrom"
+          },
+          {
+            "text": "flight legs",
+            "elementId": "FLT_LEG",
+            "kind": "Concept",
+            "label": "Flight Leg"
+          }
+        ],
+        "unlinked": [],
+        "paths": [
+          {
+            "fromClassId": "STN",
+            "toClassId": "FLT",
+            "steps": [
+              {
+                "propertyId": "FLT.arrivesAt",
+                "fromClassId": "STN",
+                "toClassId": "FLT",
+                "forward": false
+              }
+            ],
+            "count": 2
+          },
+          {
+            "fromClassId": "STN",
+            "toClassId": "FLT_LEG",
+            "steps": [
+              {
+                "propertyId": "CRW_MBR.basedAt",
+                "fromClassId": "STN",
+                "toClassId": "CRW_MBR",
+                "forward": false
+              },
+              {
+                "propertyId": "FLT_LEG.crewedBy",
+                "fromClassId": "CRW_MBR",
+                "toClassId": "FLT_LEG",
+                "forward": false
+              }
+            ],
+            "count": 3
+          }
+        ],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT s.STN_CD AS airport_code, s.STN_NM AS airport_name, COUNT(*) AS departing_leg_count FROM FLT_LEG l JOIN FLT f ON l.FLT_NO = f.FLT_NO JOIN STN s ON f.DEP_STN = s.STN_CD GROUP BY s.STN_CD, s.STN_NM ORDER BY departing_leg_count DESC LIMIT 5",
+            "sql": "SELECT s.STN_CD AS airport_code, s.STN_NM AS airport_name, COUNT(*) AS departing_leg_count FROM FLT_LEG l JOIN FLT f ON l.FLT_NO = f.FLT_NO JOIN STN s ON f.DEP_STN = s.STN_CD GROUP BY s.STN_CD, s.STN_NM ORDER BY departing_leg_count DESC LIMIT 5",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT s.STN_CD AS airport_code, s.STN_NM AS airport_name, COUNT(*) AS departing_leg_count FROM FLT_LEG l JOIN FLT f ON l.FLT_NO = f.FLT_NO JOIN STN s ON f.DEP_STN = s.STN_CD GROUP BY s.STN_CD, s.STN_NM ORDER BY departing_leg_count DESC LIMIT 5",
+        "sql": "SELECT s.STN_CD AS airport_code, s.STN_NM AS airport_name, COUNT(*) AS departing_leg_count FROM FLT_LEG l JOIN FLT f ON l.FLT_NO = f.FLT_NO JOIN STN s ON f.DEP_STN = s.STN_CD GROUP BY s.STN_CD, s.STN_NM ORDER BY departing_leg_count DESC LIMIT 5",
+        "metricIds": [],
+        "explanation": "Each flight leg is joined to its scheduled flight to find the departure airport, then legs are counted per departure airport and the top five are returned.",
+        "result": {
+          "columns": [
+            "airport_code",
+            "airport_name",
+            "departing_leg_count"
+          ],
+          "rows": [
+            [
+              "SAW",
+              "Sabiha G\u00F6k\u00E7en International Airport",
+              300
+            ],
+            [
+              "IST",
+              "Istanbul Airport",
+              255
+            ],
+            [
+              "FRA",
+              "Frankfurt Airport",
+              150
+            ],
+            [
+              "CDG",
+              "Paris Charles de Gaulle Airport",
+              90
+            ],
+            [
+              "LHR",
+              "London Heathrow Airport",
+              90
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "CRW_MBR",
+            "hash": "a4c3b249eddbf483"
+          },
+          {
+            "id": "CRW_MBR.basedAt",
+            "hash": "054e39f2fdd9d3c2"
+          },
+          {
+            "id": "FLT",
+            "hash": "f1f2a7aec1d27d41"
+          },
+          {
+            "id": "FLT.arrivesAt",
+            "hash": "8d85c055e6ffea54"
+          },
+          {
+            "id": "FLT.departsFrom",
+            "hash": "926a966800b9880f"
+          },
+          {
+            "id": "FLT_LEG",
+            "hash": "8998bfbaa3f94c3b"
+          },
+          {
+            "id": "FLT_LEG.crewedBy",
+            "hash": "6d7c7f34690329ad"
+          },
+          {
+            "id": "STN",
+            "hash": "0f204099fa75269e"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 5003,
+          "outputTokens": 296,
+          "calls": 2,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "a3",
+      "repeat": 1,
+      "condition": "SchemaOnly",
+      "trace": {
+        "question": "Which five airports had the most departing flight legs?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT s.STN_CD AS airport_code, s.STN_NM AS airport_name, COUNT(*) AS departing_leg_count FROM FLT_LEG l JOIN FLT f ON f.FLT_NO = l.FLT_NO JOIN STN s ON s.STN_CD = f.DEP_STN GROUP BY s.STN_CD, s.STN_NM ORDER BY departing_leg_count DESC, s.STN_CD LIMIT 5",
+            "sql": "SELECT s.STN_CD AS airport_code, s.STN_NM AS airport_name, COUNT(*) AS departing_leg_count FROM FLT_LEG l JOIN FLT f ON f.FLT_NO = l.FLT_NO JOIN STN s ON s.STN_CD = f.DEP_STN GROUP BY s.STN_CD, s.STN_NM ORDER BY departing_leg_count DESC, s.STN_CD LIMIT 5",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT s.STN_CD AS airport_code, s.STN_NM AS airport_name, COUNT(*) AS departing_leg_count FROM FLT_LEG l JOIN FLT f ON f.FLT_NO = l.FLT_NO JOIN STN s ON s.STN_CD = f.DEP_STN GROUP BY s.STN_CD, s.STN_NM ORDER BY departing_leg_count DESC, s.STN_CD LIMIT 5",
+        "sql": "SELECT s.STN_CD AS airport_code, s.STN_NM AS airport_name, COUNT(*) AS departing_leg_count FROM FLT_LEG l JOIN FLT f ON f.FLT_NO = l.FLT_NO JOIN STN s ON s.STN_CD = f.DEP_STN GROUP BY s.STN_CD, s.STN_NM ORDER BY departing_leg_count DESC, s.STN_CD LIMIT 5",
+        "metricIds": [],
+        "explanation": "Each flight leg is joined to its flight to get the departure station, then to the station table for the airport name. Legs are counted per departure airport and the top five by count are returned.",
+        "result": {
+          "columns": [
+            "airport_code",
+            "airport_name",
+            "departing_leg_count"
+          ],
+          "rows": [
+            [
+              "SAW",
+              "Sabiha G\u00F6k\u00E7en International Airport",
+              300
+            ],
+            [
+              "IST",
+              "Istanbul Airport",
+              255
+            ],
+            [
+              "FRA",
+              "Frankfurt Airport",
+              150
+            ],
+            [
+              "CDG",
+              "Paris Charles de Gaulle Airport",
+              90
+            ],
+            [
+              "LHR",
+              "London Heathrow Airport",
+              90
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 1622,
+          "outputTokens": 230,
+          "calls": 1,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "a4",
+      "repeat": 1,
+      "condition": "Ontology",
+      "trace": {
+        "question": "How many aircraft are in maintenance?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "aircraft",
+            "elementId": "ACT",
+            "kind": "Concept",
+            "label": "Aircraft"
+          },
+          {
+            "text": "in maintenance",
+            "elementId": "AircraftInMaintenance",
+            "kind": "ValueClass",
+            "label": "Aircraft (In maintenance)"
+          }
+        ],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT COUNT(*) AS aircraft_in_maintenance FROM ACT WHERE STS_CD = \u0027MNT\u0027",
+            "sql": "SELECT COUNT(*) AS aircraft_in_maintenance FROM ACT WHERE STS_CD = \u0027MNT\u0027",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT COUNT(*) AS aircraft_in_maintenance FROM ACT WHERE STS_CD = \u0027MNT\u0027",
+        "sql": "SELECT COUNT(*) AS aircraft_in_maintenance FROM ACT WHERE STS_CD = \u0027MNT\u0027",
+        "metricIds": [],
+        "explanation": "Counts rows of the ACT (Aircraft) table whose status code is \u0027MNT\u0027 (In maintenance).",
+        "result": {
+          "columns": [
+            "aircraft_in_maintenance"
+          ],
+          "rows": [
+            [
+              9
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "ACT",
+            "hash": "5f97fea7b53a00e8"
+          },
+          {
+            "id": "AircraftInMaintenance",
+            "hash": "52d408ea439b2d07"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 3860,
+          "outputTokens": 163,
+          "calls": 2,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "a4",
+      "repeat": 1,
+      "condition": "SchemaOnly",
+      "trace": {
+        "question": "How many aircraft are in maintenance?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT COUNT(*) AS aircraft_in_maintenance FROM ACT a JOIN ACT_STS s ON s.STS_CD = a.STS_CD WHERE LOWER(s.STS_DSC) LIKE \u0027%maint%\u0027",
+            "sql": "SELECT COUNT(*) AS aircraft_in_maintenance FROM ACT a JOIN ACT_STS s ON s.STS_CD = a.STS_CD WHERE LOWER(s.STS_DSC) LIKE \u0027%maint%\u0027",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT COUNT(*) AS aircraft_in_maintenance FROM ACT a JOIN ACT_STS s ON s.STS_CD = a.STS_CD WHERE LOWER(s.STS_DSC) LIKE \u0027%maint%\u0027",
+        "sql": "SELECT COUNT(*) AS aircraft_in_maintenance FROM ACT a JOIN ACT_STS s ON s.STS_CD = a.STS_CD WHERE LOWER(s.STS_DSC) LIKE \u0027%maint%\u0027",
+        "metricIds": [],
+        "explanation": "Joins aircraft to their status descriptions and counts those whose status description mentions maintenance (case-insensitive match).",
+        "result": {
+          "columns": [
+            "aircraft_in_maintenance"
+          ],
+          "rows": [
+            [
+              9
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 1620,
+          "outputTokens": 141,
+          "calls": 1,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "a5",
+      "repeat": 1,
+      "condition": "Ontology",
+      "trace": {
+        "question": "List the employee numbers and names of the captains based in Istanbul.",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "employee numbers",
+            "elementId": "CRW_MBR.EMP_NO",
+            "kind": "Attribute",
+            "label": "EMP_NO"
+          },
+          {
+            "text": "names",
+            "elementId": "CRW_MBR.CRW_NM",
+            "kind": "Attribute",
+            "label": "CRW_NM"
+          },
+          {
+            "text": "captains",
+            "elementId": "RNK",
+            "kind": "Concept",
+            "label": "Crew Rank"
+          },
+          {
+            "text": "based",
+            "elementId": "CRW_MBR.basedAt",
+            "kind": "Relationship",
+            "label": "basedAt"
+          }
+        ],
+        "unlinked": [],
+        "paths": [
+          {
+            "fromClassId": "CRW_MBR",
+            "toClassId": "RNK",
+            "steps": [
+              {
+                "propertyId": "CRW_MBR.hasRank",
+                "fromClassId": "CRW_MBR",
+                "toClassId": "RNK",
+                "forward": true
+              }
+            ],
+            "count": 1
+          },
+          {
+            "fromClassId": "CRW_MBR",
+            "toClassId": "STN",
+            "steps": [
+              {
+                "propertyId": "CRW_MBR.basedAt",
+                "fromClassId": "CRW_MBR",
+                "toClassId": "STN",
+                "forward": true
+              }
+            ],
+            "count": 1
+          }
+        ],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT c.EMP_NO AS employee_number, c.CRW_NM AS crew_name FROM CRW_MBR c JOIN RNK r ON c.RNK_CD = r.RNK_CD JOIN STN s ON c.BASE_STN = s.STN_CD WHERE r.RNK_DSC LIKE \u0027%Captain%\u0027 AND s.CTY_NM = \u0027Istanbul\u0027 ORDER BY c.EMP_NO",
+            "sql": "SELECT c.EMP_NO AS employee_number, c.CRW_NM AS crew_name FROM CRW_MBR c JOIN RNK r ON c.RNK_CD = r.RNK_CD JOIN STN s ON c.BASE_STN = s.STN_CD WHERE r.RNK_DSC LIKE \u0027%Captain%\u0027 AND s.CTY_NM = \u0027Istanbul\u0027 ORDER BY c.EMP_NO",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT c.EMP_NO AS employee_number, c.CRW_NM AS crew_name FROM CRW_MBR c JOIN RNK r ON c.RNK_CD = r.RNK_CD JOIN STN s ON c.BASE_STN = s.STN_CD WHERE r.RNK_DSC LIKE \u0027%Captain%\u0027 AND s.CTY_NM = \u0027Istanbul\u0027 ORDER BY c.EMP_NO",
+        "sql": "SELECT c.EMP_NO AS employee_number, c.CRW_NM AS crew_name FROM CRW_MBR c JOIN RNK r ON c.RNK_CD = r.RNK_CD JOIN STN s ON c.BASE_STN = s.STN_CD WHERE r.RNK_DSC LIKE \u0027%Captain%\u0027 AND s.CTY_NM = \u0027Istanbul\u0027 ORDER BY c.EMP_NO",
+        "metricIds": [],
+        "explanation": "Joins crew members to their rank and base airport, keeps those whose rank description contains \u0027Captain\u0027 and whose base airport is in the city of Istanbul, and returns their employee numbers and names.",
+        "result": {
+          "columns": [
+            "employee_number",
+            "crew_name"
+          ],
+          "rows": [
+            [
+              10001,
+              "Ahmet Ayd\u0131n"
+            ],
+            [
+              10003,
+              "Defne \u00D6zt\u00FCrk"
+            ],
+            [
+              10004,
+              "Can Do\u011Fan"
+            ],
+            [
+              10005,
+              "Zeynep Ayd\u0131n"
+            ],
+            [
+              10006,
+              "Burak Y\u0131lmaz"
+            ],
+            [
+              10007,
+              "Emre Arslan"
+            ],
+            [
+              10031,
+              "Zeynep Ayd\u0131n"
+            ],
+            [
+              10033,
+              "Ay\u015Fe \u015Eahin"
+            ],
+            [
+              10034,
+              "Murat Do\u011Fan"
+            ],
+            [
+              10035,
+              "Can \u00C7elik"
+            ],
+            [
+              10036,
+              "Burak Demir"
+            ],
+            [
+              10037,
+              "Defne \u015Eahin"
+            ],
+            [
+              10061,
+              "Ece Kaya"
+            ],
+            [
+              10066,
+              "Murat Y\u0131ld\u0131z"
+            ],
+            [
+              10067,
+              "Ay\u015Fe Arslan"
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "CRW_MBR",
+            "hash": "a4c3b249eddbf483"
+          },
+          {
+            "id": "CRW_MBR.CRW_NM",
+            "hash": "45cfce6b336d1482"
+          },
+          {
+            "id": "CRW_MBR.EMP_NO",
+            "hash": "54f8199269ddeb89"
+          },
+          {
+            "id": "CRW_MBR.basedAt",
+            "hash": "054e39f2fdd9d3c2"
+          },
+          {
+            "id": "CRW_MBR.hasRank",
+            "hash": "3d6e94e26c55ab61"
+          },
+          {
+            "id": "RNK",
+            "hash": "8c66e486e6771fdf"
+          },
+          {
+            "id": "STN",
+            "hash": "0f204099fa75269e"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 4253,
+          "outputTokens": 468,
+          "calls": 2,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "a5",
+      "repeat": 1,
+      "condition": "SchemaOnly",
+      "trace": {
+        "question": "List the employee numbers and names of the captains based in Istanbul.",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT m.EMP_NO AS employee_number, m.CRW_NM AS crew_name FROM CRW_MBR m JOIN RNK r ON r.RNK_CD = m.RNK_CD JOIN STN s ON s.STN_CD = m.BASE_STN WHERE r.RNK_DSC LIKE \u0027%Captain%\u0027 AND s.CTY_NM LIKE \u0027Istanbul%\u0027 ORDER BY m.EMP_NO",
+            "sql": "SELECT m.EMP_NO AS employee_number, m.CRW_NM AS crew_name FROM CRW_MBR m JOIN RNK r ON r.RNK_CD = m.RNK_CD JOIN STN s ON s.STN_CD = m.BASE_STN WHERE r.RNK_DSC LIKE \u0027%Captain%\u0027 AND s.CTY_NM LIKE \u0027Istanbul%\u0027 ORDER BY m.EMP_NO",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT m.EMP_NO AS employee_number, m.CRW_NM AS crew_name FROM CRW_MBR m JOIN RNK r ON r.RNK_CD = m.RNK_CD JOIN STN s ON s.STN_CD = m.BASE_STN WHERE r.RNK_DSC LIKE \u0027%Captain%\u0027 AND s.CTY_NM LIKE \u0027Istanbul%\u0027 ORDER BY m.EMP_NO",
+        "sql": "SELECT m.EMP_NO AS employee_number, m.CRW_NM AS crew_name FROM CRW_MBR m JOIN RNK r ON r.RNK_CD = m.RNK_CD JOIN STN s ON s.STN_CD = m.BASE_STN WHERE r.RNK_DSC LIKE \u0027%Captain%\u0027 AND s.CTY_NM LIKE \u0027Istanbul%\u0027 ORDER BY m.EMP_NO",
+        "metricIds": [],
+        "explanation": "Joins crew members to their rank description and base station, keeping those whose rank description contains \u0027Captain\u0027 and whose base station city is Istanbul.",
+        "result": {
+          "columns": [
+            "employee_number",
+            "crew_name"
+          ],
+          "rows": [
+            [
+              10001,
+              "Ahmet Ayd\u0131n"
+            ],
+            [
+              10003,
+              "Defne \u00D6zt\u00FCrk"
+            ],
+            [
+              10004,
+              "Can Do\u011Fan"
+            ],
+            [
+              10005,
+              "Zeynep Ayd\u0131n"
+            ],
+            [
+              10006,
+              "Burak Y\u0131lmaz"
+            ],
+            [
+              10007,
+              "Emre Arslan"
+            ],
+            [
+              10031,
+              "Zeynep Ayd\u0131n"
+            ],
+            [
+              10033,
+              "Ay\u015Fe \u015Eahin"
+            ],
+            [
+              10034,
+              "Murat Do\u011Fan"
+            ],
+            [
+              10035,
+              "Can \u00C7elik"
+            ],
+            [
+              10036,
+              "Burak Demir"
+            ],
+            [
+              10037,
+              "Defne \u015Eahin"
+            ],
+            [
+              10061,
+              "Ece Kaya"
+            ],
+            [
+              10066,
+              "Murat Y\u0131ld\u0131z"
+            ],
+            [
+              10067,
+              "Ay\u015Fe Arslan"
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 1628,
+          "outputTokens": 217,
+          "calls": 1,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "a6",
+      "repeat": 1,
+      "condition": "Ontology",
+      "trace": {
+        "question": "What is the average departure delay for each aircraft manufacturer?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "average departure delay",
+            "elementId": "metric.average-delay",
+            "kind": "Metric",
+            "label": "Average Departure Delay"
+          },
+          {
+            "text": "aircraft manufacturer",
+            "elementId": "ACT_TYP.MFR_NM",
+            "kind": "Attribute",
+            "label": "MFR_NM"
+          }
+        ],
+        "unlinked": [],
+        "paths": [
+          {
+            "fromClassId": "FLT_LEG",
+            "toClassId": "ACT_TYP",
+            "steps": [
+              {
+                "propertyId": "FLT_LEG.flownBy",
+                "fromClassId": "FLT_LEG",
+                "toClassId": "ACT",
+                "forward": true
+              },
+              {
+                "propertyId": "ACT.ofType",
+                "fromClassId": "ACT",
+                "toClassId": "ACT_TYP",
+                "forward": true
+              }
+            ],
+            "count": 1
+          }
+        ],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT t.MFR_NM AS manufacturer, {{metric:average-delay}} AS average_departure_delay FROM FLT_LEG JOIN ACT a ON FLT_LEG.ACT_REG = a.ACT_REG JOIN ACT_TYP t ON a.TYP_CD = t.TYP_CD GROUP BY t.MFR_NM ORDER BY t.MFR_NM",
+            "sql": "SELECT t.MFR_NM AS manufacturer, (AVG(FLT_LEG.DLY_MIN)) AS average_departure_delay FROM FLT_LEG JOIN ACT a ON FLT_LEG.ACT_REG = a.ACT_REG JOIN ACT_TYP t ON a.TYP_CD = t.TYP_CD GROUP BY t.MFR_NM ORDER BY t.MFR_NM",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT t.MFR_NM AS manufacturer, {{metric:average-delay}} AS average_departure_delay FROM FLT_LEG JOIN ACT a ON FLT_LEG.ACT_REG = a.ACT_REG JOIN ACT_TYP t ON a.TYP_CD = t.TYP_CD GROUP BY t.MFR_NM ORDER BY t.MFR_NM",
+        "sql": "SELECT t.MFR_NM AS manufacturer, (AVG(FLT_LEG.DLY_MIN)) AS average_departure_delay FROM FLT_LEG JOIN ACT a ON FLT_LEG.ACT_REG = a.ACT_REG JOIN ACT_TYP t ON a.TYP_CD = t.TYP_CD GROUP BY t.MFR_NM ORDER BY t.MFR_NM",
+        "metricIds": [
+          "average-delay"
+        ],
+        "explanation": "Joins flight legs to their aircraft and aircraft types, then groups by manufacturer and applies the certified average-delay metric to each group.",
+        "result": {
+          "columns": [
+            "manufacturer",
+            "average_departure_delay"
+          ],
+          "rows": [
+            [
+              "Airbus",
+              12.504340277777779
+            ],
+            [
+              "Boeing",
+              13.942901234567902
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "ACT",
+            "hash": "5f97fea7b53a00e8"
+          },
+          {
+            "id": "ACT.ofType",
+            "hash": "74819a253a45731a"
+          },
+          {
+            "id": "ACT_TYP",
+            "hash": "2c53eea01a591aa4"
+          },
+          {
+            "id": "ACT_TYP.MFR_NM",
+            "hash": "bbe2967b6af4500e"
+          },
+          {
+            "id": "FLT_LEG",
+            "hash": "8998bfbaa3f94c3b"
+          },
+          {
+            "id": "FLT_LEG.flownBy",
+            "hash": "8d1b4584c0ea94b1"
+          },
+          {
+            "id": "metric.average-delay",
+            "hash": "430d5a446dde36da"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 4697,
+          "outputTokens": 280,
+          "calls": 2,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "a6",
+      "repeat": 1,
+      "condition": "SchemaOnly",
+      "trace": {
+        "question": "What is the average departure delay for each aircraft manufacturer?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT t.MFR_NM AS manufacturer, AVG(l.DLY_MIN) AS avg_departure_delay_min FROM FLT_LEG l JOIN ACT a ON a.ACT_REG = l.ACT_REG JOIN ACT_TYP t ON t.TYP_CD = a.TYP_CD GROUP BY t.MFR_NM ORDER BY avg_departure_delay_min DESC",
+            "sql": "SELECT t.MFR_NM AS manufacturer, AVG(l.DLY_MIN) AS avg_departure_delay_min FROM FLT_LEG l JOIN ACT a ON a.ACT_REG = l.ACT_REG JOIN ACT_TYP t ON t.TYP_CD = a.TYP_CD GROUP BY t.MFR_NM ORDER BY avg_departure_delay_min DESC",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT t.MFR_NM AS manufacturer, AVG(l.DLY_MIN) AS avg_departure_delay_min FROM FLT_LEG l JOIN ACT a ON a.ACT_REG = l.ACT_REG JOIN ACT_TYP t ON t.TYP_CD = a.TYP_CD GROUP BY t.MFR_NM ORDER BY avg_departure_delay_min DESC",
+        "sql": "SELECT t.MFR_NM AS manufacturer, AVG(l.DLY_MIN) AS avg_departure_delay_min FROM FLT_LEG l JOIN ACT a ON a.ACT_REG = l.ACT_REG JOIN ACT_TYP t ON t.TYP_CD = a.TYP_CD GROUP BY t.MFR_NM ORDER BY avg_departure_delay_min DESC",
+        "metricIds": [],
+        "explanation": "Joins each flight leg to its aircraft and aircraft type to get the manufacturer, then averages the delay minutes (DLY_MIN) per manufacturer.",
+        "result": {
+          "columns": [
+            "manufacturer",
+            "avg_departure_delay_min"
+          ],
+          "rows": [
+            [
+              "Boeing",
+              13.942901234567902
+            ],
+            [
+              "Airbus",
+              12.504340277777779
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 1627,
+          "outputTokens": 217,
+          "calls": 1,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "a7",
+      "repeat": 1,
+      "condition": "Ontology",
+      "trace": {
+        "question": "Which three crew members worked on the most flight legs?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "crew members",
+            "elementId": "CRW_MBR",
+            "kind": "Concept",
+            "label": "Crew Member"
+          },
+          {
+            "text": "flight legs",
+            "elementId": "FLT_LEG",
+            "kind": "Concept",
+            "label": "Flight Leg"
+          }
+        ],
+        "unlinked": [],
+        "paths": [
+          {
+            "fromClassId": "CRW_MBR",
+            "toClassId": "FLT_LEG",
+            "steps": [
+              {
+                "propertyId": "FLT_LEG.crewedBy",
+                "fromClassId": "CRW_MBR",
+                "toClassId": "FLT_LEG",
+                "forward": false
+              }
+            ],
+            "count": 1
+          }
+        ],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT m.EMP_NO AS employee_number, m.CRW_NM AS crew_member_name, COUNT(DISTINCT a.LEG_ID) AS flight_leg_count FROM CRW_MBR m JOIN CRW_ASG a ON a.EMP_NO = m.EMP_NO JOIN FLT_LEG f ON f.LEG_ID = a.LEG_ID GROUP BY m.EMP_NO, m.CRW_NM ORDER BY flight_leg_count DESC LIMIT 3",
+            "sql": "SELECT m.EMP_NO AS employee_number, m.CRW_NM AS crew_member_name, COUNT(DISTINCT a.LEG_ID) AS flight_leg_count FROM CRW_MBR m JOIN CRW_ASG a ON a.EMP_NO = m.EMP_NO JOIN FLT_LEG f ON f.LEG_ID = a.LEG_ID GROUP BY m.EMP_NO, m.CRW_NM ORDER BY flight_leg_count DESC LIMIT 3",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT m.EMP_NO AS employee_number, m.CRW_NM AS crew_member_name, COUNT(DISTINCT a.LEG_ID) AS flight_leg_count FROM CRW_MBR m JOIN CRW_ASG a ON a.EMP_NO = m.EMP_NO JOIN FLT_LEG f ON f.LEG_ID = a.LEG_ID GROUP BY m.EMP_NO, m.CRW_NM ORDER BY flight_leg_count DESC LIMIT 3",
+        "sql": "SELECT m.EMP_NO AS employee_number, m.CRW_NM AS crew_member_name, COUNT(DISTINCT a.LEG_ID) AS flight_leg_count FROM CRW_MBR m JOIN CRW_ASG a ON a.EMP_NO = m.EMP_NO JOIN FLT_LEG f ON f.LEG_ID = a.LEG_ID GROUP BY m.EMP_NO, m.CRW_NM ORDER BY flight_leg_count DESC LIMIT 3",
+        "metricIds": [],
+        "explanation": "Joins crew members to flight legs through the CRW_ASG assignment table, counts distinct legs per crew member, and returns the top three by count.",
+        "result": {
+          "columns": [
+            "employee_number",
+            "crew_member_name",
+            "flight_leg_count"
+          ],
+          "rows": [
+            [
+              10005,
+              "Zeynep Ayd\u0131n",
+              96
+            ],
+            [
+              10006,
+              "Burak Y\u0131lmaz",
+              79
+            ],
+            [
+              10004,
+              "Can Do\u011Fan",
+              78
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "CRW_MBR",
+            "hash": "a4c3b249eddbf483"
+          },
+          {
+            "id": "FLT_LEG",
+            "hash": "8998bfbaa3f94c3b"
+          },
+          {
+            "id": "FLT_LEG.crewedBy",
+            "hash": "6d7c7f34690329ad"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 4307,
+          "outputTokens": 309,
+          "calls": 2,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "a7",
+      "repeat": 1,
+      "condition": "SchemaOnly",
+      "trace": {
+        "question": "Which three crew members worked on the most flight legs?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT m.EMP_NO AS employee_number, m.CRW_NM AS crew_member_name, COUNT(DISTINCT a.LEG_ID) AS flight_leg_count FROM CRW_ASG a JOIN CRW_MBR m ON m.EMP_NO = a.EMP_NO GROUP BY m.EMP_NO, m.CRW_NM ORDER BY flight_leg_count DESC, m.EMP_NO LIMIT 3",
+            "sql": "SELECT m.EMP_NO AS employee_number, m.CRW_NM AS crew_member_name, COUNT(DISTINCT a.LEG_ID) AS flight_leg_count FROM CRW_ASG a JOIN CRW_MBR m ON m.EMP_NO = a.EMP_NO GROUP BY m.EMP_NO, m.CRW_NM ORDER BY flight_leg_count DESC, m.EMP_NO LIMIT 3",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT m.EMP_NO AS employee_number, m.CRW_NM AS crew_member_name, COUNT(DISTINCT a.LEG_ID) AS flight_leg_count FROM CRW_ASG a JOIN CRW_MBR m ON m.EMP_NO = a.EMP_NO GROUP BY m.EMP_NO, m.CRW_NM ORDER BY flight_leg_count DESC, m.EMP_NO LIMIT 3",
+        "sql": "SELECT m.EMP_NO AS employee_number, m.CRW_NM AS crew_member_name, COUNT(DISTINCT a.LEG_ID) AS flight_leg_count FROM CRW_ASG a JOIN CRW_MBR m ON m.EMP_NO = a.EMP_NO GROUP BY m.EMP_NO, m.CRW_NM ORDER BY flight_leg_count DESC, m.EMP_NO LIMIT 3",
+        "metricIds": [],
+        "explanation": "Counts distinct flight legs per crew member from the assignment table, joins to crew members for names, and returns the top three by leg count (ties broken by employee number).",
+        "result": {
+          "columns": [
+            "employee_number",
+            "crew_member_name",
+            "flight_leg_count"
+          ],
+          "rows": [
+            [
+              10005,
+              "Zeynep Ayd\u0131n",
+              96
+            ],
+            [
+              10006,
+              "Burak Y\u0131lmaz",
+              79
+            ],
+            [
+              10004,
+              "Can Do\u011Fan",
+              78
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 1623,
+          "outputTokens": 228,
+          "calls": 1,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "a8",
+      "repeat": 1,
+      "condition": "Ontology",
+      "trace": {
+        "question": "How many crew members work under Ahmet Ayd\u0131n, directly or indirectly?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "crew members",
+            "elementId": "CRW_MBR",
+            "kind": "Concept",
+            "label": "Crew Member"
+          },
+          {
+            "text": "work under",
+            "elementId": "CRW_MBR.reportsToChain",
+            "kind": "Relationship",
+            "label": "reportsToChain"
+          }
+        ],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "WITH RECURSIVE sub(emp_no) AS (SELECT c.EMP_NO FROM CRW_MBR c WHERE c.SUPV_EMP IN (SELECT EMP_NO FROM CRW_MBR WHERE CRW_NM = \u0027Ahmet Ayd\u0131n\u0027) UNION SELECT c.EMP_NO FROM CRW_MBR c JOIN sub s ON c.SUPV_EMP = s.emp_no) SELECT COUNT(*) AS crew_members_under_ahmet_aydin FROM sub",
+            "sql": "WITH RECURSIVE sub(emp_no) AS (SELECT c.EMP_NO FROM CRW_MBR c WHERE c.SUPV_EMP IN (SELECT EMP_NO FROM CRW_MBR WHERE CRW_NM = \u0027Ahmet Ayd\u0131n\u0027) UNION SELECT c.EMP_NO FROM CRW_MBR c JOIN sub s ON c.SUPV_EMP = s.emp_no) SELECT COUNT(*) AS crew_members_under_ahmet_aydin FROM sub",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "WITH RECURSIVE sub(emp_no) AS (SELECT c.EMP_NO FROM CRW_MBR c WHERE c.SUPV_EMP IN (SELECT EMP_NO FROM CRW_MBR WHERE CRW_NM = \u0027Ahmet Ayd\u0131n\u0027) UNION SELECT c.EMP_NO FROM CRW_MBR c JOIN sub s ON c.SUPV_EMP = s.emp_no) SELECT COUNT(*) AS crew_members_under_ahmet_aydin FROM sub",
+        "sql": "WITH RECURSIVE sub(emp_no) AS (SELECT c.EMP_NO FROM CRW_MBR c WHERE c.SUPV_EMP IN (SELECT EMP_NO FROM CRW_MBR WHERE CRW_NM = \u0027Ahmet Ayd\u0131n\u0027) UNION SELECT c.EMP_NO FROM CRW_MBR c JOIN sub s ON c.SUPV_EMP = s.emp_no) SELECT COUNT(*) AS crew_members_under_ahmet_aydin FROM sub",
+        "metricIds": [],
+        "explanation": "A recursive CTE starts with the direct reports of Ahmet Ayd\u0131n and repeatedly adds crew whose supervisor is already in the set, then counts all distinct subordinates at any depth.",
+        "result": {
+          "columns": [
+            "crew_members_under_ahmet_aydin"
+          ],
+          "rows": [
+            [
+              13
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "CRW_MBR",
+            "hash": "a4c3b249eddbf483"
+          },
+          {
+            "id": "CRW_MBR.reportsToChain",
+            "hash": "896080422f9f9d1a"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 3828,
+          "outputTokens": 337,
+          "calls": 2,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "a8",
+      "repeat": 1,
+      "condition": "SchemaOnly",
+      "trace": {
+        "question": "How many crew members work under Ahmet Ayd\u0131n, directly or indirectly?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "WITH RECURSIVE sub(EMP_NO) AS (SELECT EMP_NO FROM CRW_MBR WHERE SUPV_EMP IN (SELECT EMP_NO FROM CRW_MBR WHERE CRW_NM = \u0027Ahmet Ayd\u0131n\u0027) UNION SELECT c.EMP_NO FROM CRW_MBR c JOIN sub s ON c.SUPV_EMP = s.EMP_NO) SELECT COUNT(*) AS crew_members_under_ahmet_aydin FROM sub",
+            "sql": "WITH RECURSIVE sub(EMP_NO) AS (SELECT EMP_NO FROM CRW_MBR WHERE SUPV_EMP IN (SELECT EMP_NO FROM CRW_MBR WHERE CRW_NM = \u0027Ahmet Ayd\u0131n\u0027) UNION SELECT c.EMP_NO FROM CRW_MBR c JOIN sub s ON c.SUPV_EMP = s.EMP_NO) SELECT COUNT(*) AS crew_members_under_ahmet_aydin FROM sub",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "WITH RECURSIVE sub(EMP_NO) AS (SELECT EMP_NO FROM CRW_MBR WHERE SUPV_EMP IN (SELECT EMP_NO FROM CRW_MBR WHERE CRW_NM = \u0027Ahmet Ayd\u0131n\u0027) UNION SELECT c.EMP_NO FROM CRW_MBR c JOIN sub s ON c.SUPV_EMP = s.EMP_NO) SELECT COUNT(*) AS crew_members_under_ahmet_aydin FROM sub",
+        "sql": "WITH RECURSIVE sub(EMP_NO) AS (SELECT EMP_NO FROM CRW_MBR WHERE SUPV_EMP IN (SELECT EMP_NO FROM CRW_MBR WHERE CRW_NM = \u0027Ahmet Ayd\u0131n\u0027) UNION SELECT c.EMP_NO FROM CRW_MBR c JOIN sub s ON c.SUPV_EMP = s.EMP_NO) SELECT COUNT(*) AS crew_members_under_ahmet_aydin FROM sub",
+        "metricIds": [],
+        "explanation": "A recursive CTE starts with the direct reports of Ahmet Ayd\u0131n (via SUPV_EMP) and repeatedly adds their reports; the final count gives all direct and indirect subordinates. UNION removes duplicates and prevents cycles.",
+        "result": {
+          "columns": [
+            "crew_members_under_ahmet_aydin"
+          ],
+          "rows": [
+            [
+              13
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 1632,
+          "outputTokens": 286,
+          "calls": 1,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "a-x1",
+      "repeat": 1,
+      "condition": "Ontology",
+      "trace": {
+        "question": "How much fuel did each aircraft burn?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "aircraft",
+            "elementId": "ACT",
+            "kind": "Concept",
+            "label": "Aircraft"
+          }
+        ],
+        "unlinked": [
+          {
+            "text": "fuel burn",
+            "essential": true
+          }
+        ],
+        "paths": [],
+        "attempts": [],
+        "sqlTemplate": null,
+        "sql": null,
+        "metricIds": [],
+        "explanation": null,
+        "result": null,
+        "outcome": "NotCovered",
+        "message": null,
+        "elements": [
+          {
+            "id": "ACT",
+            "hash": "5f97fea7b53a00e8"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2704,
+          "outputTokens": 53,
+          "calls": 1,
+          "promptVersion": "m5-v1"
+        }
+      }
+    },
+    {
+      "questionId": "a-x1",
+      "repeat": 1,
+      "condition": "SchemaOnly",
+      "trace": {
+        "question": "How much fuel did each aircraft burn?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT ACT_REG AS aircraft_registration, NULL AS fuel_burned FROM ACT WHERE 0",
+            "sql": "SELECT ACT_REG AS aircraft_registration, NULL AS fuel_burned FROM ACT WHERE 0",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT ACT_REG AS aircraft_registration, NULL AS fuel_burned FROM ACT WHERE 0",
+        "sql": "SELECT ACT_REG AS aircraft_registration, NULL AS fuel_burned FROM ACT WHERE 0",
+        "metricIds": [],
+        "explanation": "The schema has no fuel-related column or table (flight legs only record block times, delays and passenger counts), so fuel burn per aircraft cannot be computed; this query returns an empty result with the expected columns.",
+        "result": {
+          "columns": [
+            "aircraft_registration",
+            "fuel_burned"
+          ],
+          "rows": [],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 1621,
+          "outputTokens": 123,
+          "calls": 1,
+          "promptVersion": "m5-v1"
+        }
+      }
+    }
+  ]
+}

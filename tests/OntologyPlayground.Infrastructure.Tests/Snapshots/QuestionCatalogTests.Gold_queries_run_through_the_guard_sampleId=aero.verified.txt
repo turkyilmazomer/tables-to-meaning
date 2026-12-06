@@ -1,0 +1,57 @@
+﻿a1. What percentage of flight legs departed on time?
+  80.17
+a2. What was the load factor of each operating airline?
+  AJet | 79.81
+  Air France | 79.81
+  British Airways | 79.15
+  KLM | 79.8
+  Lufthansa | 77.84
+  Pegasus Airlines | 78.48
+  SunExpress | 78.22
+  Turkish Airlines | 78.04
+a3. Which five airports had the most departing flight legs?
+  Sabiha Gökçen International Airport | 300
+  Istanbul Airport | 255
+  Frankfurt Airport | 150
+  London Heathrow Airport | 90
+  Paris Charles de Gaulle Airport | 90
+a4. How many aircraft are in maintenance?
+  9
+a5. List the employee numbers and names of the captains based in Istanbul.
+  10001 | Ahmet Aydın
+  10003 | Defne Öztürk
+  10004 | Can Doğan
+  10005 | Zeynep Aydın
+  10006 | Burak Yılmaz
+  10007 | Emre Arslan
+  10031 | Zeynep Aydın
+  10033 | Ayşe Şahin
+  10034 | Murat Doğan
+  10035 | Can Çelik
+  10036 | Burak Demir
+  10037 | Defne Şahin
+  10061 | Ece Kaya
+  10066 | Murat Yıldız
+  10067 | Ayşe Arslan
+a6. What is the average departure delay for each aircraft manufacturer?
+  Airbus | 12.5
+  Boeing | 13.94
+a7. Which three crew members worked on the most flight legs?
+  Zeynep Aydın | 96
+  Burak Yılmaz | 79
+  Can Doğan | 78
+a8. How many crew members work under Ahmet Aydın, directly or indirectly?
+  13
+a9. How many flight legs were delayed?
+  357
+a10. How punctual is each airline?
+  Turkish Airlines | 83.78
+  British Airways | 82.67
+  Lufthansa | 81.25
+  Pegasus Airlines | 79.67
+  AJet | 78.89
+  KLM | 78.89
+  Air France | 76
+  SunExpress | 73.33
+a11. What is the on-time performance of departures from Istanbul?
+  79.64

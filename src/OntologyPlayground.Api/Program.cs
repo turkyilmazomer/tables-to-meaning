@@ -1,7 +1,10 @@
+using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.HttpOverrides;
 using OntologyPlayground.Api.Endpoints;
 using OntologyPlayground.Application;
+using OntologyPlayground.Application.Ports;
 using OntologyPlayground.Application.Pipeline;
 using OntologyPlayground.Application.KnowledgeGraph;
 using OntologyPlayground.Application.Suggestions;
@@ -29,6 +32,24 @@ builder.Services.Configure<IngestOptions>(builder.Configuration.GetSection(Inges
 builder.Services.Configure<SessionStorageOptions>(builder.Configuration.GetSection(SessionStorageOptions.SectionName));
 builder.Services.Configure<SampleOptions>(builder.Configuration.GetSection(SampleOptions.SectionName));
 builder.Services.Configure<LlmOptions>(builder.Configuration.GetSection(LlmOptions.SectionName));
+builder.Services.Configure<QueryQuotaSettings>(builder.Configuration.GetSection(QueryQuotaSettings.SectionName));
+
+// The free-text quota counts per client address. Forwarded headers are trusted only from the proxies configured under
+// ForwardedHeaders (loopback by default), so a client cannot pick its own address with X-Forwarded-For.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+    foreach (var network in builder.Configuration.GetSection("ForwardedHeaders:KnownNetworks").Get<string[]>() ?? [])
+    {
+        options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+    }
+
+    foreach (var proxy in builder.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [])
+    {
+        options.KnownProxies.Add(IPAddress.Parse(proxy));
+    }
+});
 builder.Services.PostConfigure<SampleOptions>(options =>
     options.Path = Path.GetFullPath(options.Path, builder.Environment.ContentRootPath));
 
@@ -50,6 +71,7 @@ builder.Services.AddSemantics();
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseDefaultFiles();
@@ -61,6 +83,7 @@ app.MapSessionEndpoints();
 app.MapGuidedEndpoints();
 app.MapLlmEndpoints();
 app.MapKnowledgeGraphEndpoints();
+app.MapQueryEndpoints();
 app.MapApiFallback();
 app.MapFallbackToFile("index.html");
 

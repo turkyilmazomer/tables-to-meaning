@@ -113,7 +113,7 @@ public sealed class GuidedSessionService(
             return GuidedResult.Failure<StepItemView>(outcome);
         }
 
-        var stepOutcome = CheckCurrent(context.State, GuidedStepKind.DefineMetrics);
+        var stepOutcome = CheckEditable(context.State, GuidedStepKind.DefineMetrics);
         var custom = context.State.Decisions.Count(decision => decision.Step == GuidedStepKind.DefineMetrics && decision.TargetId.StartsWith(MetricRules.CustomPrefix, StringComparison.Ordinal));
         if (stepOutcome != GuidedOutcome.Ok || custom >= MaxCustomMetrics)
         {
@@ -262,7 +262,7 @@ public sealed class GuidedSessionService(
             return GuidedResult.Failure<StepItemView>(outcome);
         }
 
-        var stepOutcome = CheckCurrent(context.State, step);
+        var stepOutcome = CheckEditable(context.State, step);
         if (stepOutcome != GuidedOutcome.Ok)
         {
             return GuidedResult.Failure<StepItemView>(stepOutcome);
@@ -281,12 +281,83 @@ public sealed class GuidedSessionService(
             return GuidedResult.Failure<StepItemView>(GuidedOutcome.InvalidAnswer, error);
         }
 
+        IReadOnlyList<ImpactMark>? impact = null;
         if (decision is not null)
         {
-            context = context with { State = context.State.WithDecision(decision) };
-            await SaveAsync(context, cancellationToken);
+            (context, impact) = await ApplyAsync(context, decision, cancellationToken);
         }
 
+        return GuidedResult.Success(_views.BuildItem(context, step, item) with { Impact = impact });
+    }
+
+    /// <summary>
+    /// Stores a decision. In a completed step the change also reaches later steps: items that disappear lose their
+    /// decision, new items wait for an answer, dependent decisions are marked, metric values are computed again and the
+    /// knowledge graph is rebuilt.
+    /// </summary>
+    private async Task<(GuidedContext Context, IReadOnlyList<ImpactMark>? Impact)> ApplyAsync(GuidedContext context, Decision decision, CancellationToken cancellationToken)
+    {
+        if (!context.State.IsCompleted(decision.Step))
+        {
+            context = context with { State = context.State.WithDecision(decision).WithoutMark(decision.Step, decision.TargetId) };
+            await SaveAsync(context, cancellationToken);
+            return (context, null);
+        }
+
+        var (state, impact) = DecisionImpact.Apply(context.Schema.Schema, context.State, decision);
+        context = context with { State = await WithMetricResultsAsync(context, state, cancellationToken), MetricValues = null };
+        await store.WriteArtifactAsync(context.Workspace.Id, SessionArtifact.MetricValues, new Dictionary<string, MetricCheck>(StringComparer.Ordinal), cancellationToken);
+        await SaveAsync(context, cancellationToken);
+        if (context.State.IsCompleted(GuidedStepKind.DefineRelationships))
+        {
+            access.Scheduler.TrySchedule(context.Workspace.Id);
+            context = await WithMetricValuesAsync(context, cancellationToken);
+        }
+
+        return (context, impact);
+    }
+
+    /// <summary>Computes the value of every certified metric again with the new decisions (joins follow the roles).</summary>
+    private async Task<GuidedSessionState> WithMetricResultsAsync(GuidedContext context, GuidedSessionState state, CancellationToken cancellationToken)
+    {
+        if (!state.IsCompleted(GuidedStepKind.DefineRelationships))
+        {
+            return state;
+        }
+
+        foreach (var decision in state.Decisions.Where(decision => decision.Value.Metric is not null).ToList())
+        {
+            var metric = decision.Value.Metric!;
+            var check = await MetricEvaluator.EvaluateAsync(access, context.Workspace.DatabasePath, context.Schema.Schema, state, metric.Grain, metric.Expression, cancellationToken);
+            state = state.WithDecision(decision with { Value = decision.Value with { Metric = metric with { Result = check.Value } } });
+        }
+
+        return state;
+    }
+
+    /// <summary>Removes the mark on an item: the user looked at it and keeps the decision.</summary>
+    /// <param name="sessionId">The session.</param>
+    /// <param name="step">The step.</param>
+    /// <param name="targetId">The item.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The item, or a failure.</returns>
+    public async Task<GuidedResult<StepItemView>> DismissMarkAsync(SessionId sessionId, GuidedStepKind step, string targetId, CancellationToken cancellationToken)
+    {
+        using var gate = await locks.AcquireAsync(sessionId, cancellationToken);
+        var (outcome, context) = await LoadAsync(sessionId, cancellationToken);
+        if (context is null)
+        {
+            return GuidedResult.Failure<StepItemView>(outcome);
+        }
+
+        var item = GuidedItemCatalog.ItemsFor(step, context.Schema.Schema, context.State).FirstOrDefault(candidate => candidate.TargetId == targetId);
+        if (item is null)
+        {
+            return GuidedResult.Failure<StepItemView>(GuidedOutcome.ItemNotFound);
+        }
+
+        context = context with { State = context.State.WithoutMark(step, targetId) };
+        await store.WriteArtifactAsync(sessionId, SessionArtifact.Guided, context.State, cancellationToken);
         return GuidedResult.Success(_views.BuildItem(context, step, item));
     }
 
@@ -309,7 +380,7 @@ public sealed class GuidedSessionService(
 
             var context = loaded;
             var relationshipsDone = context.State.IsCompleted(GuidedStepKind.DefineRelationships);
-            while (GuidedSessionState.AvailableSteps.Contains(context.State.CurrentStep))
+            while (GuidedSessionState.DecisionSteps.Contains(context.State.CurrentStep))
             {
                 var step = context.State.CurrentStep;
                 if (step == GuidedStepKind.DefineMetrics)
@@ -361,6 +432,10 @@ public sealed class GuidedSessionService(
         var value = context.WithMetricValue(applied.Applied.ProposedValue);
         return new Decision(step, item.TargetId, value, value, true, provenance);
     }
+
+    /// <summary>Decisions can be made in the current step and changed in completed steps 1–4.</summary>
+    private static GuidedOutcome CheckEditable(GuidedSessionState state, GuidedStepKind step) =>
+        state.IsCompleted(step) && GuidedSessionState.DecisionSteps.Contains(step) ? GuidedOutcome.Ok : CheckCurrent(state, step);
 
     private static GuidedOutcome CheckCurrent(GuidedSessionState state, GuidedStepKind step) => StepViewBuilder.StatusOf(state, step) switch
     {

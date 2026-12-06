@@ -162,6 +162,19 @@ export interface MetricCheck {
   error: string | null;
 }
 
+export type ImpactKind = 'review' | 'updated' | 'dropped' | 'added';
+export type ImpactReason = 'roleChanged' | 'labelChanged' | 'metricInvalid' | 'targetRemoved' | 'newItem';
+
+/** What a change in a completed step did to a later item. */
+export interface ImpactMark {
+  step: GuidedStep;
+  targetId: string;
+  kind: ImpactKind;
+  reason: ImpactReason;
+  causeStep: GuidedStep;
+  causeTargetId: string;
+}
+
 export interface StepItem {
   targetId: string;
   kind: ItemKind;
@@ -172,6 +185,10 @@ export interface StepItem {
   firstAnswerMatched: boolean | null;
   reveal: ItemReveal | null;
   metric?: MetricFacts | null;
+  /** How a change in an earlier step affected this item, until it is answered again or dismissed. */
+  mark?: ImpactMark | null;
+  /** After a change in a completed step: what it did to later items. */
+  impact?: ImpactMark[] | null;
 }
 
 export interface StepCounter {
@@ -200,7 +217,8 @@ export interface SessionOverview {
   steps: { step: GuidedStep; status: StepStatus }[];
 }
 
-async function send<T>(url: string, init: RequestInit = {}): Promise<T> {
+/** Sends a request and reads the JSON answer; a problem response becomes an ApiError with its title. */
+export async function send<T>(url: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set('Accept', 'application/json');
   const response = await fetch(url, { ...init, headers });
@@ -217,7 +235,8 @@ async function send<T>(url: string, init: RequestInit = {}): Promise<T> {
   return (await response.json()) as T;
 }
 
-const base = (sessionId: string) => `/api/sessions/${encodeURIComponent(sessionId)}`;
+/** The API path of a session. */
+export const base = (sessionId: string) => `/api/sessions/${encodeURIComponent(sessionId)}`;
 
 export function fetchOverview(sessionId: string, signal?: AbortSignal): Promise<SessionOverview> {
   return send<SessionOverview>(base(sessionId), { signal });
@@ -261,4 +280,8 @@ export function addMetric(sessionId: string, metric: MetricValue): Promise<StepI
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(metric),
   });
+}
+
+export function dismissMark(sessionId: string, step: GuidedStep, targetId: string): Promise<StepItem> {
+  return send<StepItem>(`${base(sessionId)}/steps/${step}/marks/${encodeURIComponent(targetId)}/dismiss`, { method: 'POST' });
 }

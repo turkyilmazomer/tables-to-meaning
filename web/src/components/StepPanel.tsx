@@ -67,6 +67,7 @@ export function StepPanel({ step, selectedTarget, busy, onSelect, onComplete, on
                   <span className="item-list__name">{item.targetId}</span>
                   {caption && <span className="item-list__caption">{caption}</span>}
                 </span>
+                {item.mark && <span className={`badge impact-badge impact-badge--${item.mark.kind}`}>{t(`impact.kind.${item.mark.kind}`)}</span>}
                 <span className="visually-hidden"> ({marker.label})</span>
               </button>
             </li>

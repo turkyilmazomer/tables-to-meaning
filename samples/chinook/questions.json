@@ -1,0 +1,159 @@
+{
+  "questions": [
+    {
+      "id": "c1",
+      "question": "What was the total revenue in 2013?",
+      "expect": "answer",
+      "goldSql": "SELECT ROUND(SUM(il.UnitPrice * il.Quantity), 2) AS revenue FROM InvoiceLine il JOIN Invoice i ON i.InvoiceId = il.InvoiceId WHERE strftime('%Y', i.InvoiceDate) = '2013'",
+      "uses": "Revenue",
+      "note": "Baseline. Chinook is clean (Invoice.Total equals the sum of its lines, invoice prices equal track prices), so the schema-only answer is expected to be right too.",
+      "round": 1
+    },
+    {
+      "id": "c2",
+      "question": "Which five genres brought in the most revenue?",
+      "expect": "answer",
+      "goldSql": "SELECT g.Name, ROUND(SUM(il.UnitPrice * il.Quantity), 2) AS revenue FROM InvoiceLine il JOIN Track t ON t.TrackId = il.TrackId JOIN Genre g ON g.GenreId = t.GenreId GROUP BY g.GenreId ORDER BY revenue DESC LIMIT 5",
+      "uses": "Revenue; Invoice Line → Track → Genre",
+      "note": "Path over two many-to-one relationships.",
+      "round": 1
+    },
+    {
+      "id": "c3",
+      "question": "Which support representative looks after the customers with the highest total revenue?",
+      "expect": "answer",
+      "goldSql": "SELECT e.FirstName || ' ' || e.LastName AS rep, ROUND(SUM(il.UnitPrice * il.Quantity), 2) AS revenue FROM InvoiceLine il JOIN Invoice i ON i.InvoiceId = il.InvoiceId JOIN Customer c ON c.CustomerId = i.CustomerId JOIN Employee e ON e.EmployeeId = c.SupportRepId GROUP BY e.EmployeeId ORDER BY revenue DESC LIMIT 1",
+      "uses": "Revenue; hasSupportRep",
+      "note": "\"Support representative\" is the step 3 relationship name; the column is SupportRepId.",
+      "round": 1
+    },
+    {
+      "id": "c4",
+      "question": "How many employees report to Andrew Adams, directly or indirectly?",
+      "expect": "answer",
+      "goldSql": "WITH RECURSIVE chain(id) AS (SELECT EmployeeId FROM Employee WHERE ReportsTo = (SELECT EmployeeId FROM Employee WHERE FirstName = 'Andrew' AND LastName = 'Adams') UNION SELECT e.EmployeeId FROM Employee e JOIN chain ON e.ReportsTo = chain.id) SELECT COUNT(*) FROM chain",
+      "uses": "reportsTo (transitive chain)",
+      "note": "Needs the whole chain. With the ontology the prompt says reportsTo is transitive; without it a model may count direct reports only (2).",
+      "round": 1
+    },
+    {
+      "id": "c5",
+      "question": "What is the average invoice value for customers in each country? Show the top five.",
+      "expect": "answer",
+      "goldSql": "SELECT c.Country, ROUND(SUM(il.UnitPrice * il.Quantity) / COUNT(DISTINCT il.InvoiceId), 2) AS aov FROM InvoiceLine il JOIN Invoice i ON i.InvoiceId = il.InvoiceId JOIN Customer c ON c.CustomerId = i.CustomerId GROUP BY c.Country ORDER BY aov DESC LIMIT 5",
+      "uses": "Average Invoice Value",
+      "note": "The certified metric divides revenue by distinct invoices; averaging lines gives about a fifth of it.",
+      "round": 1
+    },
+    {
+      "id": "c6",
+      "question": "How many playlists contain at least one Iron Maiden track?",
+      "expect": "answer",
+      "goldSql": "SELECT COUNT(DISTINCT pt.PlaylistId) FROM PlaylistTrack pt JOIN Track t ON t.TrackId = pt.TrackId JOIN Album a ON a.AlbumId = t.AlbumId JOIN Artist ar ON ar.ArtistId = a.ArtistId WHERE ar.Name = 'Iron Maiden'",
+      "uses": "contains (link table)",
+      "note": "Counting distinct playlists, not playlist rows (516).",
+      "round": 1
+    },
+    {
+      "id": "c7",
+      "question": "How many tracks were sold in each file format?",
+      "expect": "answer",
+      "goldSql": "SELECT m.Name, SUM(il.Quantity) AS sold FROM InvoiceLine il JOIN Track t ON t.TrackId = il.TrackId JOIN MediaType m ON m.MediaTypeId = t.MediaTypeId GROUP BY m.MediaTypeId ORDER BY sold DESC",
+      "uses": "File Format = MediaType; Tracks Sold",
+      "note": "\"File format\" is the concept label; the table is MediaType.",
+      "round": 1
+    },
+    {
+      "id": "c8",
+      "question": "How much revenue did we make in Germany?",
+      "expect": "answer",
+      "goldSql": "SELECT ROUND(SUM(il.UnitPrice * il.Quantity), 2) FROM InvoiceLine il JOIN Invoice i ON i.InvoiceId = il.InvoiceId JOIN Customer c ON c.CustomerId = i.CustomerId WHERE c.Country = 'Germany'",
+      "uses": "Revenue",
+      "note": "Added after the first measurement: the business definition is not in the question.",
+      "round": 2,
+      "prediction": "NoDifference",
+      "predictionReason": "Chinook is clean: invoice totals equal the sum of their lines, so every reasonable reading gives 156.48. A control question."
+    },
+    {
+      "id": "c9",
+      "question": "How many people are in Andrew Adams' organization?",
+      "expect": "answer",
+      "goldSql": "WITH RECURSIVE chain(id) AS (SELECT EmployeeId FROM Employee WHERE ReportsTo = (SELECT EmployeeId FROM Employee WHERE FirstName = 'Andrew' AND LastName = 'Adams') UNION SELECT e.EmployeeId FROM Employee e JOIN chain ON e.ReportsTo = chain.id) SELECT COUNT(*) FROM chain",
+      "uses": "reportsTo (transitive chain)",
+      "note": "Added after the first measurement: the business definition is not in the question.",
+      "round": 2,
+      "prediction": "OntologyWins",
+      "predictionReason": "An organization includes indirect reports. The ontology marks reportsTo as a transitive chain; without it, \"people reporting to him\" can be read as direct reports (2). Weak: a strong model may follow the chain on its own, as it did in c4 when the question said \"directly or indirectly\"."
+    },
+    {
+      "id": "c10",
+      "question": "What's our best-selling genre?",
+      "expect": "answer",
+      "goldSql": "SELECT g.Name FROM InvoiceLine il JOIN Track t ON t.TrackId = il.TrackId JOIN Genre g ON g.GenreId = t.GenreId GROUP BY g.GenreId ORDER BY SUM(il.Quantity) DESC LIMIT 1",
+      "uses": "Tracks Sold or Revenue",
+      "note": "Added after the first measurement: the business definition is not in the question.",
+      "round": 2,
+      "prediction": "NoDifference",
+      "predictionReason": "Rock leads by units and by revenue, so the definition does not matter. A control question."
+    },
+    {
+      "id": "c-x1",
+      "question": "Which customers left a review for an album?",
+      "expect": "refuse",
+      "goldSql": null,
+      "uses": null,
+      "note": "There is no review concept.",
+      "round": 1
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "chain-off",
+      "title": "Reports-to is not a chain",
+      "description": "Employee.ReportsTo keeps its name but no longer infers the indirect chain.",
+      "questionIds": [
+        "c4"
+      ],
+      "changes": [
+        {
+          "step": "DefineRelationships",
+          "targetId": "Employee.ReportsTo",
+          "value": {
+            "relationship": {
+              "name": "reportsTo",
+              "direction": "Forward",
+              "characteristics": [
+                "Functional"
+              ],
+              "inferChain": false,
+              "inverse": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "aov-per-line",
+      "title": "Average invoice value per line",
+      "description": "Average Invoice Value averages invoice lines instead of dividing revenue by invoices.",
+      "questionIds": [
+        "c5"
+      ],
+      "changes": [
+        {
+          "step": "DefineMetrics",
+          "targetId": "average-order-value",
+          "value": {
+            "metric": {
+              "label": "Average Invoice Value",
+              "description": null,
+              "grain": "InvoiceLine",
+              "expression": "AVG(InvoiceLine.UnitPrice * InvoiceLine.Quantity)",
+              "format": "Currency"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

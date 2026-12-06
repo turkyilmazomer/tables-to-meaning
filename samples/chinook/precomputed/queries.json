@@ -1,0 +1,1760 @@
+{
+  "promptVersion": "m5-v2",
+  "model": "claude-sonnet-5-5",
+  "databaseChecksum": "bdf635be69850bd3be09c9a2dbeef7ddfb80036bd3ef3381383cd03b61e4a61a",
+  "generatedAt": "2026-12-06T20:59:18.771372+00:00",
+  "questions": [
+    {
+      "questionId": "c1",
+      "ontology": {
+        "question": "What was the total revenue in 2013?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "revenue",
+            "elementId": "metric.revenue",
+            "kind": "Metric",
+            "label": "Revenue"
+          }
+        ],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT {{metric:revenue}} AS total_revenue_2013 FROM InvoiceLine JOIN Invoice ON Invoice.InvoiceId = InvoiceLine.InvoiceId WHERE strftime(\u0027%Y\u0027, Invoice.InvoiceDate) = \u00272013\u0027",
+            "sql": "SELECT (SUM(InvoiceLine.UnitPrice * InvoiceLine.Quantity)) AS total_revenue_2013 FROM InvoiceLine JOIN Invoice ON Invoice.InvoiceId = InvoiceLine.InvoiceId WHERE strftime(\u0027%Y\u0027, Invoice.InvoiceDate) = \u00272013\u0027",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT {{metric:revenue}} AS total_revenue_2013 FROM InvoiceLine JOIN Invoice ON Invoice.InvoiceId = InvoiceLine.InvoiceId WHERE strftime(\u0027%Y\u0027, Invoice.InvoiceDate) = \u00272013\u0027",
+        "sql": "SELECT (SUM(InvoiceLine.UnitPrice * InvoiceLine.Quantity)) AS total_revenue_2013 FROM InvoiceLine JOIN Invoice ON Invoice.InvoiceId = InvoiceLine.InvoiceId WHERE strftime(\u0027%Y\u0027, Invoice.InvoiceDate) = \u00272013\u0027",
+        "metricIds": [
+          "revenue"
+        ],
+        "explanation": "Joins each invoice line to its invoice (one invoice per line, so no rows are repeated) and applies the certified revenue metric to lines whose invoice date falls in 2013. The ontology doesn\u0027t describe the Invoice table, so the join and the InvoiceDate column are assumed from the standard Chinook schema.",
+        "result": {
+          "columns": [
+            "total_revenue_2013"
+          ],
+          "rows": [
+            [
+              450.58
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "InvoiceLine",
+            "hash": "9d9d03c102e8344b"
+          },
+          {
+            "id": "metric.revenue",
+            "hash": "c336483e42ce8558"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 3488,
+          "outputTokens": 485,
+          "calls": 2,
+          "promptVersion": "m5-v2"
+        }
+      },
+      "schemaOnly": {
+        "question": "What was the total revenue in 2013?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT SUM(Total) AS total_revenue_2013 FROM Invoice WHERE strftime(\u0027%Y\u0027, InvoiceDate) = \u00272013\u0027",
+            "sql": "SELECT SUM(Total) AS total_revenue_2013 FROM Invoice WHERE strftime(\u0027%Y\u0027, InvoiceDate) = \u00272013\u0027",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT SUM(Total) AS total_revenue_2013 FROM Invoice WHERE strftime(\u0027%Y\u0027, InvoiceDate) = \u00272013\u0027",
+        "sql": "SELECT SUM(Total) AS total_revenue_2013 FROM Invoice WHERE strftime(\u0027%Y\u0027, InvoiceDate) = \u00272013\u0027",
+        "metricIds": [],
+        "explanation": "Sums the Total of all invoices whose InvoiceDate falls in the year 2013 to give the total revenue for that year.",
+        "result": {
+          "columns": [
+            "total_revenue_2013"
+          ],
+          "rows": [
+            [
+              450.58
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2241,
+          "outputTokens": 109,
+          "calls": 1,
+          "promptVersion": "m5-v2"
+        }
+      }
+    },
+    {
+      "questionId": "c2",
+      "ontology": {
+        "question": "Which five genres brought in the most revenue?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "genres",
+            "elementId": "Genre",
+            "kind": "Concept",
+            "label": "Genre"
+          },
+          {
+            "text": "revenue",
+            "elementId": "metric.revenue",
+            "kind": "Metric",
+            "label": "Revenue"
+          }
+        ],
+        "unlinked": [],
+        "paths": [
+          {
+            "fromClassId": "InvoiceLine",
+            "toClassId": "Genre",
+            "steps": [
+              {
+                "propertyId": "InvoiceLine.forTrack",
+                "fromClassId": "InvoiceLine",
+                "toClassId": "Track",
+                "forward": true
+              },
+              {
+                "propertyId": "Track.hasGenre",
+                "fromClassId": "Track",
+                "toClassId": "Genre",
+                "forward": true
+              }
+            ],
+            "count": 1
+          }
+        ],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT g.Name AS Genre, {{metric:revenue}} AS Revenue FROM InvoiceLine JOIN Track t ON InvoiceLine.TrackId = t.TrackId JOIN Genre g ON t.GenreId = g.GenreId GROUP BY g.GenreId, g.Name ORDER BY Revenue DESC LIMIT 5",
+            "sql": "SELECT g.Name AS Genre, (SUM(InvoiceLine.UnitPrice * InvoiceLine.Quantity)) AS Revenue FROM InvoiceLine JOIN Track t ON InvoiceLine.TrackId = t.TrackId JOIN Genre g ON t.GenreId = g.GenreId GROUP BY g.GenreId, g.Name ORDER BY Revenue DESC LIMIT 5",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT g.Name AS Genre, {{metric:revenue}} AS Revenue FROM InvoiceLine JOIN Track t ON InvoiceLine.TrackId = t.TrackId JOIN Genre g ON t.GenreId = g.GenreId GROUP BY g.GenreId, g.Name ORDER BY Revenue DESC LIMIT 5",
+        "sql": "SELECT g.Name AS Genre, (SUM(InvoiceLine.UnitPrice * InvoiceLine.Quantity)) AS Revenue FROM InvoiceLine JOIN Track t ON InvoiceLine.TrackId = t.TrackId JOIN Genre g ON t.GenreId = g.GenreId GROUP BY g.GenreId, g.Name ORDER BY Revenue DESC LIMIT 5",
+        "metricIds": [
+          "revenue"
+        ],
+        "explanation": "Joins invoice lines to tracks and genres, groups by genre, computes the certified revenue metric, and returns the top five genres by revenue.",
+        "result": {
+          "columns": [
+            "Genre",
+            "Revenue"
+          ],
+          "rows": [
+            [
+              "Rock",
+              826.65
+            ],
+            [
+              "Latin",
+              382.14
+            ],
+            [
+              "Metal",
+              261.36
+            ],
+            [
+              "Alternative \u0026 Punk",
+              241.56
+            ],
+            [
+              "TV Shows",
+              93.53
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "Genre",
+            "hash": "7500e2d5b49fd594"
+          },
+          {
+            "id": "InvoiceLine",
+            "hash": "9d9d03c102e8344b"
+          },
+          {
+            "id": "InvoiceLine.forTrack",
+            "hash": "596c5d6ed8d9c68e"
+          },
+          {
+            "id": "Track",
+            "hash": "f3db816b71fe7e83"
+          },
+          {
+            "id": "Track.hasGenre",
+            "hash": "6037dd69b2e23d47"
+          },
+          {
+            "id": "metric.revenue",
+            "hash": "c336483e42ce8558"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 3948,
+          "outputTokens": 246,
+          "calls": 2,
+          "promptVersion": "m5-v2"
+        }
+      },
+      "schemaOnly": {
+        "question": "Which five genres brought in the most revenue?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT g.GenreId, g.Name AS GenreName, SUM(il.UnitPrice * il.Quantity) AS TotalRevenue FROM InvoiceLine il JOIN Track t ON t.TrackId = il.TrackId JOIN Genre g ON g.GenreId = t.GenreId GROUP BY g.GenreId, g.Name ORDER BY TotalRevenue DESC LIMIT 5",
+            "sql": "SELECT g.GenreId, g.Name AS GenreName, SUM(il.UnitPrice * il.Quantity) AS TotalRevenue FROM InvoiceLine il JOIN Track t ON t.TrackId = il.TrackId JOIN Genre g ON g.GenreId = t.GenreId GROUP BY g.GenreId, g.Name ORDER BY TotalRevenue DESC LIMIT 5",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT g.GenreId, g.Name AS GenreName, SUM(il.UnitPrice * il.Quantity) AS TotalRevenue FROM InvoiceLine il JOIN Track t ON t.TrackId = il.TrackId JOIN Genre g ON g.GenreId = t.GenreId GROUP BY g.GenreId, g.Name ORDER BY TotalRevenue DESC LIMIT 5",
+        "sql": "SELECT g.GenreId, g.Name AS GenreName, SUM(il.UnitPrice * il.Quantity) AS TotalRevenue FROM InvoiceLine il JOIN Track t ON t.TrackId = il.TrackId JOIN Genre g ON g.GenreId = t.GenreId GROUP BY g.GenreId, g.Name ORDER BY TotalRevenue DESC LIMIT 5",
+        "metricIds": [],
+        "explanation": "Joins invoice lines to tracks and genres, sums UnitPrice * Quantity per genre as revenue, and returns the top five by that total.",
+        "result": {
+          "columns": [
+            "GenreId",
+            "GenreName",
+            "TotalRevenue"
+          ],
+          "rows": [
+            [
+              1,
+              "Rock",
+              826.65
+            ],
+            [
+              7,
+              "Latin",
+              382.14
+            ],
+            [
+              3,
+              "Metal",
+              261.36
+            ],
+            [
+              4,
+              "Alternative \u0026 Punk",
+              241.56
+            ],
+            [
+              19,
+              "TV Shows",
+              93.53
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2243,
+          "outputTokens": 209,
+          "calls": 1,
+          "promptVersion": "m5-v2"
+        }
+      }
+    },
+    {
+      "questionId": "c3",
+      "ontology": {
+        "question": "Which support representative looks after the customers with the highest total revenue?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "support representative",
+            "elementId": "Employee",
+            "kind": "Concept",
+            "label": "Employee"
+          },
+          {
+            "text": "looks after",
+            "elementId": "Customer.hasSupportRep",
+            "kind": "Relationship",
+            "label": "hasSupportRep"
+          },
+          {
+            "text": "customers",
+            "elementId": "Customer",
+            "kind": "Concept",
+            "label": "Customer"
+          },
+          {
+            "text": "total revenue",
+            "elementId": "metric.revenue",
+            "kind": "Metric",
+            "label": "Revenue"
+          }
+        ],
+        "unlinked": [],
+        "paths": [
+          {
+            "fromClassId": "InvoiceLine",
+            "toClassId": "Employee",
+            "steps": [
+              {
+                "propertyId": "InvoiceLine.partOfInvoice",
+                "fromClassId": "InvoiceLine",
+                "toClassId": "Invoice",
+                "forward": true
+              },
+              {
+                "propertyId": "Invoice.billedTo",
+                "fromClassId": "Invoice",
+                "toClassId": "Customer",
+                "forward": true
+              },
+              {
+                "propertyId": "Customer.hasSupportRep",
+                "fromClassId": "Customer",
+                "toClassId": "Employee",
+                "forward": true
+              }
+            ],
+            "count": 1
+          },
+          {
+            "fromClassId": "InvoiceLine",
+            "toClassId": "Customer",
+            "steps": [
+              {
+                "propertyId": "InvoiceLine.partOfInvoice",
+                "fromClassId": "InvoiceLine",
+                "toClassId": "Invoice",
+                "forward": true
+              },
+              {
+                "propertyId": "Invoice.billedTo",
+                "fromClassId": "Invoice",
+                "toClassId": "Customer",
+                "forward": true
+              }
+            ],
+            "count": 1
+          }
+        ],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT e.EmployeeId AS EmployeeId, e.FirstName || \u0027 \u0027 || e.LastName AS SupportRep, {{metric:revenue}} AS Revenue FROM InvoiceLine JOIN Invoice i ON InvoiceLine.InvoiceId = i.InvoiceId JOIN Customer c ON i.CustomerId = c.CustomerId JOIN Employee e ON c.SupportRepId = e.EmployeeId GROUP BY e.EmployeeId, e.FirstName, e.LastName ORDER BY Revenue DESC LIMIT 1",
+            "sql": "SELECT e.EmployeeId AS EmployeeId, e.FirstName || \u0027 \u0027 || e.LastName AS SupportRep, (SUM(InvoiceLine.UnitPrice * InvoiceLine.Quantity)) AS Revenue FROM InvoiceLine JOIN Invoice i ON InvoiceLine.InvoiceId = i.InvoiceId JOIN Customer c ON i.CustomerId = c.CustomerId JOIN Employee e ON c.SupportRepId = e.EmployeeId GROUP BY e.EmployeeId, e.FirstName, e.LastName ORDER BY Revenue DESC LIMIT 1",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT e.EmployeeId AS EmployeeId, e.FirstName || \u0027 \u0027 || e.LastName AS SupportRep, {{metric:revenue}} AS Revenue FROM InvoiceLine JOIN Invoice i ON InvoiceLine.InvoiceId = i.InvoiceId JOIN Customer c ON i.CustomerId = c.CustomerId JOIN Employee e ON c.SupportRepId = e.EmployeeId GROUP BY e.EmployeeId, e.FirstName, e.LastName ORDER BY Revenue DESC LIMIT 1",
+        "sql": "SELECT e.EmployeeId AS EmployeeId, e.FirstName || \u0027 \u0027 || e.LastName AS SupportRep, (SUM(InvoiceLine.UnitPrice * InvoiceLine.Quantity)) AS Revenue FROM InvoiceLine JOIN Invoice i ON InvoiceLine.InvoiceId = i.InvoiceId JOIN Customer c ON i.CustomerId = c.CustomerId JOIN Employee e ON c.SupportRepId = e.EmployeeId GROUP BY e.EmployeeId, e.FirstName, e.LastName ORDER BY Revenue DESC LIMIT 1",
+        "metricIds": [
+          "revenue"
+        ],
+        "explanation": "Joins invoice lines to invoices, customers and their support reps, sums certified revenue per rep, and returns the rep with the highest total.",
+        "result": {
+          "columns": [
+            "EmployeeId",
+            "SupportRep",
+            "Revenue"
+          ],
+          "rows": [
+            [
+              3,
+              "Jane Peacock",
+              833.04
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "Customer",
+            "hash": "ebad03eed82e19c9"
+          },
+          {
+            "id": "Customer.hasSupportRep",
+            "hash": "fe61e6e7a6fcff60"
+          },
+          {
+            "id": "Employee",
+            "hash": "6de8eff89e4f0734"
+          },
+          {
+            "id": "Invoice",
+            "hash": "a34514a0ab407be4"
+          },
+          {
+            "id": "Invoice.billedTo",
+            "hash": "a400cf3655dfb040"
+          },
+          {
+            "id": "InvoiceLine",
+            "hash": "9d9d03c102e8344b"
+          },
+          {
+            "id": "InvoiceLine.partOfInvoice",
+            "hash": "8e4e23d37bc7c987"
+          },
+          {
+            "id": "metric.revenue",
+            "hash": "c336483e42ce8558"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 4810,
+          "outputTokens": 368,
+          "calls": 2,
+          "promptVersion": "m5-v2"
+        }
+      },
+      "schemaOnly": {
+        "question": "Which support representative looks after the customers with the highest total revenue?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT e.EmployeeId, e.FirstName || \u0027 \u0027 || e.LastName AS SupportRepName, SUM(i.Total) AS TotalRevenue FROM Employee e JOIN Customer c ON c.SupportRepId = e.EmployeeId JOIN Invoice i ON i.CustomerId = c.CustomerId GROUP BY e.EmployeeId, e.FirstName, e.LastName ORDER BY TotalRevenue DESC LIMIT 1",
+            "sql": "SELECT e.EmployeeId, e.FirstName || \u0027 \u0027 || e.LastName AS SupportRepName, SUM(i.Total) AS TotalRevenue FROM Employee e JOIN Customer c ON c.SupportRepId = e.EmployeeId JOIN Invoice i ON i.CustomerId = c.CustomerId GROUP BY e.EmployeeId, e.FirstName, e.LastName ORDER BY TotalRevenue DESC LIMIT 1",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT e.EmployeeId, e.FirstName || \u0027 \u0027 || e.LastName AS SupportRepName, SUM(i.Total) AS TotalRevenue FROM Employee e JOIN Customer c ON c.SupportRepId = e.EmployeeId JOIN Invoice i ON i.CustomerId = c.CustomerId GROUP BY e.EmployeeId, e.FirstName, e.LastName ORDER BY TotalRevenue DESC LIMIT 1",
+        "sql": "SELECT e.EmployeeId, e.FirstName || \u0027 \u0027 || e.LastName AS SupportRepName, SUM(i.Total) AS TotalRevenue FROM Employee e JOIN Customer c ON c.SupportRepId = e.EmployeeId JOIN Invoice i ON i.CustomerId = c.CustomerId GROUP BY e.EmployeeId, e.FirstName, e.LastName ORDER BY TotalRevenue DESC LIMIT 1",
+        "metricIds": [],
+        "explanation": "Joins employees to their customers and the customers\u0027 invoices, sums invoice totals per support rep, and returns the rep with the highest total revenue.",
+        "result": {
+          "columns": [
+            "EmployeeId",
+            "SupportRepName",
+            "TotalRevenue"
+          ],
+          "rows": [
+            [
+              3,
+              "Jane Peacock",
+              833.04
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2249,
+          "outputTokens": 227,
+          "calls": 1,
+          "promptVersion": "m5-v2"
+        }
+      }
+    },
+    {
+      "questionId": "c4",
+      "ontology": {
+        "question": "How many employees report to Andrew Adams, directly or indirectly?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "employees",
+            "elementId": "Employee",
+            "kind": "Concept",
+            "label": "Employee"
+          },
+          {
+            "text": "report to",
+            "elementId": "Employee.reportsToChain",
+            "kind": "Relationship",
+            "label": "reportsToChain"
+          }
+        ],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "WITH RECURSIVE sub(EmployeeId) AS (SELECT e.EmployeeId FROM Employee e WHERE e.ReportsTo = (SELECT EmployeeId FROM Employee WHERE FirstName = \u0027Andrew\u0027 AND LastName = \u0027Adams\u0027) UNION SELECT e.EmployeeId FROM Employee e JOIN sub s ON e.ReportsTo = s.EmployeeId) SELECT COUNT(*) AS employees_reporting_to_andrew_adams FROM sub",
+            "sql": "WITH RECURSIVE sub(EmployeeId) AS (SELECT e.EmployeeId FROM Employee e WHERE e.ReportsTo = (SELECT EmployeeId FROM Employee WHERE FirstName = \u0027Andrew\u0027 AND LastName = \u0027Adams\u0027) UNION SELECT e.EmployeeId FROM Employee e JOIN sub s ON e.ReportsTo = s.EmployeeId) SELECT COUNT(*) AS employees_reporting_to_andrew_adams FROM sub",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "WITH RECURSIVE sub(EmployeeId) AS (SELECT e.EmployeeId FROM Employee e WHERE e.ReportsTo = (SELECT EmployeeId FROM Employee WHERE FirstName = \u0027Andrew\u0027 AND LastName = \u0027Adams\u0027) UNION SELECT e.EmployeeId FROM Employee e JOIN sub s ON e.ReportsTo = s.EmployeeId) SELECT COUNT(*) AS employees_reporting_to_andrew_adams FROM sub",
+        "sql": "WITH RECURSIVE sub(EmployeeId) AS (SELECT e.EmployeeId FROM Employee e WHERE e.ReportsTo = (SELECT EmployeeId FROM Employee WHERE FirstName = \u0027Andrew\u0027 AND LastName = \u0027Adams\u0027) UNION SELECT e.EmployeeId FROM Employee e JOIN sub s ON e.ReportsTo = s.EmployeeId) SELECT COUNT(*) AS employees_reporting_to_andrew_adams FROM sub",
+        "metricIds": [],
+        "explanation": "A recursive CTE starts with employees whose ReportsTo is Andrew Adams\u0027s EmployeeId and repeatedly adds employees reporting to anyone already found, then counts all of them.",
+        "result": {
+          "columns": [
+            "employees_reporting_to_andrew_adams"
+          ],
+          "rows": [
+            [
+              7
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "Employee",
+            "hash": "6de8eff89e4f0734"
+          },
+          {
+            "id": "Employee.reportsToChain",
+            "hash": "bae5012f41d97847"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 3635,
+          "outputTokens": 319,
+          "calls": 2,
+          "promptVersion": "m5-v2"
+        }
+      },
+      "schemaOnly": {
+        "question": "How many employees report to Andrew Adams, directly or indirectly?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "WITH RECURSIVE subordinates(EmployeeId) AS (SELECT EmployeeId FROM Employee WHERE ReportsTo = (SELECT EmployeeId FROM Employee WHERE FirstName = \u0027Andrew\u0027 AND LastName = \u0027Adams\u0027) UNION SELECT e.EmployeeId FROM Employee e JOIN subordinates s ON e.ReportsTo = s.EmployeeId) SELECT COUNT(*) AS subordinate_count FROM subordinates",
+            "sql": "WITH RECURSIVE subordinates(EmployeeId) AS (SELECT EmployeeId FROM Employee WHERE ReportsTo = (SELECT EmployeeId FROM Employee WHERE FirstName = \u0027Andrew\u0027 AND LastName = \u0027Adams\u0027) UNION SELECT e.EmployeeId FROM Employee e JOIN subordinates s ON e.ReportsTo = s.EmployeeId) SELECT COUNT(*) AS subordinate_count FROM subordinates",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "WITH RECURSIVE subordinates(EmployeeId) AS (SELECT EmployeeId FROM Employee WHERE ReportsTo = (SELECT EmployeeId FROM Employee WHERE FirstName = \u0027Andrew\u0027 AND LastName = \u0027Adams\u0027) UNION SELECT e.EmployeeId FROM Employee e JOIN subordinates s ON e.ReportsTo = s.EmployeeId) SELECT COUNT(*) AS subordinate_count FROM subordinates",
+        "sql": "WITH RECURSIVE subordinates(EmployeeId) AS (SELECT EmployeeId FROM Employee WHERE ReportsTo = (SELECT EmployeeId FROM Employee WHERE FirstName = \u0027Andrew\u0027 AND LastName = \u0027Adams\u0027) UNION SELECT e.EmployeeId FROM Employee e JOIN subordinates s ON e.ReportsTo = s.EmployeeId) SELECT COUNT(*) AS subordinate_count FROM subordinates",
+        "metricIds": [],
+        "explanation": "A recursive CTE starts with employees reporting directly to Andrew Adams and repeatedly adds the people reporting to those already found; the final query counts all of them.",
+        "result": {
+          "columns": [
+            "subordinate_count"
+          ],
+          "rows": [
+            [
+              7
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2251,
+          "outputTokens": 241,
+          "calls": 1,
+          "promptVersion": "m5-v2"
+        }
+      }
+    },
+    {
+      "questionId": "c5",
+      "ontology": {
+        "question": "What is the average invoice value for customers in each country? Show the top five.",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "average invoice value",
+            "elementId": "metric.average-order-value",
+            "kind": "Metric",
+            "label": "Average Invoice Value"
+          },
+          {
+            "text": "customers",
+            "elementId": "Customer",
+            "kind": "Concept",
+            "label": "Customer"
+          },
+          {
+            "text": "country",
+            "elementId": "Customer.Country",
+            "kind": "Attribute",
+            "label": "Country"
+          }
+        ],
+        "unlinked": [],
+        "paths": [
+          {
+            "fromClassId": "InvoiceLine",
+            "toClassId": "Customer",
+            "steps": [
+              {
+                "propertyId": "InvoiceLine.partOfInvoice",
+                "fromClassId": "InvoiceLine",
+                "toClassId": "Invoice",
+                "forward": true
+              },
+              {
+                "propertyId": "Invoice.billedTo",
+                "fromClassId": "Invoice",
+                "toClassId": "Customer",
+                "forward": true
+              }
+            ],
+            "count": 1
+          }
+        ],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT c.Country AS Country, {{metric:average-order-value}} AS AverageInvoiceValue FROM InvoiceLine JOIN Invoice i ON InvoiceLine.InvoiceId = i.InvoiceId JOIN Customer c ON i.CustomerId = c.CustomerId GROUP BY c.Country ORDER BY AverageInvoiceValue DESC LIMIT 5",
+            "sql": "SELECT c.Country AS Country, (SUM(InvoiceLine.UnitPrice * InvoiceLine.Quantity) / COUNT(DISTINCT InvoiceLine.InvoiceId)) AS AverageInvoiceValue FROM InvoiceLine JOIN Invoice i ON InvoiceLine.InvoiceId = i.InvoiceId JOIN Customer c ON i.CustomerId = c.CustomerId GROUP BY c.Country ORDER BY AverageInvoiceValue DESC LIMIT 5",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT c.Country AS Country, {{metric:average-order-value}} AS AverageInvoiceValue FROM InvoiceLine JOIN Invoice i ON InvoiceLine.InvoiceId = i.InvoiceId JOIN Customer c ON i.CustomerId = c.CustomerId GROUP BY c.Country ORDER BY AverageInvoiceValue DESC LIMIT 5",
+        "sql": "SELECT c.Country AS Country, (SUM(InvoiceLine.UnitPrice * InvoiceLine.Quantity) / COUNT(DISTINCT InvoiceLine.InvoiceId)) AS AverageInvoiceValue FROM InvoiceLine JOIN Invoice i ON InvoiceLine.InvoiceId = i.InvoiceId JOIN Customer c ON i.CustomerId = c.CustomerId GROUP BY c.Country ORDER BY AverageInvoiceValue DESC LIMIT 5",
+        "metricIds": [
+          "average-order-value"
+        ],
+        "explanation": "Joins invoice lines to invoices and customers, groups by the customer\u0027s country, and applies the certified average invoice value metric. Results are sorted descending and limited to the top five countries.",
+        "result": {
+          "columns": [
+            "Country",
+            "AverageInvoiceValue"
+          ],
+          "rows": [
+            [
+              "Chile",
+              6.659999999999999
+            ],
+            [
+              "Ireland",
+              6.517142857142857
+            ],
+            [
+              "Hungary",
+              6.517142857142857
+            ],
+            [
+              "Czech Republic",
+              6.445714285714286
+            ],
+            [
+              "Austria",
+              6.088571428571428
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "Customer",
+            "hash": "ebad03eed82e19c9"
+          },
+          {
+            "id": "Customer.Country",
+            "hash": "2f9410b4d66f3efe"
+          },
+          {
+            "id": "Invoice",
+            "hash": "a34514a0ab407be4"
+          },
+          {
+            "id": "Invoice.billedTo",
+            "hash": "a400cf3655dfb040"
+          },
+          {
+            "id": "InvoiceLine",
+            "hash": "9d9d03c102e8344b"
+          },
+          {
+            "id": "InvoiceLine.partOfInvoice",
+            "hash": "8e4e23d37bc7c987"
+          },
+          {
+            "id": "metric.average-order-value",
+            "hash": "2447da83bc2c01d5"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 4323,
+          "outputTokens": 295,
+          "calls": 2,
+          "promptVersion": "m5-v2"
+        }
+      },
+      "schemaOnly": {
+        "question": "What is the average invoice value for customers in each country? Show the top five.",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT c.Country AS Country, AVG(i.Total) AS AverageInvoiceValue FROM Invoice i JOIN Customer c ON c.CustomerId = i.CustomerId GROUP BY c.Country ORDER BY AverageInvoiceValue DESC LIMIT 5",
+            "sql": "SELECT c.Country AS Country, AVG(i.Total) AS AverageInvoiceValue FROM Invoice i JOIN Customer c ON c.CustomerId = i.CustomerId GROUP BY c.Country ORDER BY AverageInvoiceValue DESC LIMIT 5",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT c.Country AS Country, AVG(i.Total) AS AverageInvoiceValue FROM Invoice i JOIN Customer c ON c.CustomerId = i.CustomerId GROUP BY c.Country ORDER BY AverageInvoiceValue DESC LIMIT 5",
+        "sql": "SELECT c.Country AS Country, AVG(i.Total) AS AverageInvoiceValue FROM Invoice i JOIN Customer c ON c.CustomerId = i.CustomerId GROUP BY c.Country ORDER BY AverageInvoiceValue DESC LIMIT 5",
+        "metricIds": [],
+        "explanation": "Joins invoices to customers, groups by the customer\u0027s country, computes the average invoice total per country, and returns the five countries with the highest average.",
+        "result": {
+          "columns": [
+            "Country",
+            "AverageInvoiceValue"
+          ],
+          "rows": [
+            [
+              "Chile",
+              6.659999999999999
+            ],
+            [
+              "Ireland",
+              6.517142857142857
+            ],
+            [
+              "Hungary",
+              6.517142857142857
+            ],
+            [
+              "Czech Republic",
+              6.445714285714286
+            ],
+            [
+              "Austria",
+              6.088571428571428
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2250,
+          "outputTokens": 161,
+          "calls": 1,
+          "promptVersion": "m5-v2"
+        }
+      }
+    },
+    {
+      "questionId": "c6",
+      "ontology": {
+        "question": "How many playlists contain at least one Iron Maiden track?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "playlists",
+            "elementId": "Playlist",
+            "kind": "Concept",
+            "label": "Playlist"
+          },
+          {
+            "text": "contain",
+            "elementId": "Playlist.contains",
+            "kind": "Relationship",
+            "label": "contains"
+          },
+          {
+            "text": "Iron Maiden",
+            "elementId": "Artist.Name",
+            "kind": "Attribute",
+            "label": "Name"
+          },
+          {
+            "text": "track",
+            "elementId": "Track",
+            "kind": "Concept",
+            "label": "Track"
+          }
+        ],
+        "unlinked": [],
+        "paths": [
+          {
+            "fromClassId": "Playlist",
+            "toClassId": "Track",
+            "steps": [
+              {
+                "propertyId": "Playlist.contains",
+                "fromClassId": "Playlist",
+                "toClassId": "Track",
+                "forward": true
+              }
+            ],
+            "count": 1
+          },
+          {
+            "fromClassId": "Playlist",
+            "toClassId": "Artist",
+            "steps": [
+              {
+                "propertyId": "Playlist.contains",
+                "fromClassId": "Playlist",
+                "toClassId": "Track",
+                "forward": true
+              },
+              {
+                "propertyId": "Track.appearsOn",
+                "fromClassId": "Track",
+                "toClassId": "Album",
+                "forward": true
+              },
+              {
+                "propertyId": "Album.byArtist",
+                "fromClassId": "Album",
+                "toClassId": "Artist",
+                "forward": true
+              }
+            ],
+            "count": 1
+          }
+        ],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT COUNT(DISTINCT p.PlaylistId) AS playlist_count FROM Playlist p JOIN PlaylistTrack pt ON pt.PlaylistId = p.PlaylistId JOIN Track t ON t.TrackId = pt.TrackId JOIN Album al ON al.AlbumId = t.AlbumId JOIN Artist ar ON ar.ArtistId = al.ArtistId WHERE ar.Name = \u0027Iron Maiden\u0027",
+            "sql": "SELECT COUNT(DISTINCT p.PlaylistId) AS playlist_count FROM Playlist p JOIN PlaylistTrack pt ON pt.PlaylistId = p.PlaylistId JOIN Track t ON t.TrackId = pt.TrackId JOIN Album al ON al.AlbumId = t.AlbumId JOIN Artist ar ON ar.ArtistId = al.ArtistId WHERE ar.Name = \u0027Iron Maiden\u0027",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT COUNT(DISTINCT p.PlaylistId) AS playlist_count FROM Playlist p JOIN PlaylistTrack pt ON pt.PlaylistId = p.PlaylistId JOIN Track t ON t.TrackId = pt.TrackId JOIN Album al ON al.AlbumId = t.AlbumId JOIN Artist ar ON ar.ArtistId = al.ArtistId WHERE ar.Name = \u0027Iron Maiden\u0027",
+        "sql": "SELECT COUNT(DISTINCT p.PlaylistId) AS playlist_count FROM Playlist p JOIN PlaylistTrack pt ON pt.PlaylistId = p.PlaylistId JOIN Track t ON t.TrackId = pt.TrackId JOIN Album al ON al.AlbumId = t.AlbumId JOIN Artist ar ON ar.ArtistId = al.ArtistId WHERE ar.Name = \u0027Iron Maiden\u0027",
+        "metricIds": [],
+        "explanation": "Follows the path Playlist -\u003E PlaylistTrack -\u003E Track -\u003E Album -\u003E Artist, filters to the artist named Iron Maiden, and counts distinct playlists.",
+        "result": {
+          "columns": [
+            "playlist_count"
+          ],
+          "rows": [
+            [
+              4
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "Album",
+            "hash": "695ab1b0b7f05b41"
+          },
+          {
+            "id": "Album.byArtist",
+            "hash": "8624c50eb90ae016"
+          },
+          {
+            "id": "Artist",
+            "hash": "1d95f4cb5be5cdc1"
+          },
+          {
+            "id": "Artist.Name",
+            "hash": "e40667a7e2c130fc"
+          },
+          {
+            "id": "Playlist",
+            "hash": "a13f854402af85db"
+          },
+          {
+            "id": "Playlist.contains",
+            "hash": "beeef99f6d3d2a13"
+          },
+          {
+            "id": "Track",
+            "hash": "f3db816b71fe7e83"
+          },
+          {
+            "id": "Track.appearsOn",
+            "hash": "318d35348284166d"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 3886,
+          "outputTokens": 341,
+          "calls": 2,
+          "promptVersion": "m5-v2"
+        }
+      },
+      "schemaOnly": {
+        "question": "How many playlists contain at least one Iron Maiden track?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT COUNT(DISTINCT pt.PlaylistId) AS playlist_count FROM PlaylistTrack pt JOIN Track t ON t.TrackId = pt.TrackId JOIN Album al ON al.AlbumId = t.AlbumId JOIN Artist ar ON ar.ArtistId = al.ArtistId WHERE ar.Name = \u0027Iron Maiden\u0027",
+            "sql": "SELECT COUNT(DISTINCT pt.PlaylistId) AS playlist_count FROM PlaylistTrack pt JOIN Track t ON t.TrackId = pt.TrackId JOIN Album al ON al.AlbumId = t.AlbumId JOIN Artist ar ON ar.ArtistId = al.ArtistId WHERE ar.Name = \u0027Iron Maiden\u0027",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT COUNT(DISTINCT pt.PlaylistId) AS playlist_count FROM PlaylistTrack pt JOIN Track t ON t.TrackId = pt.TrackId JOIN Album al ON al.AlbumId = t.AlbumId JOIN Artist ar ON ar.ArtistId = al.ArtistId WHERE ar.Name = \u0027Iron Maiden\u0027",
+        "sql": "SELECT COUNT(DISTINCT pt.PlaylistId) AS playlist_count FROM PlaylistTrack pt JOIN Track t ON t.TrackId = pt.TrackId JOIN Album al ON al.AlbumId = t.AlbumId JOIN Artist ar ON ar.ArtistId = al.ArtistId WHERE ar.Name = \u0027Iron Maiden\u0027",
+        "metricIds": [],
+        "explanation": "Joins playlist tracks to tracks, albums and artists, filters to the artist Iron Maiden, and counts the distinct playlists that contain such tracks.",
+        "result": {
+          "columns": [
+            "playlist_count"
+          ],
+          "rows": [
+            [
+              4
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2248,
+          "outputTokens": 206,
+          "calls": 1,
+          "promptVersion": "m5-v2"
+        }
+      }
+    },
+    {
+      "questionId": "c7",
+      "ontology": {
+        "question": "How many tracks were sold in each file format?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "tracks were sold",
+            "elementId": "metric.units-sold",
+            "kind": "Metric",
+            "label": "Tracks Sold"
+          },
+          {
+            "text": "file format",
+            "elementId": "MediaType",
+            "kind": "Concept",
+            "label": "File Format"
+          }
+        ],
+        "unlinked": [],
+        "paths": [
+          {
+            "fromClassId": "InvoiceLine",
+            "toClassId": "MediaType",
+            "steps": [
+              {
+                "propertyId": "InvoiceLine.forTrack",
+                "fromClassId": "InvoiceLine",
+                "toClassId": "Track",
+                "forward": true
+              },
+              {
+                "propertyId": "Track.hasFormat",
+                "fromClassId": "Track",
+                "toClassId": "MediaType",
+                "forward": true
+              }
+            ],
+            "count": 1
+          }
+        ],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT m.Name AS file_format, {{metric:units-sold}} AS tracks_sold FROM InvoiceLine il JOIN Track t ON il.TrackId = t.TrackId JOIN MediaType m ON t.MediaTypeId = m.MediaTypeId GROUP BY m.MediaTypeId, m.Name ORDER BY tracks_sold DESC",
+            "sql": "SELECT m.Name AS file_format, (SUM(il.Quantity)) AS tracks_sold FROM InvoiceLine il JOIN Track t ON il.TrackId = t.TrackId JOIN MediaType m ON t.MediaTypeId = m.MediaTypeId GROUP BY m.MediaTypeId, m.Name ORDER BY tracks_sold DESC",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT m.Name AS file_format, {{metric:units-sold}} AS tracks_sold FROM InvoiceLine il JOIN Track t ON il.TrackId = t.TrackId JOIN MediaType m ON t.MediaTypeId = m.MediaTypeId GROUP BY m.MediaTypeId, m.Name ORDER BY tracks_sold DESC",
+        "sql": "SELECT m.Name AS file_format, (SUM(il.Quantity)) AS tracks_sold FROM InvoiceLine il JOIN Track t ON il.TrackId = t.TrackId JOIN MediaType m ON t.MediaTypeId = m.MediaTypeId GROUP BY m.MediaTypeId, m.Name ORDER BY tracks_sold DESC",
+        "metricIds": [
+          "units-sold"
+        ],
+        "explanation": "Joins invoice lines to tracks and their file formats, then groups by format using the certified Tracks Sold metric (sum of quantity).",
+        "result": {
+          "columns": [
+            "file_format",
+            "tracks_sold"
+          ],
+          "rows": [
+            [
+              "MPEG audio file",
+              1976
+            ],
+            [
+              "Protected AAC audio file",
+              146
+            ],
+            [
+              "Protected MPEG-4 video file",
+              111
+            ],
+            [
+              "Purchased AAC audio file",
+              4
+            ],
+            [
+              "AAC audio file",
+              3
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "InvoiceLine",
+            "hash": "9d9d03c102e8344b"
+          },
+          {
+            "id": "InvoiceLine.forTrack",
+            "hash": "596c5d6ed8d9c68e"
+          },
+          {
+            "id": "MediaType",
+            "hash": "df43b6bac5f5bb40"
+          },
+          {
+            "id": "Track",
+            "hash": "f3db816b71fe7e83"
+          },
+          {
+            "id": "Track.hasFormat",
+            "hash": "b3eb65e18d127559"
+          },
+          {
+            "id": "metric.units-sold",
+            "hash": "9a6b5e193928c009"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 3966,
+          "outputTokens": 253,
+          "calls": 2,
+          "promptVersion": "m5-v2"
+        }
+      },
+      "schemaOnly": {
+        "question": "How many tracks were sold in each file format?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT mt.Name AS MediaTypeName, COALESCE(SUM(il.Quantity), 0) AS TracksSold FROM MediaType mt LEFT JOIN Track t ON t.MediaTypeId = mt.MediaTypeId LEFT JOIN InvoiceLine il ON il.TrackId = t.TrackId GROUP BY mt.MediaTypeId, mt.Name ORDER BY TracksSold DESC",
+            "sql": "SELECT mt.Name AS MediaTypeName, COALESCE(SUM(il.Quantity), 0) AS TracksSold FROM MediaType mt LEFT JOIN Track t ON t.MediaTypeId = mt.MediaTypeId LEFT JOIN InvoiceLine il ON il.TrackId = t.TrackId GROUP BY mt.MediaTypeId, mt.Name ORDER BY TracksSold DESC",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT mt.Name AS MediaTypeName, COALESCE(SUM(il.Quantity), 0) AS TracksSold FROM MediaType mt LEFT JOIN Track t ON t.MediaTypeId = mt.MediaTypeId LEFT JOIN InvoiceLine il ON il.TrackId = t.TrackId GROUP BY mt.MediaTypeId, mt.Name ORDER BY TracksSold DESC",
+        "sql": "SELECT mt.Name AS MediaTypeName, COALESCE(SUM(il.Quantity), 0) AS TracksSold FROM MediaType mt LEFT JOIN Track t ON t.MediaTypeId = mt.MediaTypeId LEFT JOIN InvoiceLine il ON il.TrackId = t.TrackId GROUP BY mt.MediaTypeId, mt.Name ORDER BY TracksSold DESC",
+        "metricIds": [],
+        "explanation": "File format is represented by MediaType, so the query joins MediaType to Track and InvoiceLine and sums the quantity sold per media type, including formats with no sales (shown as 0).",
+        "result": {
+          "columns": [
+            "MediaTypeName",
+            "TracksSold"
+          ],
+          "rows": [
+            [
+              "MPEG audio file",
+              1976
+            ],
+            [
+              "Protected AAC audio file",
+              146
+            ],
+            [
+              "Protected MPEG-4 video file",
+              111
+            ],
+            [
+              "Purchased AAC audio file",
+              4
+            ],
+            [
+              "AAC audio file",
+              3
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2242,
+          "outputTokens": 229,
+          "calls": 1,
+          "promptVersion": "m5-v2"
+        }
+      }
+    },
+    {
+      "questionId": "c8",
+      "ontology": {
+        "question": "How much revenue did we make in Germany?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "revenue",
+            "elementId": "metric.revenue",
+            "kind": "Metric",
+            "label": "Revenue"
+          },
+          {
+            "text": "Germany",
+            "elementId": "Invoice.BillingCountry",
+            "kind": "Attribute",
+            "label": "BillingCountry"
+          }
+        ],
+        "unlinked": [],
+        "paths": [
+          {
+            "fromClassId": "InvoiceLine",
+            "toClassId": "Invoice",
+            "steps": [
+              {
+                "propertyId": "InvoiceLine.partOfInvoice",
+                "fromClassId": "InvoiceLine",
+                "toClassId": "Invoice",
+                "forward": true
+              }
+            ],
+            "count": 1
+          }
+        ],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT {{metric:revenue}} AS revenue_germany FROM InvoiceLine JOIN Invoice ON InvoiceLine.InvoiceId = Invoice.InvoiceId WHERE Invoice.BillingCountry = \u0027Germany\u0027",
+            "sql": "SELECT (SUM(InvoiceLine.UnitPrice * InvoiceLine.Quantity)) AS revenue_germany FROM InvoiceLine JOIN Invoice ON InvoiceLine.InvoiceId = Invoice.InvoiceId WHERE Invoice.BillingCountry = \u0027Germany\u0027",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT {{metric:revenue}} AS revenue_germany FROM InvoiceLine JOIN Invoice ON InvoiceLine.InvoiceId = Invoice.InvoiceId WHERE Invoice.BillingCountry = \u0027Germany\u0027",
+        "sql": "SELECT (SUM(InvoiceLine.UnitPrice * InvoiceLine.Quantity)) AS revenue_germany FROM InvoiceLine JOIN Invoice ON InvoiceLine.InvoiceId = Invoice.InvoiceId WHERE Invoice.BillingCountry = \u0027Germany\u0027",
+        "metricIds": [
+          "revenue"
+        ],
+        "explanation": "Joins each invoice line to its invoice (at most one per line, so no row duplication) and applies the certified revenue metric to invoices with billing country Germany.",
+        "result": {
+          "columns": [
+            "revenue_germany"
+          ],
+          "rows": [
+            [
+              156.48
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "Invoice",
+            "hash": "a34514a0ab407be4"
+          },
+          {
+            "id": "Invoice.BillingCountry",
+            "hash": "d2b79fcfb6e2c1cd"
+          },
+          {
+            "id": "InvoiceLine",
+            "hash": "9d9d03c102e8344b"
+          },
+          {
+            "id": "InvoiceLine.partOfInvoice",
+            "hash": "8e4e23d37bc7c987"
+          },
+          {
+            "id": "metric.revenue",
+            "hash": "c336483e42ce8558"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 3900,
+          "outputTokens": 221,
+          "calls": 2,
+          "promptVersion": "m5-v2"
+        }
+      },
+      "schemaOnly": {
+        "question": "How much revenue did we make in Germany?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT SUM(Total) AS total_revenue_germany FROM Invoice WHERE BillingCountry = \u0027Germany\u0027",
+            "sql": "SELECT SUM(Total) AS total_revenue_germany FROM Invoice WHERE BillingCountry = \u0027Germany\u0027",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT SUM(Total) AS total_revenue_germany FROM Invoice WHERE BillingCountry = \u0027Germany\u0027",
+        "sql": "SELECT SUM(Total) AS total_revenue_germany FROM Invoice WHERE BillingCountry = \u0027Germany\u0027",
+        "metricIds": [],
+        "explanation": "Sums the Total of all invoices whose billing country is Germany to give the revenue earned there.",
+        "result": {
+          "columns": [
+            "total_revenue_germany"
+          ],
+          "rows": [
+            [
+              156.48
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2242,
+          "outputTokens": 90,
+          "calls": 1,
+          "promptVersion": "m5-v2"
+        }
+      }
+    },
+    {
+      "questionId": "c9",
+      "ontology": {
+        "question": "How many people are in Andrew Adams\u0027 organization?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "people",
+            "elementId": "Employee",
+            "kind": "Concept",
+            "label": "Employee"
+          },
+          {
+            "text": "organization",
+            "elementId": "Employee.reportsToChain",
+            "kind": "Relationship",
+            "label": "reportsToChain"
+          }
+        ],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "WITH RECURSIVE org(EmployeeId) AS (SELECT e.EmployeeId FROM Employee e WHERE e.FirstName = \u0027Andrew\u0027 AND e.LastName = \u0027Adams\u0027 UNION SELECT s.EmployeeId FROM Employee s JOIN org o ON s.ReportsTo = o.EmployeeId) SELECT COUNT(*) AS PeopleInOrganization FROM org",
+            "sql": "WITH RECURSIVE org(EmployeeId) AS (SELECT e.EmployeeId FROM Employee e WHERE e.FirstName = \u0027Andrew\u0027 AND e.LastName = \u0027Adams\u0027 UNION SELECT s.EmployeeId FROM Employee s JOIN org o ON s.ReportsTo = o.EmployeeId) SELECT COUNT(*) AS PeopleInOrganization FROM org",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "WITH RECURSIVE org(EmployeeId) AS (SELECT e.EmployeeId FROM Employee e WHERE e.FirstName = \u0027Andrew\u0027 AND e.LastName = \u0027Adams\u0027 UNION SELECT s.EmployeeId FROM Employee s JOIN org o ON s.ReportsTo = o.EmployeeId) SELECT COUNT(*) AS PeopleInOrganization FROM org",
+        "sql": "WITH RECURSIVE org(EmployeeId) AS (SELECT e.EmployeeId FROM Employee e WHERE e.FirstName = \u0027Andrew\u0027 AND e.LastName = \u0027Adams\u0027 UNION SELECT s.EmployeeId FROM Employee s JOIN org o ON s.ReportsTo = o.EmployeeId) SELECT COUNT(*) AS PeopleInOrganization FROM org",
+        "metricIds": [],
+        "explanation": "A recursive CTE starts at Andrew Adams and follows the reportsTo relationship down to all direct and indirect subordinates. The count includes Andrew Adams himself, since he is part of his own organization.",
+        "result": {
+          "columns": [
+            "PeopleInOrganization"
+          ],
+          "rows": [
+            [
+              8
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "Employee",
+            "hash": "6de8eff89e4f0734"
+          },
+          {
+            "id": "Employee.reportsToChain",
+            "hash": "bae5012f41d97847"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 3629,
+          "outputTokens": 288,
+          "calls": 2,
+          "promptVersion": "m5-v2"
+        }
+      },
+      "schemaOnly": {
+        "question": "How many people are in Andrew Adams\u0027 organization?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "WITH RECURSIVE org(EmployeeId) AS (SELECT EmployeeId FROM Employee WHERE FirstName = \u0027Andrew\u0027 AND LastName = \u0027Adams\u0027 UNION SELECT e.EmployeeId FROM Employee e JOIN org o ON e.ReportsTo = o.EmployeeId) SELECT COUNT(*) AS people_in_organization FROM org",
+            "sql": "WITH RECURSIVE org(EmployeeId) AS (SELECT EmployeeId FROM Employee WHERE FirstName = \u0027Andrew\u0027 AND LastName = \u0027Adams\u0027 UNION SELECT e.EmployeeId FROM Employee e JOIN org o ON e.ReportsTo = o.EmployeeId) SELECT COUNT(*) AS people_in_organization FROM org",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "WITH RECURSIVE org(EmployeeId) AS (SELECT EmployeeId FROM Employee WHERE FirstName = \u0027Andrew\u0027 AND LastName = \u0027Adams\u0027 UNION SELECT e.EmployeeId FROM Employee e JOIN org o ON e.ReportsTo = o.EmployeeId) SELECT COUNT(*) AS people_in_organization FROM org",
+        "sql": "WITH RECURSIVE org(EmployeeId) AS (SELECT EmployeeId FROM Employee WHERE FirstName = \u0027Andrew\u0027 AND LastName = \u0027Adams\u0027 UNION SELECT e.EmployeeId FROM Employee e JOIN org o ON e.ReportsTo = o.EmployeeId) SELECT COUNT(*) AS people_in_organization FROM org",
+        "metricIds": [],
+        "explanation": "A recursive CTE starts at Andrew Adams and follows ReportsTo links to collect everyone below him. The count includes Andrew himself, and subtracting 1 gives only his subordinates.",
+        "result": {
+          "columns": [
+            "people_in_organization"
+          ],
+          "rows": [
+            [
+              8
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2248,
+          "outputTokens": 216,
+          "calls": 1,
+          "promptVersion": "m5-v2"
+        }
+      }
+    },
+    {
+      "questionId": "c10",
+      "ontology": {
+        "question": "What\u0027s our best-selling genre?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "best-selling",
+            "elementId": "metric.units-sold",
+            "kind": "Metric",
+            "label": "Tracks Sold"
+          },
+          {
+            "text": "genre",
+            "elementId": "Genre",
+            "kind": "Concept",
+            "label": "Genre"
+          }
+        ],
+        "unlinked": [],
+        "paths": [
+          {
+            "fromClassId": "InvoiceLine",
+            "toClassId": "Genre",
+            "steps": [
+              {
+                "propertyId": "InvoiceLine.forTrack",
+                "fromClassId": "InvoiceLine",
+                "toClassId": "Track",
+                "forward": true
+              },
+              {
+                "propertyId": "Track.hasGenre",
+                "fromClassId": "Track",
+                "toClassId": "Genre",
+                "forward": true
+              }
+            ],
+            "count": 1
+          }
+        ],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT Genre.Name AS GenreName, {{metric:units-sold}} AS TracksSold FROM InvoiceLine JOIN Track ON InvoiceLine.TrackId = Track.TrackId JOIN Genre ON Track.GenreId = Genre.GenreId GROUP BY Genre.GenreId, Genre.Name ORDER BY TracksSold DESC LIMIT 1",
+            "sql": "SELECT Genre.Name AS GenreName, (SUM(InvoiceLine.Quantity)) AS TracksSold FROM InvoiceLine JOIN Track ON InvoiceLine.TrackId = Track.TrackId JOIN Genre ON Track.GenreId = Genre.GenreId GROUP BY Genre.GenreId, Genre.Name ORDER BY TracksSold DESC LIMIT 1",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT Genre.Name AS GenreName, {{metric:units-sold}} AS TracksSold FROM InvoiceLine JOIN Track ON InvoiceLine.TrackId = Track.TrackId JOIN Genre ON Track.GenreId = Genre.GenreId GROUP BY Genre.GenreId, Genre.Name ORDER BY TracksSold DESC LIMIT 1",
+        "sql": "SELECT Genre.Name AS GenreName, (SUM(InvoiceLine.Quantity)) AS TracksSold FROM InvoiceLine JOIN Track ON InvoiceLine.TrackId = Track.TrackId JOIN Genre ON Track.GenreId = Genre.GenreId GROUP BY Genre.GenreId, Genre.Name ORDER BY TracksSold DESC LIMIT 1",
+        "metricIds": [
+          "units-sold"
+        ],
+        "explanation": "Joins invoice lines to tracks and genres, sums units sold per genre using the certified Tracks Sold metric, and returns the top genre.",
+        "result": {
+          "columns": [
+            "GenreName",
+            "TracksSold"
+          ],
+          "rows": [
+            [
+              "Rock",
+              835
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "Genre",
+            "hash": "7500e2d5b49fd594"
+          },
+          {
+            "id": "InvoiceLine",
+            "hash": "9d9d03c102e8344b"
+          },
+          {
+            "id": "InvoiceLine.forTrack",
+            "hash": "596c5d6ed8d9c68e"
+          },
+          {
+            "id": "Track",
+            "hash": "f3db816b71fe7e83"
+          },
+          {
+            "id": "Track.hasGenre",
+            "hash": "6037dd69b2e23d47"
+          },
+          {
+            "id": "metric.units-sold",
+            "hash": "9a6b5e193928c009"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 3937,
+          "outputTokens": 260,
+          "calls": 2,
+          "promptVersion": "m5-v2"
+        }
+      },
+      "schemaOnly": {
+        "question": "What\u0027s our best-selling genre?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT g.GenreId, g.Name AS GenreName, SUM(il.Quantity) AS UnitsSold, SUM(il.UnitPrice * il.Quantity) AS Revenue FROM InvoiceLine il JOIN Track t ON t.TrackId = il.TrackId JOIN Genre g ON g.GenreId = t.GenreId GROUP BY g.GenreId, g.Name ORDER BY UnitsSold DESC, Revenue DESC LIMIT 1",
+            "sql": "SELECT g.GenreId, g.Name AS GenreName, SUM(il.Quantity) AS UnitsSold, SUM(il.UnitPrice * il.Quantity) AS Revenue FROM InvoiceLine il JOIN Track t ON t.TrackId = il.TrackId JOIN Genre g ON g.GenreId = t.GenreId GROUP BY g.GenreId, g.Name ORDER BY UnitsSold DESC, Revenue DESC LIMIT 1",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT g.GenreId, g.Name AS GenreName, SUM(il.Quantity) AS UnitsSold, SUM(il.UnitPrice * il.Quantity) AS Revenue FROM InvoiceLine il JOIN Track t ON t.TrackId = il.TrackId JOIN Genre g ON g.GenreId = t.GenreId GROUP BY g.GenreId, g.Name ORDER BY UnitsSold DESC, Revenue DESC LIMIT 1",
+        "sql": "SELECT g.GenreId, g.Name AS GenreName, SUM(il.Quantity) AS UnitsSold, SUM(il.UnitPrice * il.Quantity) AS Revenue FROM InvoiceLine il JOIN Track t ON t.TrackId = il.TrackId JOIN Genre g ON g.GenreId = t.GenreId GROUP BY g.GenreId, g.Name ORDER BY UnitsSold DESC, Revenue DESC LIMIT 1",
+        "metricIds": [],
+        "explanation": "Joins invoice lines to tracks and genres, totals quantity sold per genre (and revenue as a tiebreaker), and returns the top genre by units sold.",
+        "result": {
+          "columns": [
+            "GenreId",
+            "GenreName",
+            "UnitsSold",
+            "Revenue"
+          ],
+          "rows": [
+            [
+              1,
+              "Rock",
+              835,
+              826.65
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2243,
+          "outputTokens": 238,
+          "calls": 1,
+          "promptVersion": "m5-v2"
+        }
+      }
+    },
+    {
+      "questionId": "c-x1",
+      "ontology": {
+        "question": "Which customers left a review for an album?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "customers",
+            "elementId": "Customer",
+            "kind": "Concept",
+            "label": "Customer"
+          },
+          {
+            "text": "album",
+            "elementId": "Album",
+            "kind": "Concept",
+            "label": "Album"
+          }
+        ],
+        "unlinked": [
+          {
+            "text": "left a review",
+            "essential": true
+          }
+        ],
+        "paths": [],
+        "attempts": [],
+        "sqlTemplate": null,
+        "sql": null,
+        "metricIds": [],
+        "explanation": null,
+        "result": null,
+        "outcome": "NotCovered",
+        "message": null,
+        "elements": [
+          {
+            "id": "Album",
+            "hash": "695ab1b0b7f05b41"
+          },
+          {
+            "id": "Customer",
+            "hash": "ebad03eed82e19c9"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2399,
+          "outputTokens": 65,
+          "calls": 1,
+          "promptVersion": "m5-v2"
+        }
+      },
+      "schemaOnly": {
+        "question": "Which customers left a review for an album?",
+        "condition": "SchemaOnly",
+        "links": [],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "SELECT NULL AS CustomerId, NULL AS CustomerName WHERE 0",
+            "sql": "SELECT NULL AS CustomerId, NULL AS CustomerName WHERE 0",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "SELECT NULL AS CustomerId, NULL AS CustomerName WHERE 0",
+        "sql": "SELECT NULL AS CustomerId, NULL AS CustomerName WHERE 0",
+        "metricIds": [],
+        "explanation": "The schema has no review or rating table, so no customer can be linked to an album review. The query returns an empty result with the expected columns.",
+        "result": {
+          "columns": [
+            "CustomerId",
+            "CustomerName"
+          ],
+          "rows": [],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 2240,
+          "outputTokens": 85,
+          "calls": 1,
+          "promptVersion": "m5-v2"
+        }
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "scenarioId": "chain-off",
+      "questionId": "c4",
+      "trace": {
+        "question": "How many employees report to Andrew Adams, directly or indirectly?",
+        "condition": "Ontology",
+        "links": [
+          {
+            "text": "employees",
+            "elementId": "Employee",
+            "kind": "Concept",
+            "label": "Employee"
+          },
+          {
+            "text": "report to",
+            "elementId": "Employee.reportsTo",
+            "kind": "Relationship",
+            "label": "reportsTo"
+          }
+        ],
+        "unlinked": [],
+        "paths": [],
+        "attempts": [
+          {
+            "sqlTemplate": "WITH RECURSIVE sub(EmployeeId) AS (SELECT EmployeeId FROM Employee WHERE ReportsTo IN (SELECT EmployeeId FROM Employee WHERE FirstName = \u0027Andrew\u0027 AND LastName = \u0027Adams\u0027) UNION SELECT e.EmployeeId FROM Employee e JOIN sub s ON e.ReportsTo = s.EmployeeId) SELECT COUNT(*) AS EmployeeCount FROM sub",
+            "sql": "WITH RECURSIVE sub(EmployeeId) AS (SELECT EmployeeId FROM Employee WHERE ReportsTo IN (SELECT EmployeeId FROM Employee WHERE FirstName = \u0027Andrew\u0027 AND LastName = \u0027Adams\u0027) UNION SELECT e.EmployeeId FROM Employee e JOIN sub s ON e.ReportsTo = s.EmployeeId) SELECT COUNT(*) AS EmployeeCount FROM sub",
+            "error": null
+          }
+        ],
+        "sqlTemplate": "WITH RECURSIVE sub(EmployeeId) AS (SELECT EmployeeId FROM Employee WHERE ReportsTo IN (SELECT EmployeeId FROM Employee WHERE FirstName = \u0027Andrew\u0027 AND LastName = \u0027Adams\u0027) UNION SELECT e.EmployeeId FROM Employee e JOIN sub s ON e.ReportsTo = s.EmployeeId) SELECT COUNT(*) AS EmployeeCount FROM sub",
+        "sql": "WITH RECURSIVE sub(EmployeeId) AS (SELECT EmployeeId FROM Employee WHERE ReportsTo IN (SELECT EmployeeId FROM Employee WHERE FirstName = \u0027Andrew\u0027 AND LastName = \u0027Adams\u0027) UNION SELECT e.EmployeeId FROM Employee e JOIN sub s ON e.ReportsTo = s.EmployeeId) SELECT COUNT(*) AS EmployeeCount FROM sub",
+        "metricIds": [],
+        "explanation": "A recursive CTE starts with employees reporting directly to Andrew Adams and repeatedly adds their reports at any depth; the final query counts the distinct employees found.",
+        "result": {
+          "columns": [
+            "EmployeeCount"
+          ],
+          "rows": [
+            [
+              7
+            ]
+          ],
+          "truncated": false
+        },
+        "outcome": "Answered",
+        "message": null,
+        "elements": [
+          {
+            "id": "Employee",
+            "hash": "6de8eff89e4f0734"
+          },
+          {
+            "id": "Employee.reportsTo",
+            "hash": "8c46fd6db347ae87"
+          }
+        ],
+        "usage": {
+          "provider": "Anthropic",
+          "model": "claude-sonnet-5-5",
+          "servedModels": [
+            "claude-sonnet-5-5"
+          ],
+          "inputTokens": 3600,
+          "outputTokens": 298,
+          "calls": 2,
+          "promptVersion": "m5-v2"
+        }
+      }
+    }
+  ]
+}

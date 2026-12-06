@@ -47,7 +47,10 @@ internal sealed partial class PrecomputedSuggestionRepository(
         return set;
     }
 
-    private static string? ReadChecksum(string path) =>
+    /// <summary>Reads the checksum from a <c>.sha256</c> file (the first word).</summary>
+    /// <param name="path">The file.</param>
+    /// <returns>The checksum, or null when the file is missing.</returns>
+    public static string? ReadChecksum(string path) =>
         File.Exists(path) ? File.ReadAllText(path).Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.Trim() : null;
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Precomputed suggestions {File} for sample {SampleId} are stale (prompt version or database changed) and were ignored.")]

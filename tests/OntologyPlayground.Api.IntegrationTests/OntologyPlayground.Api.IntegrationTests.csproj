@@ -18,6 +18,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\Shared\RepositoryPaths.cs" Link="Shared\RepositoryPaths.cs" />
+    <Compile Include="..\Shared\ScriptedLlm.cs" Link="Shared\ScriptedLlm.cs" />
     <Compile Include="..\Shared\FakeLlm.cs" Link="Shared\FakeLlm.cs" />
   </ItemGroup>
 </Project>

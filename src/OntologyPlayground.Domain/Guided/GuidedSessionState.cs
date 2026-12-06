@@ -6,14 +6,19 @@ namespace OntologyPlayground.Domain.Guided;
 /// <param name="CurrentStep">The step being worked on.</param>
 /// <param name="CompletedSteps">Steps already completed (read-only).</param>
 /// <param name="Decisions">All decisions, at most one per step and item.</param>
+/// <param name="Marks">Items affected by a change in a completed step, until the user answers or dismisses them.</param>
 public sealed record GuidedSessionState(
     GuidedStepKind CurrentStep,
     IReadOnlyList<GuidedStepKind> CompletedSteps,
-    IReadOnlyList<Decision> Decisions)
+    IReadOnlyList<Decision> Decisions,
+    IReadOnlyList<ImpactMark>? Marks = null)
 {
-    /// <summary>The steps implemented so far; later steps are shown as not yet available.</summary>
-    public static readonly IReadOnlyList<GuidedStepKind> AvailableSteps =
+    /// <summary>The steps with items to decide (1–4); Auto mode answers these.</summary>
+    public static readonly IReadOnlyList<GuidedStepKind> DecisionSteps =
         [GuidedStepKind.ClassifyTables, GuidedStepKind.NameConcepts, GuidedStepKind.DefineRelationships, GuidedStepKind.DefineMetrics];
+
+    /// <summary>The steps the guided flow offers.</summary>
+    public static readonly IReadOnlyList<GuidedStepKind> AvailableSteps = [.. DecisionSteps, GuidedStepKind.AskQuestions, GuidedStepKind.BreakIt];
 
     /// <summary>Creates the initial state (step 1, no decisions).</summary>
     /// <returns>The state.</returns>
@@ -54,11 +59,26 @@ public sealed record GuidedSessionState(
         ],
     };
 
+    /// <summary>Finds the mark on an item, if any.</summary>
+    /// <param name="step">The step.</param>
+    /// <param name="targetId">The item.</param>
+    /// <returns>The mark, or <see langword="null"/>.</returns>
+    public ImpactMark? MarkOf(GuidedStepKind step, string targetId) =>
+        Marks?.FirstOrDefault(mark => mark.Step == step && string.Equals(mark.TargetId, targetId, StringComparison.Ordinal));
+
+    /// <summary>Removes the mark on an item (answered again, or dismissed as still correct).</summary>
+    /// <param name="step">The step.</param>
+    /// <param name="targetId">The item.</param>
+    /// <returns>The new state.</returns>
+    public GuidedSessionState WithoutMark(GuidedStepKind step, string targetId) => Marks is null
+        ? this
+        : this with { Marks = [.. Marks.Where(mark => mark.Step != step || !string.Equals(mark.TargetId, targetId, StringComparison.Ordinal))] };
+
     /// <summary>Completes the current step and moves to the next one.</summary>
     /// <returns>The new state.</returns>
     public GuidedSessionState CompleteCurrentStep() => this with
     {
-        CompletedSteps = [.. CompletedSteps, CurrentStep],
+        CompletedSteps = CompletedSteps.Contains(CurrentStep) ? CompletedSteps : [.. CompletedSteps, CurrentStep],
         CurrentStep = CurrentStep == GuidedStepKind.BreakIt ? CurrentStep : CurrentStep + 1,
     };
 }

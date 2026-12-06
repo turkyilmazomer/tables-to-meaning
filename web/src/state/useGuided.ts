@@ -2,18 +2,23 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   addMetric as postMetric,
   completeStep,
+  dismissMark,
   fetchOverview,
   fetchStep,
   revealSuggestion,
   submitDecision,
   type DecisionValue,
   type GuidedStep,
+  type ImpactMark,
   type MetricValue,
   type SessionOverview,
   type StepView,
 } from '../api/guided';
 
-const availableSteps: readonly GuidedStep[] = ['classifyTables', 'nameConcepts', 'defineRelationships', 'defineMetrics'];
+const availableSteps: readonly GuidedStep[] = ['classifyTables', 'nameConcepts', 'defineRelationships', 'defineMetrics', 'askQuestions', 'breakIt'];
+
+/** Steps with items to decide; answers in completed ones can still change. */
+export const decisionSteps: readonly GuidedStep[] = ['classifyTables', 'nameConcepts', 'defineRelationships', 'defineMetrics'];
 
 /** Pseudo item selected while the user writes a metric of their own. */
 export const newMetricTarget = '__new-metric__';
@@ -37,6 +42,7 @@ export function useGuided(sessionId: string | null, ready: boolean, onOntologyCh
   const [selected, setSelected] = useState<{ sessionId: string; target: string | null } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [impact, setImpact] = useState<{ step: GuidedStep; target: string; marks: ImpactMark[] } | null>(null);
 
   const active = sessionId !== null && ready;
   const overview = active && overviewState?.sessionId === sessionId ? overviewState : null;
@@ -119,12 +125,22 @@ export function useGuided(sessionId: string | null, ready: boolean, onOntologyCh
     (answer: Partial<DecisionValue>) => {
       if (!sessionId || !viewedStep || !selectedTarget) return Promise.resolve();
       return run(async () => {
-        await submitDecision(sessionId, viewedStep, selectedTarget, answer);
+        const decided = await submitDecision(sessionId, viewedStep, selectedTarget, answer);
+        setImpact(decided.impact ? { step: viewedStep, target: selectedTarget, marks: decided.impact } : null);
         await reloadStep();
       });
     },
     [run, reloadStep, sessionId, viewedStep, selectedTarget],
   );
+
+  /** Keeps a marked decision as it is ("still correct"). */
+  const dismiss = useCallback(() => {
+    if (!sessionId || !viewedStep || !selectedTarget) return Promise.resolve();
+    return run(async () => {
+      await dismissMark(sessionId, viewedStep, selectedTarget);
+      await reloadStep();
+    });
+  }, [run, reloadStep, sessionId, viewedStep, selectedTarget]);
 
   const skip = useCallback(() => {
     if (!sessionId || !viewedStep || !selectedTarget) return Promise.resolve();
@@ -183,6 +199,7 @@ export function useGuided(sessionId: string | null, ready: boolean, onOntologyCh
 
   const selectedItem = step?.items.find((item) => item.targetId === selectedTarget) ?? null;
   const addingMetric = selectedTarget === newMetricTarget;
+  const lastImpact = impact !== null && impact.step === viewedStep && impact.target === selectedTarget ? impact.marks : null;
 
-  return { overview, step, selectedItem, addingMetric, busy, error, decide, skip, complete, selectStep, selectItem: setSelectedTarget, reload, addMetric };
+  return { overview, step, selectedItem, addingMetric, busy, error, lastImpact, decide, dismiss, skip, complete, selectStep, selectItem: setSelectedTarget, reload, addMetric };
 }

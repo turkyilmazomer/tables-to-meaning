@@ -37,6 +37,8 @@ dotnet build OntologyPlayground.slnx                     # uyarılar hata sayıl
 dotnet test --solution OntologyPlayground.slnx --coverlet --coverlet-output-format cobertura
 dotnet run --project src/OntologyPlayground.AppHost      # Aspire: Api + Vite dev server
 dotnet run --project tools/OntologyPlayground.SampleBuilder -- verify-samples   # örnek DB checksum'ları
+dotnet run --project tools/OntologyPlayground.SampleBuilder -- evaluate-queries # ablation tablosu (yalnızca dosya okur)
+scripts/precompute-queries.sh                            # gerçek LLM, ücretli: yalnızca kullanıcı çalıştırır
 python3 tools/ci/coverage-gate.py --min 92.8 TestResults/coverage.cobertura*.xml # .NET coverage alt sınırı (CI ile aynı)
 cd web && npm ci && npm run lint && npm test && npm run build
 docker compose up --build                                # http://localhost:8080

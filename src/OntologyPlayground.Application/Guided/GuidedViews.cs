@@ -160,6 +160,8 @@ public sealed record MetricFacts(bool Custom, MetricValue? Template, IReadOnlyLi
 /// <param name="FirstAnswerMatched">Whether the scored first answer matched (null when not scored).</param>
 /// <param name="Reveal">Suggestion and notes; only present once the item is answered or skipped.</param>
 /// <param name="Metric">Metric facts (step 4).</param>
+/// <param name="Mark">How a change in an earlier step affected this item, until it is answered again or dismissed.</param>
+/// <param name="Impact">After a change in a completed step: what it did to later items (only in that response).</param>
 public sealed record StepItemView(
     string TargetId,
     GuidedItemKind Kind,
@@ -169,7 +171,9 @@ public sealed record StepItemView(
     DecisionValue? Answer,
     bool? FirstAnswerMatched,
     ItemReveal? Reveal,
-    MetricFacts? Metric = null);
+    MetricFacts? Metric = null,
+    ImpactMark? Mark = null,
+    IReadOnlyList<ImpactMark>? Impact = null);
 
 /// <summary>A step with its items.</summary>
 /// <param name="Step">The step.</param>

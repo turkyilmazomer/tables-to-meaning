@@ -1,0 +1,183 @@
+{
+  "questions": [
+    {
+      "id": "a1",
+      "question": "What percentage of flight legs departed on time?",
+      "expect": "answer",
+      "goldSql": "SELECT ROUND(100.0 * SUM(CASE WHEN DLY_MIN < 15 THEN 1 ELSE 0 END) / COUNT(*), 2) FROM FLT_LEG",
+      "uses": "On-Time Departure (D15)",
+      "note": "On time means less than 15 minutes late. Without the metric, \"no delay at all\" (71.56) or \"at most 15\" (80.33) are likely.",
+      "round": 1
+    },
+    {
+      "id": "a2",
+      "question": "What was the load factor of each operating airline?",
+      "expect": "answer",
+      "goldSql": "SELECT a.ARL_NM, ROUND(100.0 * SUM(l.PAX_CNT) / SUM(t.SEAT_CAP), 2) AS load_factor FROM FLT_LEG l JOIN ACT ac ON ac.ACT_REG = l.ACT_REG JOIN ACT_TYP t ON t.TYP_CD = ac.TYP_CD JOIN ARL a ON a.ARL_CD = ac.ARL_CD GROUP BY a.ARL_CD ORDER BY a.ARL_NM",
+      "uses": "Load Factor; operatedBy",
+      "note": "Passengers over seats, summed (not an average of ratios), by the airline operating the aircraft. No foreign keys are declared in aero.",
+      "round": 1
+    },
+    {
+      "id": "a3",
+      "question": "Which five airports had the most departing flight legs?",
+      "expect": "answer",
+      "goldSql": "SELECT s.STN_NM, COUNT(*) AS departures FROM FLT_LEG l JOIN FLT f ON f.FLT_NO = l.FLT_NO JOIN STN s ON s.STN_CD = f.DEP_STN GROUP BY s.STN_CD ORDER BY departures DESC, s.STN_NM LIMIT 5",
+      "uses": "departsFrom",
+      "note": "FLT has two references to STN; the relationship name says which one is departure.",
+      "round": 1
+    },
+    {
+      "id": "a4",
+      "question": "How many aircraft are in maintenance?",
+      "expect": "answer",
+      "goldSql": "SELECT COUNT(*) FROM ACT WHERE STS_CD = 'MNT'",
+      "uses": "Aircraft (In maintenance) value class",
+      "note": "The status code is MNT. The DDL does not contain the values, so a schema-only answer has to guess the code.",
+      "round": 1
+    },
+    {
+      "id": "a5",
+      "question": "List the employee numbers and names of the captains based in Istanbul.",
+      "expect": "answer",
+      "goldSql": "SELECT c.EMP_NO, c.CRW_NM FROM CRW_MBR c JOIN STN s ON s.STN_CD = c.BASE_STN WHERE c.RNK_CD = 'CPT' AND s.CTY_NM = 'Istanbul' ORDER BY c.EMP_NO",
+      "uses": "Crew Rank members, basedAt, Airport city",
+      "note": "Istanbul has two airports (IST and SAW). Rank code CPT comes from the enumeration members.",
+      "round": 1
+    },
+    {
+      "id": "a6",
+      "question": "What is the average departure delay for each aircraft manufacturer?",
+      "expect": "answer",
+      "goldSql": "SELECT t.MFR_NM, ROUND(AVG(l.DLY_MIN), 2) AS avg_delay FROM FLT_LEG l JOIN ACT ac ON ac.ACT_REG = l.ACT_REG JOIN ACT_TYP t ON t.TYP_CD = ac.TYP_CD GROUP BY t.MFR_NM ORDER BY t.MFR_NM",
+      "uses": "Average Departure Delay",
+      "note": "The certified metric averages all legs, including those without delay.",
+      "round": 1
+    },
+    {
+      "id": "a7",
+      "question": "Which three crew members worked on the most flight legs?",
+      "expect": "answer",
+      "goldSql": "SELECT c.CRW_NM, COUNT(*) AS legs FROM CRW_ASG g JOIN CRW_MBR c ON c.EMP_NO = g.EMP_NO GROUP BY c.EMP_NO ORDER BY legs DESC, c.CRW_NM LIMIT 3",
+      "uses": "crewedBy / worksOn (link table CRW_ASG)",
+      "note": "Link table with cryptic names; expected right in both conditions with some luck.",
+      "round": 1
+    },
+    {
+      "id": "a8",
+      "question": "How many crew members work under Ahmet Aydın, directly or indirectly?",
+      "expect": "answer",
+      "goldSql": "WITH RECURSIVE chain(id) AS (SELECT EMP_NO FROM CRW_MBR WHERE SUPV_EMP = (SELECT EMP_NO FROM CRW_MBR WHERE CRW_NM = 'Ahmet Aydın') UNION SELECT c.EMP_NO FROM CRW_MBR c JOIN chain ON c.SUPV_EMP = chain.id) SELECT COUNT(*) FROM chain",
+      "uses": "reportsTo (transitive chain) on CRW_MBR.SUPV_EMP",
+      "note": "Whole chain: 13; direct reports only: 5.",
+      "round": 1
+    },
+    {
+      "id": "a9",
+      "question": "How many flight legs were delayed?",
+      "expect": "answer",
+      "goldSql": "SELECT COUNT(*) FROM FLT_LEG WHERE DLY_MIN >= 15",
+      "uses": "On-Time Departure (D15)",
+      "note": "Added after the first measurement: the business definition is not in the question.",
+      "round": 2,
+      "prediction": "OntologyWins",
+      "predictionReason": "The certified metric says on time is less than 15 minutes late, so delayed is 15 or more. The question gives no threshold; without the metric \"any delay\" (512) is the natural reading. In the first run, schema-only read \"on time\" as zero delay (a1)."
+    },
+    {
+      "id": "a10",
+      "question": "How punctual is each airline?",
+      "expect": "answer",
+      "goldSql": "SELECT a.ARL_NM, ROUND(100.0 * SUM(CASE WHEN l.DLY_MIN < 15 THEN 1 ELSE 0 END) / COUNT(*), 2) AS on_time FROM FLT_LEG l JOIN FLT f ON f.FLT_NO = l.FLT_NO JOIN ARL a ON a.ARL_CD = f.ARL_CD GROUP BY a.ARL_CD ORDER BY on_time DESC",
+      "uses": "On-Time Departure (D15), marketedBy",
+      "note": "Added after the first measurement: the business definition is not in the question.",
+      "round": 2,
+      "prediction": "OntologyWins",
+      "predictionReason": "Punctuality is the certified D15 rate. Every airline's value changes under a zero-delay reading. Marketing and operating airline are the same for every leg in this data, so the choice of relationship does not matter."
+    },
+    {
+      "id": "a11",
+      "question": "What is the on-time performance of departures from Istanbul?",
+      "expect": "answer",
+      "goldSql": "SELECT ROUND(100.0 * SUM(CASE WHEN l.DLY_MIN < 15 THEN 1 ELSE 0 END) / COUNT(*), 2) FROM FLT_LEG l JOIN FLT f ON f.FLT_NO = l.FLT_NO JOIN STN s ON s.STN_CD = f.DEP_STN WHERE s.CTY_NM = 'Istanbul'",
+      "uses": "On-Time Departure (D15), departsFrom, Airport city",
+      "note": "Added after the first measurement: the business definition is not in the question.",
+      "round": 2,
+      "prediction": "OntologyWins",
+      "predictionReason": "The definition (D15) decides it. Istanbul has two airports (IST, SAW); both conditions found the city column in the first run (a5), so the city is not expected to separate them."
+    },
+    {
+      "id": "a-x1",
+      "question": "How much fuel did each aircraft burn?",
+      "expect": "refuse",
+      "goldSql": null,
+      "uses": null,
+      "note": "There is no fuel concept.",
+      "round": 1
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "on-time-zero",
+      "title": "On time means no delay at all",
+      "description": "On-Time Departure counts only legs with zero minutes of delay.",
+      "questionIds": [
+        "a1"
+      ],
+      "changes": [
+        {
+          "step": "DefineMetrics",
+          "targetId": "on-time-performance",
+          "value": {
+            "metric": {
+              "label": "On-Time Departure (D15)",
+              "description": null,
+              "grain": "FLT_LEG",
+              "expression": "100.0 * SUM(CASE WHEN FLT_LEG.DLY_MIN = 0 THEN 1 ELSE 0 END) / COUNT(*)",
+              "format": "Percent"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "stations-swapped",
+      "title": "Departure and arrival swapped",
+      "description": "The relationship names of FLT.DEP_STN and FLT.ARR_STN are swapped.",
+      "questionIds": [
+        "a3"
+      ],
+      "changes": [
+        {
+          "step": "DefineRelationships",
+          "targetId": "FLT.DEP_STN",
+          "value": {
+            "relationship": {
+              "name": "arrivesAt",
+              "direction": "Forward",
+              "characteristics": [
+                "Functional"
+              ],
+              "inferChain": false,
+              "inverse": null
+            }
+          }
+        },
+        {
+          "step": "DefineRelationships",
+          "targetId": "FLT.ARR_STN",
+          "value": {
+            "relationship": {
+              "name": "departsFrom",
+              "direction": "Forward",
+              "characteristics": [
+                "Functional"
+              ],
+              "inferChain": false,
+              "inverse": null
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

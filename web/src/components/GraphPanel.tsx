@@ -19,6 +19,8 @@ interface GraphPanelProps {
   expired: boolean;
   selectedClassId: string | null;
   highlightedEdgeIds: string[];
+  /** Classes to highlight (the path of a query trace). */
+  highlightedNodeIds?: string[];
   onSelectSample: (sample: Sample) => void;
   onSelectClass: (classId: string | null) => void;
   /** The knowledge graph is built, so individuals can be shown. */
@@ -110,7 +112,7 @@ function InstancesContent({ ontology, instances, selectedClassId, onSelectClass,
 
 /** Center panel: sample picker before a session, then the ontology graph. */
 export function GraphPanel(props: GraphPanelProps) {
-  const { samples, samplesError, sessionActive, ontology, error, expired, selectedClassId, highlightedEdgeIds, onSelectSample, onSelectClass } = props;
+  const { samples, samplesError, sessionActive, ontology, error, expired, selectedClassId, highlightedEdgeIds, highlightedNodeIds, onSelectSample, onSelectClass } = props;
   const { instancesAvailable = false, view = 'concepts', onViewChange, instances = null, onSelectInference } = props;
   const showInstances = instancesAvailable && view === 'instances';
 
@@ -172,6 +174,7 @@ export function GraphPanel(props: GraphPanelProps) {
             ontology={ontology}
             selectedClassId={selectedClassId}
             highlightedEdgeIds={highlightedEdgeIds}
+            highlightedNodeIds={highlightedNodeIds}
             onSelectClass={onSelectClass}
             label={t('graph.title')}
           />

@@ -1,11 +1,11 @@
 namespace OntologyPlayground.SampleBuilder;
 
 /// <summary>Parsed arguments: a command, the repository root, flags and <c>--name value</c> options.</summary>
-internal sealed record CommandLine(string Name, string? RepositoryRoot, bool UpdateChecksum, IReadOnlyDictionary<string, string> Values)
+internal sealed record CommandLine(string Name, string? RepositoryRoot, bool UpdateChecksum, IReadOnlyDictionary<string, string> Values, bool DryRun = false)
 {
     private static readonly HashSet<string> ValueOptions = new(StringComparer.Ordinal)
     {
-        "--sample", "--samples", "--data-policy", "--model", "--max-cost", "--provider", "--endpoint",
+        "--sample", "--samples", "--data-policy", "--model", "--max-cost", "--provider", "--endpoint", "--repeats",
     };
 
     public static bool TryParse(IReadOnlyList<string> args, out CommandLine command)
@@ -18,6 +18,7 @@ internal sealed record CommandLine(string Name, string? RepositoryRoot, bool Upd
 
         string? repository = null;
         var updateChecksum = false;
+        var dryRun = false;
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
         var options = new Queue<string>(args.Skip(1));
         while (options.TryDequeue(out var option))
@@ -25,6 +26,10 @@ internal sealed record CommandLine(string Name, string? RepositoryRoot, bool Upd
             if (option == "--update-checksum")
             {
                 updateChecksum = true;
+            }
+            else if (option == "--dry-run")
+            {
+                dryRun = true;
             }
             else if (option == "--repo" && options.TryDequeue(out var root))
             {
@@ -40,7 +45,7 @@ internal sealed record CommandLine(string Name, string? RepositoryRoot, bool Upd
             }
         }
 
-        command = new CommandLine(args[0], repository, updateChecksum, values);
+        command = new CommandLine(args[0], repository, updateChecksum, values, dryRun);
         return true;
     }
 

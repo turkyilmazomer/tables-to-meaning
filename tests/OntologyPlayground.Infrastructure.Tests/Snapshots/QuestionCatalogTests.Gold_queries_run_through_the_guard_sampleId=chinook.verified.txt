@@ -1,0 +1,32 @@
+﻿c1. What was the total revenue in 2013?
+  450.58
+c2. Which five genres brought in the most revenue?
+  Rock | 826.65
+  Latin | 382.14
+  Metal | 261.36
+  Alternative & Punk | 241.56
+  TV Shows | 93.53
+c3. Which support representative looks after the customers with the highest total revenue?
+  Jane Peacock | 833.04
+c4. How many employees report to Andrew Adams, directly or indirectly?
+  7
+c5. What is the average invoice value for customers in each country? Show the top five.
+  Chile | 6.66
+  Ireland | 6.52
+  Hungary | 6.52
+  Czech Republic | 6.45
+  Austria | 6.09
+c6. How many playlists contain at least one Iron Maiden track?
+  4
+c7. How many tracks were sold in each file format?
+  MPEG audio file | 1976
+  Protected AAC audio file | 146
+  Protected MPEG-4 video file | 111
+  Purchased AAC audio file | 4
+  AAC audio file | 3
+c8. How much revenue did we make in Germany?
+  156.48
+c9. How many people are in Andrew Adams' organization?
+  7
+c10. What's our best-selling genre?
+  Rock

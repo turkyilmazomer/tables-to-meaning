@@ -67,7 +67,7 @@ SQL dump yükleme, canlı DB bağlantısı, kullanıcı hesapları, tam ontoloji
 **.NET'te hazır olmayan ve kendimiz yazacağımız üç bileşen:**
 - **Materializer:** Kendi ürettiğimiz R2RML'i uygulayan basit materyalizasyon (tablo → class, kolon → data property, FK → object property).
 - **Rule reasoner:** OWL 2 RL alt kümesi. Motor C# ile, dizinlenmiş bellek içi üçlüler üzerinde çalışır (dotNetRdf'in bellek içi SPARQL motoru Chinook'ta 10 dakikayı aştı). Her kuralın okunabilir SPARQL tanımı `Rules/{id}.rq` dosyasında durur, "Why?" panelinde gösterilir; bir eşdeğerlik testi her kuralın küçük graflarda C# motoru ile SPARQL sürümünde aynı sonucu verdiğini doğrular. Her çıkarılan üçlü kural adı + öncül üçlüleri ile saklanır.
-- **SQL guard:** SQL parse etmek yerine SQLite authorizer (yalnızca SELECT/READ + izinli tablolar) + progress handler (zaman aşımı) + satır limiti.
+- **SQL guard:** SQL parse etmek yerine SQLite authorizer (yalnızca SELECT/READ + izinli tablolar + `WITH RECURSIVE`) + progress handler (zaman aşımı) + satır limiti; guard bağlantısında küçük page cache ve diskte geçici veri, böylece sonsuz özyineleme zaman aşımına kadar belleği büyütemez.
 
 ---
 
@@ -226,20 +226,25 @@ Walkthrough içerikleri M2'de taslak olarak yazılır; ben (Ömer) gözden geçi
 
 ### M5 — Adım 5–6: sorgulama, ablation, Break it
 - Kavram bağlama (LLM + etiket/eşanlamlı listesi), yol planlama (ontoloji grafiğinde en kısa yollar, deterministik), NL→SQL (promptta yalnızca ilgili kavramlar, mapping'ler, metrikler ve yollar).
-- `ISqlGuardedExecutor`: ayrı read-only bağlantı, authorizer, 2 sn zaman aşımı, 500 satır, en fazla 2 onarım turu.
+- Metrik makroları: model SQL'de `{{metric:id}}` yazar; sunucu sertifikalı ifadeyi sorgunun takma adlarıyla yerleştirir. Metrik değişince sorgu modelsiz yeniden açılır.
+- Explore LLM çağırmaz: `questions.json`'daki hazır soruların izleri (ontolojili ve yalnızca DDL) `precomputed/queries.json`'da; SQL oturum veritabanında guard'dan yeniden çalışır. İzin dayandığı ontoloji öğeleri parmak iziyle karşılaştırılır (aynı → güncel, yalnızca metrik farklı → yeniden açılır, başka fark → "walkthrough ontolojisiyle hazırlandı" notu).
+- Serbest metin yalnızca BYO key ile; `QueryQuota:Enabled=false` varsayılan. Açılırsa IP başına günde 3, toplam 30 soru (bellek içi, IP'ler günlük anahtarla HMAC'lenir).
+- `ISqlGuardedExecutor`: ayrı read-only bağlantı, authorizer, 2 sn zaman aşımı, 500 satır, en fazla 2 onarım turu. `WITH RECURSIVE` izinli; sonsuz özyinelemenin zaman aşımıyla durduğu ve bellek kullanımının sınırlı kaldığı testle doğrulanır.
 - SQL guard: tek komutta birden fazla ifade asla kabul edilmez; bunu doğrulayan test zorunlu.
 - Kapsam kontrolü: ontoloji soruyu kapsamıyorsa SQL üretme, eksik kavramı söyle.
-- Ablation: aynı soru yalnızca DDL ile; iki SQL diff + iki sonuç; `questions.json`'daki altın SQL ile doğruluk işareti.
+- Ablation: aynı soru yalnızca DDL ile; iki SQL diff + iki sonuç; `questions.json`'daki altın SQL ile doğruluk işareti. Ölçüm: maliyet için yalnızca Sonnet 5.5, soru ve koşul başına tek çalıştırma (tahmini ~$2,2); rapor tek tekrarlı ölçümün daha az kesin olduğunu belirtir; `docs/query-evaluation.md` kayıtlı izlerden üretilir ve farkın iş tanımlarına erişimin değerini gösterdiğini açıkça yazar.
 - Break it: kullanıcı bir metriği/ilişkiyi bilerek değiştirir, aynı soru yeniden çalışır, fark vurgulanır.
-- Break it, tamamlanmış bir adımdaki kararı değiştirmeyi destekler; OntologyBuilder sonraki adımları yeniden hesaplar ve etkilenen kararlar işaretlenir.
+- Break it, tamamlanmış bir adımdaki kararı değiştirmeyi destekler; OntologyBuilder sonraki adımları yeniden hesaplar ve etkilenen kararlar işaretlenir (review / updated / dropped / added). İki katman: adım 6'da kopya üzerinde what-if ("Keep" ile kalıcı), adım 1–4'te doğrudan düzenleme.
 - UI: sorgu izi animasyonu (sorudaki kavramlar → graph'ta yol → SQL → sonuç).
 - `questions.json` her örnek için 5–8 soru + altın SQL; bunlar aynı zamanda entegrasyon testi.
-- **Kabul:** Üç örnekte ablation ölçüm tablosu üretiliyor (ontolojili/ontolojisiz doğruluk); en az iki örnekte ölçülebilir fark var — yoksa dur ve raporla.
+- **Kabul:** Üç örnekte ablation ölçüm tablosu üretiliyor (ontolojili/ontolojisiz doğruluk). Fark ölçülür, ön tahminlerle karşılaştırılır ve dürüstçe raporlanır. Kapsam dışı soruların reddedilmesi kritere girmez; ayrı bulgu olarak raporlanır. (İlk ölçümden sonra değişti: önceki kriter "en az iki örnekte ölçülebilir fark" idi; ilk ölçümde soruların iş tanımını kendileri içerdiği görüldü, tanımı içermeyen ikinci tur sorular ön tahminleriyle eklendi.)
 
 ### M6 — Build yolu, export, güvenlik, yayın
 - Kullanıcı SQLite yükleme (Build yolu) — aynı rehberli akış, walkthrough açıklamaları yerine yalnızca öneri gerekçeleri.
 - Export: Turtle, RDF/XML (OWL), JSON-LD, R2RML, SHACL; base IRI seçimi; provenance annotation'larını dahil et/etme.
-- Güvenlik sertleştirme: rate limiter, IP başına günlük LLM kotası (BYO key yoksa), container non-root + read-only filesystem (session klasörü hariç), loglarda key/veri yok.
+- Güvenlik sertleştirme: rate limiter, IP başına günlük LLM kotası (M5'te kapalı varsayılanla eklendi; BYO key yoksa), container non-root + read-only filesystem (session klasörü ve SQLite geçici dizini hariç), loglarda key/veri yok.
+- Railway proxy'si arkasında X-Forwarded-For sahteciliğine karşı ForwardedHeaders ayarı doğrulanır.
+- Eşit uzunluktaki belirsiz yolların hepsinin join'i prompta yazılır; varsa diğer prompt değişiklikleriyle birlikte tek bir yeniden ölçüm yapılır.
 - README (EN), mimari doküman, katkı rehberi, Apache-2.0 lisansı.
 - Kural gerekçeleri ve kanıt metinleri sunucuda metin olarak değil, kural kodu + parametre olarak dönsün; metinler i18n dosyasından üretilsin.
 - Kararlar walkthrough ile aynıysa bilgi grafı önceden hesaplanıp cache'ten gelir; Railway'de eşzamanlı kullanıcılar için CPU yükü ölçülür.

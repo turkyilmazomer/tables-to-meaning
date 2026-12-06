@@ -4,6 +4,7 @@ using OntologyPlayground.Application.KnowledgeGraph;
 using OntologyPlayground.Application.Llm;
 using OntologyPlayground.Application.Suggestions;
 using OntologyPlayground.Application.Pipeline;
+using OntologyPlayground.Application.Querying;
 using OntologyPlayground.Application.Ports;
 using OntologyPlayground.Application.UseCases;
 
@@ -63,6 +64,19 @@ public static class DependencyInjection
         services.AddScoped<SubmitDecision>();
         services.AddScoped<RevealSuggestion>();
         services.AddScoped<CompleteStep>();
+        services.AddScoped<DismissImpactMark>();
+
+        services.AddScoped<QuestionAnsweringService>();
+        services.AddScoped<TraceResolver>();
+        services.AddSingleton<GoldAnswers>();
+        services.AddScoped<QueryServices>();
+        services.AddScoped<QuerySessions>();
+        services.AddScoped<ModelAnswers>();
+        services.AddScoped<QueryService>();
+        services.AddScoped<BreakItService>();
+        services.AddScoped<ListQuestions>();
+        services.AddScoped<AskQuestion>();
+        services.AddScoped<RunBreakIt>();
         return services;
     }
 }

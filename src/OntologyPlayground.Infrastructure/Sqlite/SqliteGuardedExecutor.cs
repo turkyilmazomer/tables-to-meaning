@@ -12,18 +12,27 @@ namespace OntologyPlayground.Infrastructure.Sqlite;
 /// The SQL guard. Each query gets its own read-only, immutable connection. The statement is prepared with
 /// <c>sqlite3_prepare_v2</c> and refused unless nothing but whitespace or comments follows it (Microsoft.Data.Sqlite would
 /// otherwise run every statement in the text). While it is prepared, SQLite's authorizer allows only SELECT, reads of
-/// the allowed tables and a fixed list of functions; everything else (writes, PRAGMA, ATTACH, recursive CTEs, other
-/// tables, other functions) is denied. A progress handler stops it at the timeout.
+/// the allowed tables, recursive common table expressions and a fixed list of functions; everything else (writes,
+/// PRAGMA, ATTACH, other tables, other functions) is denied. A progress handler stops it at the timeout, and the
+/// connection's page cache is kept small with temporary data on disk, so a runaway recursion cannot grow memory before
+/// the timeout stops it.
 /// </summary>
 internal sealed partial class SqliteGuardedExecutor : ISqlGuardedExecutor
 {
     private const int ProgressInstructions = 1000;
 
+    /// <summary>
+    /// Page cache limit (negative: KiB) and temporary storage for guarded connections. Set by the guard itself before the
+    /// authorizer is installed; the query cannot change them (PRAGMA is denied).
+    /// </summary>
+    private const string ConnectionLimits = "PRAGMA cache_size = -8192; PRAGMA temp_store = FILE;";
+
     /// <summary>Functions a guarded query may call.</summary>
-    private static readonly FrozenSet<string> AllowedFunctions = new[]
+    internal static readonly FrozenSet<string> AllowedFunctions = new[]
     {
         "count", "sum", "total", "avg", "min", "max", "round", "abs", "coalesce", "ifnull", "nullif",
         "strftime", "date", "datetime", "julianday", "lower", "upper", "length", "substr", "trim", "cast",
+        "like", "instr", "replace", "iif",
     }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
     private static readonly Dictionary<int, string> ActionNames = new()
@@ -94,6 +103,9 @@ internal sealed partial class SqliteGuardedExecutor : ISqlGuardedExecutor
     [GeneratedRegex(@"--[^\n]*(\n|$)|/\*.*?\*/", RegexOptions.Singleline | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 100)]
     private static partial Regex CommentRegex();
 
+    /// <summary>One authorizer callback: the action, its two arguments and the database it concerns (null for a CTE).</summary>
+    private sealed record AuthorizerRequest(int Action, string? First, string? Second, string? Database);
+
     /// <summary>A prepared, authorized statement on its own connection.</summary>
     private sealed class GuardedQuery : IAsyncDisposable
     {
@@ -118,9 +130,14 @@ internal sealed partial class SqliteGuardedExecutor : ISqlGuardedExecutor
         public static GuardedQuery Prepare(SqliteConnection connection, string sql, GuardPolicy policy, CancellationToken cancellationToken)
         {
             var handle = connection.Handle!;
+            if (raw.sqlite3_exec(handle, ConnectionLimits) != raw.SQLITE_OK)
+            {
+                throw new InvalidOperationException("Could not limit the guarded connection: " + raw.sqlite3_errmsg(handle).utf8_to_string());
+            }
+
             var allowedTables = policy.AllowedTables.ToHashSet(StringComparer.OrdinalIgnoreCase);
             var denied = new List<GuardDecision>();
-            raw.sqlite3_set_authorizer(handle, (_, action, first, second, _, _) => Authorize(action, first.utf8_to_string(), second.utf8_to_string(), allowedTables, denied), null);
+            raw.sqlite3_set_authorizer(handle, (_, action, first, second, database, _) => Authorize(new AuthorizerRequest(action, first.utf8_to_string(), second.utf8_to_string(), database.utf8_to_string()), allowedTables, denied), null);
             var clock = Stopwatch.StartNew();
             raw.sqlite3_progress_handler(handle, ProgressInstructions, _ => clock.Elapsed > policy.Timeout || cancellationToken.IsCancellationRequested ? 1 : 0, null);
 
@@ -186,23 +203,27 @@ internal sealed partial class SqliteGuardedExecutor : ISqlGuardedExecutor
             await _connection.DisposeAsync();
         }
 
-        private static int Authorize(int action, string? first, string? second, HashSet<string> allowedTables, List<GuardDecision> denied)
+        private static int Authorize(AuthorizerRequest request, HashSet<string> allowedTables, List<GuardDecision> denied)
         {
-            var allowed = IsAllowed(action, first, second, allowedTables);
+            var allowed = IsAllowed(request, allowedTables);
             if (!allowed)
             {
-                var target = action == raw.SQLITE_READ ? $"{first}.{second}" : second ?? first;
-                denied.Add(new GuardDecision(ActionNames.GetValueOrDefault(action, $"ACTION {action}"), target, false));
+                var target = request.Action == raw.SQLITE_READ ? $"{request.First}.{request.Second}" : request.Second ?? request.First;
+                denied.Add(new GuardDecision(ActionNames.GetValueOrDefault(request.Action, $"ACTION {request.Action}"), target, false));
             }
 
             return allowed ? raw.SQLITE_OK : raw.SQLITE_DENY;
         }
 
-        private static bool IsAllowed(int action, string? first, string? second, HashSet<string> allowedTables) => action switch
+        /// <summary>
+        /// Reads of a database table need the table to be allowed; reads without a database are reads of a common table
+        /// expression the query defines itself (its rows come from allowed tables).
+        /// </summary>
+        private static bool IsAllowed(AuthorizerRequest request, HashSet<string> allowedTables) => request.Action switch
         {
-            raw.SQLITE_SELECT => true,
-            raw.SQLITE_READ => first is not null && allowedTables.Contains(first),
-            raw.SQLITE_FUNCTION => second is not null && AllowedFunctions.Contains(second),
+            raw.SQLITE_SELECT or raw.SQLITE_RECURSIVE => true,
+            raw.SQLITE_READ => string.IsNullOrEmpty(request.Database) || (request.First is not null && string.Equals(request.Database, "main", StringComparison.Ordinal) && allowedTables.Contains(request.First)),
+            raw.SQLITE_FUNCTION => request.Second is not null && AllowedFunctions.Contains(request.Second),
             _ => false,
         };
 

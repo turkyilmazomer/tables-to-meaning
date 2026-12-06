@@ -1,0 +1,32 @@
+﻿n1. What was the net revenue in 1997?
+  617085.2
+n2. Which three product categories had the highest net revenue?
+  Beverages | 267868.18
+  Dairy Products | 234507.29
+  Confections | 167357.23
+n3. Which employee took the most orders in 1997?
+  Margaret Peacock | 81
+n4. What is the average order value for each shipper?
+  Federal Shipping | 1503.55
+  Speedy Express | 1400.96
+  United Package | 1636.65
+n5. How many orders are still open?
+  21
+n6. Which suppliers provide products in the Seafood category?
+  Escargots Nouveaux
+  Lyngbysild
+  Mayumi's
+  New England Seafood Cannery
+  Nord-Ost-Fisch Handelsgesellschaft mbH
+  Pavlova, Ltd.
+  Svensk Sjöföda AB
+  Tokyo Traders
+n7. In which regions are the territories Robert King covers?
+  Western
+n8. What was our revenue in 1997?
+  617085.2
+n9. Which two customers bring in the most revenue?
+  QUICK-Stop
+  Ernst Handel
+n10. How much is an average order worth?
+  1525.05

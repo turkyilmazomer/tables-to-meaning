@@ -133,6 +133,7 @@ internal sealed class FileSessionStore(IOptions<SessionStorageOptions> options, 
         [SessionArtifact.Quality] = "quality.json",
         [SessionArtifact.QualityTurtle] = "quality-report.ttl",
         [SessionArtifact.Instances] = "instances.json",
+        [SessionArtifact.Queries] = "queries.json",
     };
 
     public void Dispose() => _metadataLock.Dispose();

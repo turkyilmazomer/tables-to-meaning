@@ -1193,3 +1193,201 @@ body {
   letter-spacing: 0.04em;
   color: var(--muted);
 }
+
+/* Step 5: query trace */
+.query-panel__heading {
+  margin: var(--gap) 0 4px;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.query-panel textarea,
+.answer-form textarea {
+  width: 100%;
+  font: inherit;
+}
+
+.trace {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.trace__stage h4 {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+}
+
+.trace__question {
+  margin: 0 0 6px;
+  line-height: 1.6;
+}
+
+.concept {
+  padding: 0 3px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: inherit;
+}
+
+.concept--metric {
+  background: color-mix(in srgb, var(--ok) 18%, transparent);
+}
+
+.concept--relationship,
+.concept--value,
+.concept--valueClass {
+  background: color-mix(in srgb, var(--inferred) 18%, transparent);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip--static {
+  cursor: default;
+}
+
+.chip__kind {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.trace__paths,
+.trace__attempts {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.sql-block {
+  margin: 0;
+  padding: 8px 10px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.sql-block__changed {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--inferred) 28%, transparent);
+  font-weight: 600;
+}
+
+.result-table {
+  overflow-x: auto;
+}
+
+.result-table table {
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.result-table th,
+.result-table td {
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.verdict {
+  margin: 6px 0 0;
+  font-weight: 600;
+}
+
+.verdict--correct {
+  color: var(--ok);
+}
+
+.verdict--wrong {
+  color: var(--bad);
+}
+
+.verdict__reason {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.freshness {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.freshness--stale,
+.freshness--recomputed {
+  color: var(--inferred);
+}
+
+.query-outcome {
+  margin: 6px 0 0;
+  color: var(--bad);
+}
+
+.comparison__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--gap);
+}
+
+.comparison__side h5 {
+  margin: 0 0 4px;
+}
+
+.answer-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: var(--gap);
+}
+
+/* Impact of a change in a completed step */
+.impact-list ul {
+  margin: 4px 0 0;
+  padding-left: 1.2rem;
+}
+
+.impact {
+  margin: 4px 0;
+  padding: 4px 8px;
+  border-left: 3px solid var(--muted);
+  font-size: 0.85rem;
+}
+
+.impact--review {
+  border-left-color: var(--inferred);
+}
+
+.impact--dropped {
+  border-left-color: var(--bad);
+}
+
+.impact--added {
+  border-left-color: var(--accent);
+}
+
+.impact-badge {
+  margin-left: auto;
+}
+
+.impact-badge--review {
+  background: color-mix(in srgb, var(--inferred) 20%, transparent);
+}
+
+.impact-badge--added {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.impact-badge--dropped {
+  background: color-mix(in srgb, var(--bad) 20%, transparent);
+}

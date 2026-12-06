@@ -19,6 +19,17 @@ const string Usage = """
                         http://localhost:11434) and stores precomputed/evaluation/llm-<policy>.local.json.
       evaluate          Compare rules, stored AI suggestions and combined policies with the walkthroughs and write
                         docs/evaluation.md. Reads files only. Option: --samples <id,id>.
+      precompute-queries
+                        Answer a sample's questions.json with the real model, with the ontology and schema-only, and
+                        store the traces under samples/<id>/precomputed/ (queries.json for the default model, used by
+                        the Explore path; evaluation/queries.<model>.json always). Refused in CI. Options: --sample <id>
+                        --model <id> (default claude-sonnet-5-5) --repeats <n> (default 1) --max-cost <usd> (default 3);
+                        --dry-run prints the estimate without calling the model.
+      evaluate-queries  Compare the stored traces with the gold queries and write docs/query-evaluation.md.
+                        Reads files only. Option: --samples <id,id>.
+      record-predictions
+                        Write the SHA-256 of every questions.json into docs/query-evaluation.md before the model runs
+                        (once; never overwritten). evaluate-queries keeps the record and checks the files against it.
 
     Options:
       --repo <path>       Repository root (default: nearest parent containing OntologyPlayground.slnx).
@@ -59,9 +70,17 @@ static async Task<int> RunAsync(CommandLine command, string usage, CancellationT
         "verify-samples" => await SampleVerifier.RunAsync(repository, cancellationToken),
         "precompute" => await LlmPrecomputer.RunAsync(repository, command, cancellationToken),
         "evaluate" => await EvaluationRunner.RunAsync(repository, command, cancellationToken),
-        _ => PrintUsage(usage),
+        _ => await RunQueryCommandAsync(command, repository, usage, cancellationToken),
     };
 }
+
+static async Task<int> RunQueryCommandAsync(CommandLine command, string repository, string usage, CancellationToken cancellationToken) => command.Name switch
+{
+    "precompute-queries" => await QueryPrecomputer.RunAsync(repository, command, cancellationToken),
+    "evaluate-queries" => await QueryEvaluator.RunAsync(repository, command, cancellationToken),
+    "record-predictions" => await PredictionRecord.RunAsync(repository, cancellationToken),
+    _ => PrintUsage(usage),
+};
 
 static bool IsExpected(Exception exception) =>
     exception is InvalidOperationException or SqliteException or HttpRequestException or IOException or FormatException or Anthropic.Exceptions.AnthropicException;
