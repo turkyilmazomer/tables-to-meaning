@@ -25,19 +25,23 @@ describe('Landing page and routes', () => {
     expect(routeOf('/unknown')).toEqual({ page: 'app' });
   });
 
-  it('leads to the app and the example and explains asking with an AI assistant', () => {
+  it('starts with a sample or your own file, shows the product, the six steps and asking with an AI assistant', () => {
     render(<LandingPage />);
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Give your tables meaning/);
-    expect(screen.getByRole('link', { name: 'Try it with your database' })).toHaveAttribute('href', '/app');
-    expect(screen.getByRole('link', { name: 'See the example' })).toHaveAttribute('href', '/example');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/See what your tables mean/);
+    expect(screen.getByRole('link', { name: /Start with the Chinook sample/ })).toHaveAttribute('href', '/app?sample=chinook');
+    expect(screen.getByRole('link', { name: 'Use your own SQLite file' })).toHaveAttribute('href', '/app');
+    expect(screen.getByRole('link', { name: /look at a finished example/ })).toHaveAttribute('href', '/example');
+    expect(screen.getAllByRole('img', { name: /The workspace in step 5/ })).toHaveLength(2);
+    expect(screen.getByRole('link', { name: /Aero/ })).toHaveAttribute('href', '/app?sample=aero');
+    expect(screen.getAllByRole('listitem').filter((item) => item.closest('.landing__steps'))).toHaveLength(6);
     expect(screen.getByRole('heading', { name: 'Ask your AI assistant' })).toBeInTheDocument();
     expect(screen.getByText(/ontology\.omerturkyilmaz\.com\/mcp/)).toBeInTheDocument();
     for (const name of ['Claude', 'ChatGPT', 'Gemini', 'Mistral Le Chat']) {
       expect(screen.getByText(name)).toBeInTheDocument();
     }
     expect(screen.getByRole('link', { name: /Setup for each assistant/ })).toHaveAttribute('href', assistantGuideUrl('en'));
-    expect(screen.getByText(/do not upload a database with personal data/)).toBeInTheDocument();
+    expect(screen.getByText(/Do not upload a database with personal data/)).toBeInTheDocument();
   });
 
   it('shows the read-only example with its prepared answers and no live feed', async () => {

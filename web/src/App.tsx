@@ -19,6 +19,7 @@ import { AssistantBanner, AssistantPanel } from './components/AssistantPanel';
 import { ToolCard } from './components/ToolCard';
 import { ToolsList, toolTitleKeys, type Tool, type ToolEntry } from './components/ToolsList';
 import { ThemeSwitch } from './components/ThemeSwitch';
+import { Icon } from './components/Icon';
 import { useResetOnChange } from './state/useResetOnChange';
 import { sessionAgentEvents } from './api/agent';
 import { useAgentFeed } from './state/useAgentFeed';
@@ -61,6 +62,7 @@ export function App() {
   const [tool, setTool] = useState<Tool | null>(null);
   // The details panel widened for a side-by-side comparison (answers and Break it).
   const [wideDetail, setWideDetail] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [hideTips, setHideTips] = useState(() => tipsHidden());
   const narrow = useMediaQuery(narrowLayoutQuery);
   const [mobileView, setMobileView] = useState<MobileView>('steps');
@@ -97,8 +99,18 @@ export function App() {
     if (resumed.current || samples === null) return;
     resumed.current = true;
     const sessionId = sessionIdFromHash(window.location.hash);
-    if (sessionId) resume(sessionId, (sampleId) => samples.find((sample) => sample.id === sampleId));
-  }, [samples, resume]);
+    if (sessionId) {
+      resume(sessionId, (sampleId) => samples.find((sample) => sample.id === sampleId));
+      return;
+    }
+    // The start page links to /app?sample=chinook: open that sample at once, then drop the parameter.
+    const requested = new URLSearchParams(window.location.search).get('sample');
+    const sample = samples.find((candidate) => candidate.id === requested);
+    if (sample) {
+      window.history.replaceState(null, '', window.location.pathname);
+      start(sample);
+    }
+  }, [samples, resume, start]);
 
   const selectSample = (sample: Sample) => {
     setSelectedClassId(null);
@@ -463,13 +475,36 @@ export function App() {
           </div>
           <div className="app-header__actions">
             <ApiStatus />
-            {state.sample && (
-              <button type="button" className="button button--ghost" onClick={changeSample}>
-                {t('app.changeSample')}
-              </button>
-            )}
-            <LanguageSwitch />
-            <ThemeSwitch />
+            <button
+              type="button"
+              className="icon-button header-menu__toggle"
+              aria-expanded={menuOpen}
+              aria-controls="header-menu"
+              aria-label={t('app.menu')}
+              title={t('app.menu')}
+              onClick={() => {
+                setMenuOpen(!menuOpen);
+              }}
+            >
+              <Icon name="more" size={18} />
+            </button>
+            {/* On phones these sit behind the menu button; on wider screens they are always shown. */}
+            <div id="header-menu" className={`header-menu${menuOpen ? ' header-menu--open' : ''}`}>
+              {state.sample && (
+                <button
+                  type="button"
+                  className="button button--ghost"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    changeSample();
+                  }}
+                >
+                  {t('app.changeSample')}
+                </button>
+              )}
+              <LanguageSwitch />
+              <ThemeSwitch />
+            </div>
             {step && (
               <button
                 type="button"

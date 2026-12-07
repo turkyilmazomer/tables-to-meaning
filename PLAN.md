@@ -287,6 +287,16 @@ Kullanıcı kendi MCP istemcisini (claude.ai, Claude Desktop, VS Code, Cursor, C
 - **Kutu:** 3. adım tamamlanınca adımlar panelinin üstünde (telefonda da): adres ve kopyala, claude.ai'de tek satırlık ekleme yolu, README bağlantısı, tek tıkla kod ve arayüz dilinde asistandan bağımsız hazır mesaj ("Tables to Meaning'e şu bağlantı koduyla bağlan: <kod>. Sonra bu veritabanı hakkında şu soruyu yanıtla: …"), *Mesajı kopyala*, oturumla (24 saat) biten kod ve *İptal et*. `open_session` artık 1–4 yerine 1–3. adımları ister.
 - **Ontoloji IRI'leri:** `https://ontology.omerturkyilmaz.com/` ve sözlük `https://ontology.omerturkyilmaz.com/vocab#`; canlı adres https://ontology.omerturkyilmaz.com (Railway özel alan adı; Railway adresi de çalışır).
 
+### M10.2 — UX/UI iyileştirmesi (UX1–UX6, tamamlandı)
+Denetim ve tasarım önerisi onaylandıktan sonra altı aşamada; mimari, Cytoscape/ELK, REST/SSE sözleşmeleri ve i18n aynı, yeni paket yok.
+- **UX1:** açık kalan Why? kartının cevabı ve Boz ve gör sonucunu gizlemesi, "{number}" yer tutucusu, öneriden doldurulan cevabın kullanıcı kararı gibi görünmesi ve koyu temada birincil düğme kontrastı düzeltildi; tasarım değişkenleri (tek `light-dark()` seti, yazı ölçeği, yarıçaplar) ve Sistem/Açık/Koyu seçici.
+- **UX2:** 52 px başlık ve adım şeridi; bitişik üç sütun; sol panelde sabit adım başlığı ve "Adımı tamamla" alt bilgisi; Araçlar (bilgi grafı, dışa aktar, AI) sağ panelde açılır; asistan tek satırlık şerit.
+- **UX3:** karar denetçisi sabit sırada (kaynak, karar, kaynağına göre öneri kartları, ontolojide neye dönüştüğü, etkisi); AI güveni "modelin kendi bildirdiği" olarak; Why? öncül → kural → sonuç zinciri ve veri grafında vurgu.
+- **UX4:** graf araç çubuğu (kavram arama, yakınlaştırma, sığdırma, düzeni sıfırlama), göstergede ilişki filtreleri, seçimde hale, klavyeyle gezilen Taslak görünümü.
+- **UX5:** cevap bir zaman çizelgesi (kavramlar, yol, SQL ve koruma, sonuç), karşılaştırmada "ontolojinin kattıkları" (yalnızca izden), yan yana görünüm; tek soru çubuğu; Boz ve gör'de değişikliği tutmak onay ister.
+- **UX6:** tanıtım sayfası ürün görüntüsü, iki başlangıç yolu (örnek / kendi SQLite), altı adım şeridi ve ikincil MCP bölümüyle; `/app?sample=<id>` örneği doğrudan açar; telefonda başlık menüsü ve SVG sekme simgeleri.
+- **Not:** "Reports-to is not a chain" senaryosunda sonuç değişmez; hazır "sonra" izi gerçek bir modelle üretildi ve model zincir kapalıyken de özyinelemeli sorgu yazdı. Hazır veriyi yenilemek ücretli model çalıştırması ister (kullanıcı çalıştırır).
+
 ### Hesaplar ve MCP OAuth (taslak, main'de değil)
 E-posta bağlantısıyla hesap, hesapta 3 ontoloji × 20 MB, Resend bildirimi (A) ve MCP için OAuth (B) çalışması `wip/accounts` dalında yedekli; main'e alınmadı. Kararlar: volume (root olarak başla, setpriv ile yetki düşür), DNS proxy kapalı, günlük 90 e-posta, OpenIddict 7.10.1 + EF Core Sqlite 10.0.15 (B için onaylı), redirect URI'de yalnızca birebir eşleşme, yönetici sayfası yok.
 

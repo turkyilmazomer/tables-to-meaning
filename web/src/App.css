@@ -1682,10 +1682,6 @@ body {
     min-height: 36px;
   }
 
-  /* Until the phone header gets its menu (UX6) the app follows the system scheme there, so the header stays short. */
-  .app-header .theme-switch {
-    display: none;
-  }
 
   .mobile-tabs {
     position: sticky;
@@ -2169,281 +2165,7 @@ body {
   text-decoration: none;
 }
 
-/* ---------- Landing page ---------- */
-
-.landing {
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  background: var(--bg);
-}
-
-.landing__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 28px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.landing__brand {
-  font-weight: 700;
-  font-size: var(--fs-lg);
-  white-space: nowrap;
-}
-
-.landing__actions .button {
-  white-space: nowrap;
-}
-
-.landing__actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.landing__actions a.button,
-.landing a.button {
-  text-decoration: none;
-}
-
-.landing__main {
-  flex: 1;
-  width: 100%;
-  max-width: 1040px;
-  box-sizing: border-box;
-  margin: 0 auto;
-  padding: 48px 24px 32px;
-  display: grid;
-  gap: 24px;
-}
-
-.landing__hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 40px;
-  align-items: center;
-}
-
-.landing__eyebrow {
-  margin: 0 0 8px;
-  color: var(--accent);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.landing__title {
-  margin: 0 0 14px;
-  font-size: clamp(1.8rem, 4vw, 2.6rem);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
-
-.landing__lead {
-  margin: 0 0 20px;
-  color: var(--muted);
-  font-size: var(--fs-base);
-  line-height: 1.55;
-}
-
-.landing__cta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.landing__note {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-  line-height: 1.45;
-}
-
-.landing__visual {
-  padding: 24px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-}
-
-.landing-sketch {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.landing-sketch__box {
-  stroke-width: 1.5;
-}
-
-.landing-sketch__box--concept {
-  fill: var(--accent-soft);
-  stroke: var(--accent);
-}
-
-.landing-sketch__box--list {
-  fill: color-mix(in srgb, var(--inferred) 18%, var(--surface));
-  stroke: var(--inferred);
-}
-
-.landing-sketch__label {
-  fill: currentcolor;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.landing-sketch__edge {
-  stroke: var(--muted);
-  stroke-width: 1.2;
-}
-
-.landing-sketch__head {
-  fill: var(--muted);
-}
-
-.landing-sketch__edge-label {
-  fill: var(--muted);
-  font-size: 9px;
-}
-
-.landing__steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.landing__card {
-  padding: 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-}
-
-.landing__card h2,
-.landing__assistant h2 {
-  margin: 10px 0 6px;
-  font-size: var(--fs-lg);
-}
-
-.landing__card p,
-.landing__assistant p {
-  margin: 0;
-  color: var(--muted);
-  line-height: 1.5;
-}
-
-.landing__number {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 700;
-}
-
-.landing__assistant {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 32px;
-  padding: 24px;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--accent-soft) 40%, var(--surface));
-}
-
-.landing__assistant h2 {
-  margin-top: 0;
-}
-
-.landing__assistant h3 {
-  margin: 0 0 10px;
-  font-size: var(--fs-md);
-}
-
-.landing__flow {
-  margin: 14px 0 0;
-  padding-left: 20px;
-  display: grid;
-  gap: 8px;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-.landing__assistants {
-  margin: 0 0 12px;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 8px;
-}
-
-.landing__assistants li {
-  display: grid;
-  gap: 2px;
-  font-size: var(--fs-md);
-}
-
-.landing__assistants span {
-  color: var(--muted);
-  font-size: var(--fs-sm);
-}
-
-.landing__example {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.landing__example h2 {
-  margin-top: 0;
-}
-
-.landing__footer {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  padding: 20px;
-  font-size: var(--fs-sm);
-}
-
-@media (max-width: 760px) {
-  .landing__header {
-    flex-wrap: wrap;
-    padding: 12px 16px;
-  }
-
-  .landing__actions {
-    gap: 6px;
-  }
-
-  .landing__main {
-    padding: 28px 16px 24px;
-  }
-
-  .landing__hero,
-  .landing__assistant,
-  .landing__steps {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .landing__hero {
-    gap: 24px;
-  }
-
-  .landing__example {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
-
-/* ---------- Workspace (UX2): header, three flush columns, the guided step and the tools ----------
+/* ---------- Landing page ---------- *//* ---------- Workspace (UX2): header, three flush columns, the guided step and the tools ----------
    The columns sit edge to edge with a hairline between them; the graph sits on the page colour so the panels on
    either side read as the place to work. Layout areas per breakpoint are defined in the narrow-screen section. */
 
@@ -3111,11 +2833,11 @@ body {
 
 @media (max-width: 760px) {
   .app-header {
-    grid-template-columns: minmax(0, 1fr);
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      'brand'
-      'actions'
-      'steps';
+      'brand actions'
+      'steps steps';
     gap: 6px;
     padding: 8px 12px;
   }
@@ -4151,4 +3873,475 @@ body {
   color: var(--muted);
   font-size: var(--fs-sm);
   line-height: 1.45;
+}
+
+/* ---------- Start page (UX6) ---------- */
+
+.landing {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.landing a.button {
+  text-decoration: none;
+}
+
+.landing__header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.landing__brand {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.landing__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.landing__actions .button {
+  white-space: nowrap;
+}
+
+.landing__main {
+  flex: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 56px 24px 40px;
+  display: grid;
+  gap: 48px;
+}
+
+.landing__hero {
+  max-width: 760px;
+}
+
+.landing__eyebrow {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.landing__title {
+  margin: 0 0 14px;
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.landing__lead {
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: var(--fs-lg);
+  line-height: 1.55;
+}
+
+.landing__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.landing__cta .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: var(--fs-md);
+}
+
+.landing__link {
+  font-size: var(--fs-sm);
+}
+
+.landing__note {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+/* The product itself, as the picture. */
+.landing__shot {
+  margin: 0;
+}
+
+.landing-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 40px rgb(16 24 40 / 12%);
+}
+
+.landing-shot--dark {
+  display: none;
+}
+
+:root[data-theme='dark'] .landing-shot--light {
+  display: none;
+}
+
+:root[data-theme='dark'] .landing-shot--dark {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .landing-shot--light {
+    display: none;
+  }
+
+  :root:not([data-theme='light']) .landing-shot--dark {
+    display: block;
+  }
+}
+
+.landing__shot figcaption {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.landing__section-title {
+  margin: 0 0 14px;
+  font-size: var(--fs-xl);
+  letter-spacing: -0.01em;
+}
+
+/* Two ways to start. */
+.landing__paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.landing__paths > .landing__section-title {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+}
+
+.landing__path {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.landing__path h3 {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+.landing__path p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.landing__path .button {
+  justify-self: start;
+}
+
+.landing__samples {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing__samples a {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.landing__samples a:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.landing__samples span {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.landing__facts {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+/* The six steps as one rail. */
+.landing__steps {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.landing__steps li {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 16px;
+  font-size: var(--fs-sm);
+}
+
+.landing__steps li + li {
+  border-left: 1px solid var(--border);
+}
+
+.landing__steps span:not(.landing__number) {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.landing__number {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+/* Asking with an AI assistant: a second way to ask, in a quieter frame. */
+.landing__assistant {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 32px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.landing__assistant p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.landing__assistant h3 {
+  margin: 0 0 10px;
+  font-size: var(--fs-md);
+}
+
+.landing__flow {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding-left: 20px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.landing__assistants {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.landing__assistants li {
+  display: grid;
+  gap: 2px;
+  font-size: var(--fs-sm);
+}
+
+.landing__assistants span {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.landing__footer-settings {
+  display: none;
+}
+
+.landing__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  padding: 20px;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 960px) {
+  .landing__steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .landing__steps li + li {
+    border-left: 0;
+  }
+
+  .landing__steps li {
+    border-top: 1px solid var(--border);
+  }
+
+  .landing__steps li:nth-child(-n + 2) {
+    border-top: 0;
+  }
+
+  .landing__steps li:nth-child(even) {
+    border-left: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 760px) {
+  .landing__header {
+    padding: 8px 14px;
+  }
+
+  .landing__header .language-switch,
+  .landing__header .theme-switch {
+    display: none;
+  }
+
+  .landing__footer-settings {
+    display: flex;
+    flex-basis: 100%;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .landing__main {
+    gap: 32px;
+    padding: 28px 16px 24px;
+  }
+
+  .landing__lead {
+    font-size: var(--fs-base);
+  }
+
+  .landing__cta .button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .landing__paths,
+  .landing__assistant {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .landing__steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .landing__steps li,
+  .landing__steps li:nth-child(even) {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .landing__steps li:first-child {
+    border-top: 0;
+  }
+
+  .landing__samples a {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+
+/* ---------- Header menu (UX6): on phones the actions sit behind one button ---------- */
+
+.header-menu {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.header-menu__toggle {
+  display: none;
+}
+
+.mobile-tabs__icon .icon {
+  display: block;
+}
+
+@media (max-width: 760px) {
+  .header-menu__toggle {
+    display: inline-grid;
+    width: 44px;
+    height: 44px;
+  }
+
+  .header-menu {
+    position: absolute;
+    top: calc(100% - 4px);
+    right: 12px;
+    z-index: 20;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    min-width: 220px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-overlay);
+  }
+
+  .header-menu--open {
+    display: flex;
+  }
+
+  .header-menu .theme-switch {
+    align-self: flex-start;
+  }
+
+  .header-menu .theme-switch__option {
+    width: 44px;
+    height: 36px;
+  }
 }

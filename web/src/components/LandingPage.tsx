@@ -1,13 +1,17 @@
+import { guidedSteps } from '../api/guided';
 import { t, type MessageKey } from '../i18n';
 import { assistantGuideUrl } from './AssistantPanel';
+import { Icon } from './Icon';
 import { LanguageSwitch } from './LanguageSwitch';
 import { ThemeSwitch } from './ThemeSwitch';
 
 const repositoryUrl = 'https://github.com/turkyilmazomer/tables-to-meaning';
-const steps: readonly { number: number; title: MessageKey; text: MessageKey }[] = [
-  { number: 1, title: 'landing.step1.title', text: 'landing.step1.text' },
-  { number: 2, title: 'landing.step2.title', text: 'landing.step2.text' },
-  { number: 3, title: 'landing.step3.title', text: 'landing.step3.text' },
+
+/** The bundled samples, each opened straight from here. */
+const samples: readonly { id: string; name: string; note: MessageKey }[] = [
+  { id: 'chinook', name: 'Chinook', note: 'landing.sample.chinook' },
+  { id: 'northwind', name: 'Northwind', note: 'landing.sample.northwind' },
+  { id: 'aero', name: 'Aero', note: 'landing.sample.aero' },
 ];
 
 /** Assistants whose remote MCP support was checked in their official docs (details and sources in the README). */
@@ -20,44 +24,10 @@ const assistants: readonly { name: string; note: MessageKey }[] = [
   { name: 'VS Code · Cursor · Claude Code', note: 'landing.assistant.editors' },
 ];
 
-/** A small picture of an ontology: concepts as boxes, relationships as labelled arrows. */
-function OntologySketch() {
-  const box = (x: number, y: number, label: string, tone: 'concept' | 'list' = 'concept') => (
-    <g key={label}>
-      <rect x={x} y={y} width="96" height="36" rx="8" className={`landing-sketch__box landing-sketch__box--${tone}`} />
-      <text x={x + 48} y={y + 22} textAnchor="middle" className="landing-sketch__label">
-        {label}
-      </text>
-    </g>
-  );
-  const arrow = (x1: number, y1: number, x2: number, y2: number, label: string, lx: number, ly: number) => (
-    <g key={label}>
-      <line x1={x1} y1={y1} x2={x2} y2={y2} className="landing-sketch__edge" markerEnd="url(#landing-arrow)" />
-      <text x={lx} y={ly} className="landing-sketch__edge-label">
-        {label}
-      </text>
-    </g>
-  );
-  return (
-    <svg className="landing-sketch" viewBox="0 0 320 180" role="img" aria-label={t('landing.sketch')}>
-      <defs>
-        <marker id="landing-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0,0 L10,5 L0,10 z" className="landing-sketch__head" />
-        </marker>
-      </defs>
-      {arrow(122, 38, 194, 38, 'byArtist', 136, 30)}
-      {arrow(74, 56, 74, 120, 'hasGenre', 80, 92)}
-      {arrow(242, 56, 242, 120, 'billedTo', 248, 92)}
-      {arrow(122, 138, 194, 138, 'contains', 136, 130)}
-      {box(26, 20, 'Track')}
-      {box(194, 20, 'Artist')}
-      {box(26, 120, 'Genre', 'list')}
-      {box(194, 120, 'Invoice')}
-    </svg>
-  );
-}
-
-/** The start page: what the app does, the three steps, asking with an AI assistant over MCP, and the example. */
+/**
+ * The start page: what the product does (with a picture of it), the two ways to start, the six steps, asking with an
+ * AI assistant over MCP as a second way to ask, and the read-only example.
+ */
 export function LandingPage() {
   return (
     <div className="landing">
@@ -73,36 +43,78 @@ export function LandingPage() {
       </header>
       <main className="landing__main">
         <section className="landing__hero">
-          <div>
-            <p className="landing__eyebrow">{t('landing.eyebrow')}</p>
-            <h1 className="landing__title">{t('landing.title')}</h1>
-            <p className="landing__lead">{t('landing.lead')}</p>
-            <div className="landing__cta">
-              <a className="button button--primary" href="/app">
-                {t('landing.try')}
-              </a>
-              <a className="button" href="/example">
-                {t('landing.example')}
-              </a>
-            </div>
-            <p className="landing__note">{t('landing.note')}</p>
+          <p className="landing__eyebrow">{t('landing.eyebrow')}</p>
+          <h1 className="landing__title">{t('landing.title')}</h1>
+          <p className="landing__lead">{t('landing.lead')}</p>
+          <div className="landing__cta">
+            <a className="button button--primary landing__cta-main" href="/app?sample=chinook">
+              {t('landing.startSample')}
+              <Icon name="arrow" size={15} />
+            </a>
+            <a className="button" href="/app">
+              {t('landing.try')}
+            </a>
+            <a className="landing__link" href="/example">
+              {t('landing.example')}
+            </a>
           </div>
-          <div className="landing__visual">
-            <OntologySketch />
+          <p className="landing__note">{t('landing.note')}</p>
+        </section>
+        <figure className="landing__shot">
+          <img className="landing-shot landing-shot--light" src="/landing/workspace-light.webp" width={1440} height={860} alt={t('landing.shotAlt')} />
+          <img className="landing-shot landing-shot--dark" src="/landing/workspace-dark.webp" width={1440} height={860} alt={t('landing.shotAlt')} />
+          <figcaption>{t('landing.shotCaption')}</figcaption>
+        </figure>
+        <section className="landing__paths" aria-labelledby="landing-paths-title">
+          <h2 id="landing-paths-title" className="landing__section-title">
+            {t('landing.pathsTitle')}
+          </h2>
+          <div className="landing__path">
+            <h3>{t('landing.explore.title')}</h3>
+            <p>{t('landing.explore.text')}</p>
+            <ul className="landing__samples">
+              {samples.map((sample) => (
+                <li key={sample.id}>
+                  <a href={`/app?sample=${sample.id}`}>
+                    <strong>{sample.name}</strong>
+                    <span>{t(sample.note)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="landing__path">
+            <h3>{t('landing.build.title')}</h3>
+            <p>{t('landing.build.text')}</p>
+            <ul className="landing__facts">
+              <li>{t('landing.build.limits')}</li>
+              <li>{t('landing.build.export')}</li>
+              <li>{t('landing.build.privacy')}</li>
+            </ul>
+            <a className="button" href="/app">
+              {t('landing.build.cta')}
+            </a>
           </div>
         </section>
-        <section className="landing__steps" aria-label={t('landing.stepsLabel')}>
-          {steps.map((step) => (
-            <article key={step.number} className="landing__card">
-              <span className="landing__number">{step.number}</span>
-              <h2>{t(step.title)}</h2>
-              <p>{t(step.text)}</p>
-            </article>
-          ))}
+        <section className="landing__steps-section" aria-labelledby="landing-steps-title">
+          <h2 id="landing-steps-title" className="landing__section-title">
+            {t('landing.stepsTitle')}
+          </h2>
+          <ol className="landing__steps">
+            {guidedSteps.map((step, index) => (
+              <li key={step}>
+                <span className="landing__number">{index + 1}</span>
+                <strong>{t(`guidedStep.${step}`)}</strong>
+                <span>{t(`landing.learn.${step}`)}</span>
+              </li>
+            ))}
+          </ol>
         </section>
         <section className="landing__assistant" aria-labelledby="landing-assistant-title">
           <div>
-            <h2 id="landing-assistant-title">{t('agent.title')}</h2>
+            <h2 id="landing-assistant-title" className="landing__section-title">
+              {t('agent.title')}
+            </h2>
             <p>{t('landing.assistant.lead')}</p>
             <ol className="landing__flow">
               <li>{t('landing.assistant.flow1')}</li>
@@ -126,23 +138,19 @@ export function LandingPage() {
             </a>
           </div>
         </section>
-        <section className="landing__card landing__example">
-          <div>
-            <h2>{t('landing.exampleTitle')}</h2>
-            <p>{t('landing.exampleText')}</p>
-          </div>
-          <a className="button" href="/example">
-            {t('landing.exampleOpen')}
-          </a>
-        </section>
       </main>
       <footer className="landing__footer">
+        <a href="/example">{t('landing.exampleOpen')}</a>
         <a href={`${repositoryUrl}#readme`} target="_blank" rel="noopener noreferrer">
           {t('landing.howItWorks')}
         </a>
         <a href={repositoryUrl} target="_blank" rel="noopener noreferrer">
           GitHub
         </a>
+        <div className="landing__footer-settings">
+          <LanguageSwitch />
+          <ThemeSwitch />
+        </div>
       </footer>
     </div>
   );

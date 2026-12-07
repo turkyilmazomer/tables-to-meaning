@@ -1,8 +1,10 @@
 import { t } from '../i18n';
+import { Icon, type IconName } from './Icon';
 
 export type MobileView = 'steps' | 'graph' | 'detail';
 
 const views: readonly MobileView[] = ['steps', 'graph', 'detail'];
+const tabIcons: Readonly<Record<MobileView, IconName>> = { steps: 'steps', graph: 'graph', detail: 'panel' };
 
 interface MobileTabsProps {
   view: MobileView;
@@ -26,7 +28,7 @@ export function MobileTabs({ view, onChange, detailBadge = false }: MobileTabsPr
           }}
         >
           <span className="mobile-tabs__icon" aria-hidden="true">
-            {candidate === 'steps' ? '☰' : candidate === 'graph' ? '◎' : '▤'}
+            <Icon name={tabIcons[candidate]} size={20} />
           </span>
           {t(`mobile.${candidate}`)}
           {candidate === 'detail' && detailBadge && view !== 'detail' && <span className="mobile-tabs__badge" aria-label={t('mobile.new')} />}
