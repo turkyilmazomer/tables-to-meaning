@@ -90,6 +90,11 @@ A request without an `Origin` header is accepted (server-to-server calls such as
 clients). A request with an `Origin` must match `Mcp:AllowedOrigins` (default `https://claude.ai`, `https://claude.com`),
 otherwise it gets 403, so a web page cannot drive the tools from a visitor's browser.
 
+## Usage counts
+
+Opening a context, the kind of client and the outcome of each query are counted anonymously by day; see
+[operations.md](operations.md#usage-counts). Nothing that identifies a person or a conversation is kept.
+
 ## Settings
 
 Besides the limits: `Mcp:Enabled` (false removes `/mcp` and refuses new codes), `Mcp:ContextLifetime` (default 24 hours),

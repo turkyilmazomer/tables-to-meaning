@@ -8,7 +8,8 @@ namespace TablesToMeaning.Application.Agent;
 /// <summary>Who calls a tool: the MCP session when the protocol revision has one, and where the app is.</summary>
 /// <param name="McpSessionId">The <c>Mcp-Session-Id</c> header, or null (protocol revisions from 2026-07-28 have none).</param>
 /// <param name="BaseUrl">The app's address as the request reached it, for watch links (scheme and host, no trailing slash).</param>
-public sealed record AgentCaller(string? McpSessionId, string BaseUrl);
+/// <param name="Client">The kind of client, one of <see cref="Usage.UsageCounter.ClientFamilies"/> (anonymous usage counts only).</param>
+public sealed record AgentCaller(string? McpSessionId, string BaseUrl, string Client = "other");
 
 /// <summary>The ontology and data an agent works on: a sample with its walkthrough ontology, or a user's session.</summary>
 /// <param name="World">Ontology, decisions and database.</param>
@@ -256,7 +257,8 @@ public sealed record AgentError(string Code, string Message);
 /// <param name="Contexts">Open contexts.</param>
 /// <param name="Limiter">Rate limits.</param>
 /// <param name="Feed">Live answers for the app.</param>
-public sealed record AgentRuntime(AgentSettings Settings, AgentContexts Contexts, AgentRateLimiter Limiter, AgentActivityFeed Feed);
+/// <param name="Usage">Anonymous daily usage counts.</param>
+public sealed record AgentRuntime(AgentSettings Settings, AgentContexts Contexts, AgentRateLimiter Limiter, AgentActivityFeed Feed, Usage.UsageCounter Usage);
 
 /// <summary>Where the tools find data: the sample worlds, connection codes and the sample catalogue.</summary>
 /// <param name="Samples">Sample worlds.</param>

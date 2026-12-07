@@ -10,6 +10,8 @@ using TablesToMeaning.Application.Sessions;
 using TablesToMeaning.Application.UseCases;
 using TablesToMeaning.Infrastructure.Sqlite;
 
+using TablesToMeaning.Application.Usage;
+
 namespace TablesToMeaning.Api.Endpoints;
 
 /// <summary>Session endpoints: create from a sample or an upload, stream pipeline events, read schema and ontology.</summary>
@@ -36,12 +38,15 @@ public static class SessionEndpoints
         CreateSessionRequest request,
         CreateSessionFromSample createSession,
         HttpContext context,
+        UsageCounter usage,
         CancellationToken cancellationToken)
     {
         var result = await createSession.ExecuteAsync(request.SampleId, cancellationToken);
         switch (result.Status)
         {
             case CreateSessionStatus.Created when result.SessionId is { } sessionId:
+                // Counted here, not in the use case: the server's own hidden sample sessions are not usage.
+                usage.Add(UsageCounter.AppSample(request.SampleId));
                 return TypedResults.Accepted(
                     $"{ApiFallbackEndpoints.ApiPrefix}/sessions/{sessionId.Value}/events",
                     new CreateSessionResponse(sessionId.Value));
@@ -54,7 +59,7 @@ public static class SessionEndpoints
     }
 
     /// <summary>The Build path: a multipart upload with the database in the <c>file</c> field.</summary>
-    private static async Task<IResult> UploadAsync(HttpContext context, CreateSessionFromUpload upload, IOptions<IngestOptions> limits, CancellationToken cancellationToken)
+    private static async Task<IResult> UploadAsync(HttpContext context, CreateSessionFromUpload upload, IOptions<IngestOptions> limits, UsageCounter usage, CancellationToken cancellationToken)
     {
         if (!context.Request.HasFormContentType)
         {
@@ -91,6 +96,7 @@ public static class SessionEndpoints
         switch (result.Status)
         {
             case CreateSessionStatus.Created when result.SessionId is { } sessionId:
+                usage.Add(UsageCounter.AppUpload);
                 return TypedResults.Accepted(
                     $"{ApiFallbackEndpoints.ApiPrefix}/sessions/{sessionId.Value}/events",
                     new UploadSessionResponse(sessionId.Value, result.EstimatedTriples, result.TripleLimit, result.WillTruncate));

@@ -28,6 +28,7 @@ public sealed class AgentToolService(AgentRuntime runtime, AgentData data, Query
     private readonly AgentContexts contexts = runtime.Contexts;
     private readonly AgentRateLimiter limiter = runtime.Limiter;
     private readonly AgentActivityFeed feed = runtime.Feed;
+    private readonly Usage.UsageCounter usage = runtime.Usage;
     private readonly IAgentSampleWorlds samples = data.Samples;
     private readonly IAgentConnectionStore codes = data.Codes;
     private readonly ISampleCatalog catalog = data.Catalog;
@@ -49,6 +50,8 @@ public sealed class AgentToolService(AgentRuntime runtime, AgentData data, Query
         limiter.Acquire(AgentAction.Open, caller, null);
         var world = await samples.GetAsync(id, cancellationToken) ?? throw new AgentToolException(UserError.Of("agent.sampleUnavailable", ("sample", id)));
         var context = contexts.Open(AgentContextKind.Sample, id, null);
+        usage.Add(Usage.UsageCounter.AgentSample(id));
+        usage.Add(Usage.UsageCounter.AgentClient(caller.Client));
         var watchUrl = $"{BaseUrl(caller)}/watch/{context.WatchId}";
         return Opened(context, world, watchUrl, null);
     }
@@ -71,6 +74,8 @@ public sealed class AgentToolService(AgentRuntime runtime, AgentData data, Query
 
         var world = await SessionWorldAsync(id, cancellationToken);
         var context = contexts.Open(AgentContextKind.Session, null, id);
+        usage.Add(Usage.UsageCounter.AgentSession);
+        usage.Add(Usage.UsageCounter.AgentClient(caller.Client));
         return Opened(context, world, null, SessionNote);
     }
 
@@ -166,6 +171,7 @@ public sealed class AgentToolService(AgentRuntime runtime, AgentData data, Query
         var links = ids.Distinct(StringComparer.Ordinal).Select(id => query.Elements.TryGetValue(id, out var element) ? new ConceptLink(element.Label, element.Id, element.Kind, element.Label) : null).OfType<ConceptLink>().ToList();
         var unknown = ids.Where(id => !query.Elements.ContainsKey(id)).Distinct(StringComparer.Ordinal).Select(id => Shorten(id, MaxEchoLength)).ToList();
         var (expanded, metricIds, rows, problem, error) = await answering.RunCodedAsync(query, template, query.MacroMetrics, cancellationToken);
+        usage.Add(rows is null ? Usage.UsageCounter.AgentQueryFailed : Usage.UsageCounter.AgentQueryRan);
         await RecordAsync(context, query, new AgentRun(text, links, new QueryAttempt(template, expanded, problem, error), metricIds, rows), cancellationToken);
         return rows is null
             ? new AgentQueryResult(false, [], [], 0, false, expanded, new AgentError(error?.Code ?? "guard.invalid", problem ?? "The query did not run."), unknown)

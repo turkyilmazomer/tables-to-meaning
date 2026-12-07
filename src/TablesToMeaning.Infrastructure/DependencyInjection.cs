@@ -53,6 +53,8 @@ public static class DependencyInjection
         services.AddSingleton<SampleAgentWorlds>();
         services.AddSingleton<IAgentSampleWorlds>(provider => provider.GetRequiredService<SampleAgentWorlds>());
         services.AddSingleton<IAgentConnectionStore, FileAgentConnectionStore>();
+        services.AddSingleton<IUsageStore, Usage.FileUsageStore>();
+        services.AddHostedService<Usage.UsageFlusher>();
         services.AddHostedService<KnowledgeGraphWarmup>();
         services.AddSingleton<SessionCleanupService>();
         services.AddHostedService(provider => provider.GetRequiredService<SessionCleanupService>());

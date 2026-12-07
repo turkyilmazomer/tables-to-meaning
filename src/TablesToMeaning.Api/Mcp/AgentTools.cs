@@ -41,26 +41,30 @@ public sealed partial class AgentTools(AgentToolService service, IHttpContextAcc
         "After open_sample, give the user the watchUrl so they can watch your queries live.";
 
     /// <summary>Opens a sample.</summary>
+    /// <param name="server">The MCP server of the call (for the client's name).</param>
     /// <param name="sample">The sample.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The context.</returns>
     [McpServerTool(Name = "open_sample", Title = "Open a sample database", ReadOnly = true, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("STEP 1 of 4. Call this first when the user asks about one of the bundled sample databases: chinook (a digital music store: artists, albums, tracks, playlists, customers, invoices, employees), northwind (a trading company: customers, orders, products, suppliers, employees, shippers) or aero (airline operations with cryptic table names: flights, legs, aircraft, airports, crew). No code is needed. Returns a context id to pass to every other tool, and a watchUrl: give it to the user, who can open it to watch your queries live. Call get_ontology next.")]
     public Task<AgentOpenResult> OpenSampleAsync(
+        McpServer server,
         [Description("Which sample: chinook, northwind or aero.")] SampleDatabase sample,
         CancellationToken cancellationToken) =>
-        Run("open_sample", null, () => service.OpenSampleAsync(SampleId(sample), Caller(), cancellationToken));
+        Run("open_sample", null, () => service.OpenSampleAsync(SampleId(sample), Caller(server), cancellationToken));
 
     /// <summary>Opens a user's session.</summary>
+    /// <param name="server">The MCP server of the call (for the client's name).</param>
     /// <param name="connectionCode">The code.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The context.</returns>
     [McpServerTool(Name = "open_session", Title = "Open your own ontology", ReadOnly = true, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("STEP 1 of 4, instead of open_sample. Call this only when the user gives you a connection code from the Tables to Meaning app (step 5, \"Connect your agent\"): it opens the ontology they built or the database they uploaded. The code is a secret: never repeat it to the user or put it in any other tool call. Returns a context id to pass to every other tool. Call get_ontology next.")]
     public Task<AgentOpenResult> OpenSessionAsync(
+        McpServer server,
         [Description("The connection code the user pasted (22 characters).")] string connectionCode,
         CancellationToken cancellationToken) =>
-        Run("open_session", null, () => service.OpenSessionAsync(connectionCode, Caller(), cancellationToken));
+        Run("open_session", null, () => service.OpenSessionAsync(connectionCode, Caller(server), cancellationToken));
 
     /// <summary>Reads the ontology.</summary>
     /// <param name="context">The context.</param>
@@ -168,11 +172,40 @@ public sealed partial class AgentTools(AgentToolService service, IHttpContextAcc
     [LoggerMessage(Level = LogLevel.Information, Message = "MCP tool {Tool} context {Context} at {Time:O}")]
     private partial void LogToolCall(string tool, string context, DateTimeOffset time);
 
-    private AgentCaller Caller()
+    /// <summary>
+    /// The kind of client, for the anonymous usage counts only: from the name the client gives in the MCP handshake, else
+    /// its User-Agent. The raw values are never stored; only one of the fixed families is.
+    /// </summary>
+    /// <param name="clientName">The client's own name (MCP <c>clientInfo.name</c>).</param>
+    /// <param name="userAgent">The User-Agent header.</param>
+    /// <returns>One of <see cref="Application.Usage.UsageCounter.ClientFamilies"/>.</returns>
+    public static string ClientFamily(string? clientName, string? userAgent)
+    {
+        var text = $"{clientName} {userAgent}".ToLowerInvariant();
+        if (text.Contains("claude-code", StringComparison.Ordinal) || text.Contains("claude code", StringComparison.Ordinal))
+        {
+            return "claude-code";
+        }
+
+        if (text.Contains("claude", StringComparison.Ordinal) || text.Contains("anthropic", StringComparison.Ordinal))
+        {
+            return "claude-ai";
+        }
+
+        if (text.Contains("cursor", StringComparison.Ordinal))
+        {
+            return "cursor";
+        }
+
+        return text.Contains("visual studio code", StringComparison.Ordinal) || text.Contains("vscode", StringComparison.Ordinal) ? "vscode" : "other";
+    }
+
+    private AgentCaller Caller(McpServer? server = null)
     {
         var request = accessor.HttpContext?.Request;
         var session = request?.Headers[McpSetup.SessionHeader].FirstOrDefault();
         var baseUrl = request is null ? string.Empty : $"{request.Scheme}://{request.Host}{request.PathBase}";
-        return new AgentCaller(string.IsNullOrWhiteSpace(session) ? null : session, baseUrl);
+        var client = ClientFamily(server?.ClientInfo?.Name, request?.Headers.UserAgent.FirstOrDefault());
+        return new AgentCaller(string.IsNullOrWhiteSpace(session) ? null : session, baseUrl, client);
     }
 }

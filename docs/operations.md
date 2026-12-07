@@ -79,6 +79,20 @@ session, per context and server-wide, the per-address safety net, context lifeti
 why the limits are not per address are in [mcp.md](mcp.md#limits). On Railway nothing needs to be set: the defaults
 apply, and watch links use the address the request came to.
 
+## Usage counts
+
+The server keeps anonymous daily counts, nothing else about its users: app sessions per sample and uploads, agent
+conversations (MCP contexts) per sample or own session, agent queries that ran or failed, and the kind of agent client
+(`claude-ai`, `claude-code`, `vscode`, `cursor`, `other`, from the name the client gives or its User-Agent; the raw
+value is not kept). Keys come from a fixed set; no address, id, question or value is counted. The server's own hidden
+sample sessions are not counted. 90 days are kept.
+
+- **Where:** in memory, written every 5 minutes and at shutdown to `usage/usage.json` next to the sessions
+  (`Usage:Path` to change). Without a volume (Railway's default here) the counts start again at every deploy or restart.
+- **Logs:** every hour one line, `Usage 2026-12-07: app.sessions.sample.chinook=12, mcp.clients.claude-ai=3, …`.
+- **API:** `GET /api/usage` with the header `X-Usage-Token: <Usage:Token>` returns the days. Without `Usage:Token`
+  the endpoint does not exist (404); a wrong token gets 401.
+
 ## Releases
 
 A version tag publishes the Docker image to GitHub Container Registry and creates a GitHub release

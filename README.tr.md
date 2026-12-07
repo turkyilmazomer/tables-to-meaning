@@ -144,6 +144,8 @@ Araçlar yalnızca okur: kararlarını değiştiren araç yok ve her sorgu korum
   2 saniye zaman aşımı, 500 satır.
 - Yüklenen veritabanları oturumlarının klasöründe kalır ve 24 saat sonra silinir. Oturumlar arasında hiçbir şey
   paylaşılmaz.
+- Sunucu yalnızca anonim günlük sayılar tutar (örnek başına oturum, ajan sohbetleri ve sorguları, ajan istemcisinin türü);
+  adres, kimlik, soru ya da veri tutmaz ([ayrıntılar](docs/operations.md#usage-counts), İngilizce).
 
 ## Ontoloji işe yarıyor mu?
 

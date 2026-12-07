@@ -138,6 +138,8 @@ The tools only read: no tool changes your decisions, and every query runs read-o
   timeout, 500 rows.
 - Uploaded databases stay in their session's folder and are deleted after 24 hours. Nothing is shared between
   sessions.
+- The server keeps only anonymous daily counts (sessions per sample, agent conversations and queries, the kind of agent
+  client); no addresses, ids, questions or data ([details](docs/operations.md#usage-counts)).
 
 ## Does the ontology help?
 

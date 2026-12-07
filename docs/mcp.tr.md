@@ -90,6 +90,11 @@ aynı adresten gelen iki MCP oturumunun birbirinin kotasını tüketmediğini g�
 istemcileri). `Origin` başlığı olan istek `Mcp:AllowedOrigins` listesinde olmalıdır (varsayılan `https://claude.ai`,
 `https://claude.com`); değilse 403 alır. Böylece bir web sayfası araçları ziyaretçinin tarayıcısından kullanamaz.
 
+## Kullanım sayıları
+
+Bağlam açılması, istemcinin türü ve her sorgunun sonucu gün bazında anonim olarak sayılır; bkz.
+[operations.md](operations.md#usage-counts) (İngilizce). Bir kişiyi ya da sohbeti tanıtan hiçbir şey tutulmaz.
+
 ## Ayarlar
 
 Sınırların yanında: `Mcp:Enabled` (false, `/mcp` adresini kaldırır ve yeni kod üretimini reddeder), `Mcp:ContextLifetime`

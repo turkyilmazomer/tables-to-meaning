@@ -277,6 +277,50 @@ public sealed class McpTests(ApiFactory factory) : IClassFixture<ApiFactory>
         events.StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
+    [Theory]
+    [InlineData("claude-ai", null, "claude-ai")]
+    [InlineData(null, "Claude-User", "claude-ai")]
+    [InlineData("claude-code", "node", "claude-code")]
+    [InlineData("Visual Studio Code", null, "vscode")]
+    [InlineData("cursor-vscode", null, "cursor")]
+    [InlineData("tests", "python-httpx/0.28.1", "other")]
+    public void The_client_family_comes_from_its_name_or_user_agent(string? name, string? userAgent, string expected) =>
+        TablesToMeaning.Api.Mcp.AgentTools.ClientFamily(name, userAgent).ShouldBe(expected);
+
+    [Fact]
+    public async Task Usage_counts_are_anonymous_and_need_the_operators_token()
+    {
+        using var closed = App();
+        using var closedHttp = closed.CreateClient();
+        (await closedHttp.GetAsync("/api/usage", Token)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+
+        var usagePath = Path.Combine(factory.SessionsRoot, $"usage-{Guid.NewGuid():N}.json");
+        using var app = App(("Usage:Token", "operator-secret"), ("Usage:Path", usagePath));
+        using var http = app.CreateClient();
+        await GuidedClient.StartAsync(http, "aero", Token);
+        var mcp = await new McpHttp(http).InitializeAsync(Token);
+        var context = (await mcp.CallAsync("open_sample", new { sample = "chinook" }, Token)).Json.GetProperty("context").GetString()!;
+        await mcp.CallAsync("run_query", new { context, question = "How many tracks?", sql = "SELECT COUNT(*) FROM Track", concepts = Array.Empty<string>() }, Token);
+        await mcp.CallAsync("run_query", new { context, question = "Remove", sql = "DELETE FROM Track", concepts = Array.Empty<string>() }, Token);
+        using var wrong = new HttpRequestMessage(HttpMethod.Get, "/api/usage");
+        wrong.Headers.Add("X-Usage-Token", "guess");
+        using var right = new HttpRequestMessage(HttpMethod.Get, "/api/usage");
+        right.Headers.Add("X-Usage-Token", "operator-secret");
+
+        var refused = await http.SendAsync(wrong, Token);
+        var usage = await (await http.SendAsync(right, Token)).Content.ReadFromJsonAsync<JsonElement>(Token);
+
+        refused.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        var today = usage.GetProperty("days").EnumerateArray().Last().GetProperty("counts");
+        today.GetProperty("app.sessions.sample.aero").GetInt64().ShouldBeGreaterThanOrEqualTo(1);
+        today.GetProperty("mcp.contexts.sample.chinook").GetInt64().ShouldBeGreaterThanOrEqualTo(1);
+        today.GetProperty("mcp.clients.other").GetInt64().ShouldBeGreaterThanOrEqualTo(1);
+        today.GetProperty("mcp.queries.ran").GetInt64().ShouldBeGreaterThanOrEqualTo(1);
+        today.GetProperty("mcp.queries.failed").GetInt64().ShouldBeGreaterThanOrEqualTo(1);
+        today.TryGetProperty("app.sessions.sample.chinook", out _).ShouldBeFalse("the hidden sample session of open_sample is not usage");
+        usage.GetRawText().ShouldNotContain(context);
+    }
+
     private static string Description(JsonElement tools, string name) =>
         tools.EnumerateArray().First(tool => tool.GetProperty("name").GetString() == name).GetProperty("description").GetString()!;
 
