@@ -1,8 +1,9 @@
-import cytoscape, { type EdgeSingular, type ElementDefinition } from 'cytoscape';
+import cytoscape, { type EdgeSingular, type ElementDefinition, type StylesheetJson } from 'cytoscape';
 import elk from 'cytoscape-elk';
 import { useEffect, useRef } from 'react';
 import type { InstanceGraph } from '../api/knowledgeGraph';
 import { fitOnResize } from '../graph/fitOnResize';
+import { resolveColor, subscribeTheme } from '../state/theme';
 
 const graphPadding = 24;
 
@@ -25,6 +26,52 @@ export function toInstanceElements(graph: InstanceGraph): ElementDefinition[] {
   ];
 }
 
+/** The view's look, from the theme's colours at the time it is called. */
+function createStyle(): StylesheetJson {
+  return [
+    {
+      selector: 'node',
+      style: {
+        label: 'data(label)',
+        'background-color': resolveColor('--surface', '#ffffff'),
+        'border-color': resolveColor('--accent', '#3b6fd8'),
+        'border-width': 1.5,
+        'font-size': 11,
+        color: resolveColor('--text', '#1c2430'),
+        'text-valign': 'center',
+        width: 'label',
+        height: 24,
+        padding: '8px',
+        shape: 'round-rectangle',
+      },
+    },
+    {
+      selector: 'edge',
+      style: {
+        width: 1.5,
+        'curve-style': 'bezier',
+        'target-arrow-shape': 'triangle',
+        'line-color': resolveColor('--muted', '#5e6b7a'),
+        'target-arrow-color': resolveColor('--muted', '#5e6b7a'),
+        label: 'data(label)',
+        'font-size': 9,
+        color: resolveColor('--muted', '#5e6b7a'),
+      },
+    },
+    {
+      selector: 'edge.inferred',
+      style: {
+        'line-style': 'dashed',
+        'line-color': resolveColor('--inferred', '#b26a00'),
+        'target-arrow-color': resolveColor('--inferred', '#b26a00'),
+        color: resolveColor('--inferred', '#b26a00'),
+        'text-opacity': 0,
+      },
+    },
+    { selector: 'edge.hover', style: { 'text-opacity': 1, width: 3 } },
+  ];
+}
+
 /** Individuals of a class and the relationships among them; clicking a dashed (inferred) edge asks "Why?". */
 export function InstanceGraphView({ graph, label, onSelectInference }: InstanceGraphViewProps) {
   const container = useRef<HTMLDivElement>(null);
@@ -36,53 +83,10 @@ export function InstanceGraphView({ graph, label, onSelectInference }: InstanceG
 
   useEffect(() => {
     if (!container.current) return;
-    const styles = getComputedStyle(document.documentElement);
-    const color = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
     const cy = cytoscape({
       container: container.current,
       elements: toInstanceElements(graph),
-      style: [
-        {
-          selector: 'node',
-          style: {
-            label: 'data(label)',
-            'background-color': color('--surface', '#ffffff'),
-            'border-color': color('--accent', '#3b6fd8'),
-            'border-width': 1.5,
-            'font-size': 11,
-            color: color('--text', '#1c2430'),
-            'text-valign': 'center',
-            width: 'label',
-            height: 24,
-            padding: '8px',
-            shape: 'round-rectangle',
-          },
-        },
-        {
-          selector: 'edge',
-          style: {
-            width: 1.5,
-            'curve-style': 'bezier',
-            'target-arrow-shape': 'triangle',
-            'line-color': color('--muted', '#5e6b7a'),
-            'target-arrow-color': color('--muted', '#5e6b7a'),
-            label: 'data(label)',
-            'font-size': 9,
-            color: color('--muted', '#5e6b7a'),
-          },
-        },
-        {
-          selector: 'edge.inferred',
-          style: {
-            'line-style': 'dashed',
-            'line-color': color('--inferred', '#b26a00'),
-            'target-arrow-color': color('--inferred', '#b26a00'),
-            color: color('--inferred', '#b26a00'),
-            'text-opacity': 0,
-          },
-        },
-        { selector: 'edge.hover', style: { 'text-opacity': 1, width: 3 } },
-      ],
+      style: createStyle(),
       layout: { name: 'elk', elk: { algorithm: 'layered', 'elk.direction': 'DOWN' }, fit: true, padding: graphPadding } as cytoscape.LayoutOptions,
       wheelSensitivity: 0.3,
     });
@@ -97,7 +101,11 @@ export function InstanceGraphView({ graph, label, onSelectInference }: InstanceG
       onSelect.current((event.target as EdgeSingular).id());
     });
     const stopFitting = fitOnResize(cy, container.current, graphPadding);
+    const stopTheme = subscribeTheme(() => {
+      cy.style(createStyle());
+    });
     return () => {
+      stopTheme();
       stopFitting();
       cy.destroy();
     };

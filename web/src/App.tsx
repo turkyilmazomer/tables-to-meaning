@@ -16,6 +16,8 @@ import { PipelinePanel } from './components/PipelinePanel';
 import { QueryBar } from './components/QueryBar';
 import { QueryPanel } from './components/QueryPanel';
 import { AssistantPanel } from './components/AssistantPanel';
+import { ThemeSwitch } from './components/ThemeSwitch';
+import { useResetOnChange } from './state/useResetOnChange';
 import { sessionAgentEvents } from './api/agent';
 import { useAgentFeed } from './state/useAgentFeed';
 import { StepBar } from './components/StepBar';
@@ -127,6 +129,7 @@ export function App() {
     void queries.runBreak(request);
   };
   const startBreak = (target: BreakTarget) => {
+    setWhyTripleId(null);
     queries.clearBreak();
     setBreakTarget(target);
     if (target.kind === 'scenario') {
@@ -144,6 +147,7 @@ export function App() {
     setBreakTarget(null);
   };
   const askFromBar = (question: string) => {
+    setWhyTripleId(null);
     guided.selectStep('askQuestions');
     void queries.ask({ question, ablation: true });
   };
@@ -160,6 +164,13 @@ export function App() {
     setWhyTripleId(null);
     setSelectedClassId(classId);
   };
+
+  // A "Why?" card answers the last thing the user picked: moving to another step, opening an answer or a Break it run
+  // closes it, so it never hides what was picked after it.
+  const whyCloseKey = `${step?.step ?? ''}|${answer ? `${answer.id}:${answer.askedAt}` : ''}|${breakTarget ? JSON.stringify(breakTarget) : ''}|${queries.broken ? 'broken' : ''}`;
+  useResetOnChange(whyCloseKey, () => {
+    setWhyTripleId(null);
+  });
 
   const mappingAvailable = guided.overview?.steps.some((candidate) => candidate.step === 'defineRelationships' && candidate.status === 'completed') ?? false;
   const autoAvailable = guided.overview?.steps.some((candidate) => candidate.status === 'current' && ['classifyTables', 'nameConcepts', 'defineRelationships', 'defineMetrics'].includes(candidate.step)) ?? false;
@@ -184,8 +195,14 @@ export function App() {
             apiKey={queries.apiKey}
             canContinue={step.status === 'current'}
             onApiKey={queries.setApiKey}
-            onAsk={(request) => void queries.ask(request)}
-            onShowAnswer={queries.showAnswer}
+            onAsk={(request) => {
+              setWhyTripleId(null);
+              void queries.ask(request);
+            }}
+            onShowAnswer={(answerId) => {
+              setWhyTripleId(null);
+              queries.showAnswer(answerId);
+            }}
             onContinue={() => void guided.complete()}
           />
         )}
@@ -389,6 +406,7 @@ export function App() {
               </button>
             )}
             <LanguageSwitch />
+            <ThemeSwitch />
             {step && (
               <button
                 type="button"

@@ -6,6 +6,7 @@ import { WatchView } from './components/WatchView';
 import { exampleSample, routeOf } from './routes';
 import './App.css';
 import { getLocale, subscribeLocale } from './i18n';
+import { initTheme } from './state/theme';
 
 /** Re-renders the app when the UI language changes (state is kept: only the texts change). */
 function Root() {
@@ -22,6 +23,8 @@ function Root() {
       return <App />;
   }
 }
+
+initTheme();
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {

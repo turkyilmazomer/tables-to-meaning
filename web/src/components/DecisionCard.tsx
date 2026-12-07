@@ -79,6 +79,29 @@ function Facts({ item }: { item: StepItem }) {
   );
 }
 
+/**
+ * Says whose answer the form holds. After "show the suggestion" (or Auto mode) the form is filled in from a suggestion:
+ * the label keeps that apart from a decision the user made, until the user changes it.
+ */
+function DecisionHeading({ item }: { item: StepItem }) {
+  const reveal = item.reveal;
+  const appliedMatch = reveal ? (reveal.appliedSource === 'llm' ? reveal.llmMatch : reveal.suggestionMatch) : null;
+  const filledIn = item.status === 'skipped' && appliedMatch?.isMatch === true;
+  const tag = () => {
+    if (item.status === 'pending') return null;
+    if (filledIn) return <span className="source-tag source-tag--suggestion">{t(reveal?.appliedSource === 'llm' ? 'decision.filledIn.llm' : 'decision.filledIn.rule')}</span>;
+    if (item.status === 'skipped') return <span className="source-tag source-tag--suggestion">{t('decision.notScored')}</span>;
+    return <span className="source-tag source-tag--you">{t('decision.you')}</span>;
+  };
+  return (
+    <div className="decision-card__heading">
+      <h4 className="section-label">{t('decision.heading')}</h4>
+      {tag()}
+      {filledIn && <p className="decision-card__filled">{t('decision.filledIn.note')}</p>}
+    </div>
+  );
+}
+
 /** Decide → see our suggestion → read the walkthrough note. */
 export function DecisionCard({ step, item, editable, busy, error, onSubmit, onSkip, onCheck = noCheck, completed = false, impact = null, onDismiss }: DecisionCardProps) {
   const pending = item.status === 'pending';
@@ -107,6 +130,7 @@ export function DecisionCard({ step, item, editable, busy, error, onSubmit, onSk
       {completed && editable && <p className="panel__hint">{t('step.editCompleted')}</p>}
       <Facts item={item} />
       {pending && editable && !item.metric?.custom && <p className="decision-card__your-turn">{t('decision.yourTurn')}</p>}
+      <DecisionHeading item={item} />
       <div key={`${item.targetId}:${item.status}`}>
         {step === 'classifyTables' && <ClassifyForm {...formProps} />}
         {step === 'nameConcepts' && <NameForm {...formProps} suggestedColumnLabels={item.reveal?.llmSuggestion?.proposedValue.name?.columnLabels ?? null} />}

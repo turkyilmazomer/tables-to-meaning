@@ -1,6 +1,7 @@
 import { t, type MessageKey } from '../i18n';
 import { assistantGuideUrl } from './AssistantPanel';
 import { LanguageSwitch } from './LanguageSwitch';
+import { ThemeSwitch } from './ThemeSwitch';
 
 const repositoryUrl = 'https://github.com/turkyilmazomer/tables-to-meaning';
 const steps: readonly { number: number; title: MessageKey; text: MessageKey }[] = [
@@ -64,6 +65,7 @@ export function LandingPage() {
         <span className="landing__brand">{t('app.title')}</span>
         <div className="landing__actions">
           <LanguageSwitch />
+          <ThemeSwitch />
           <a className="button button--primary" href="/app">
             {t('landing.openApp')}
           </a>

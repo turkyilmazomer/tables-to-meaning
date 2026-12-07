@@ -655,5 +655,15 @@
   "landing.exampleOpen": "Open the example →",
   "landing.howItWorks": "How it works",
   "example.title": "Example",
-  "example.tagline": "Read-only: the walkthrough ontology of a sample and a few questions answered with it (prepared once, no model runs here)."
+  "example.tagline": "Read-only: the walkthrough ontology of a sample and a few questions answered with it (prepared once, no model runs here).",
+  "decision.heading": "Your decision",
+  "decision.you": "Decided by you",
+  "decision.filledIn.rule": "Filled in from the rules' suggestion",
+  "decision.filledIn.llm": "Filled in from the AI suggestion",
+  "decision.filledIn.note": "This is the suggestion, not your decision yet. Change it, or keep it with the button below.",
+  "decision.notScored": "Not scored: filled in before you decided",
+  "theme.label": "Colour scheme",
+  "theme.system": "Follow the system",
+  "theme.light": "Light",
+  "theme.dark": "Dark"
 }

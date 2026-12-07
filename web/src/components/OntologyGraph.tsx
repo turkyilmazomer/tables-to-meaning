@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import type { Ontology } from '../api/types';
 import { fitOnResize } from '../graph/fitOnResize';
 import { toCytoscapeElements } from '../graph/toCytoscapeElements';
+import { resolveColor, subscribeTheme } from '../state/theme';
 
 cytoscape.use(elk);
 
@@ -17,25 +18,20 @@ interface OntologyGraphProps {
   label: string;
 }
 
-function cssVariable(name: string, fallback: string): string {
-  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  return value || fallback;
-}
-
 /**
  * The graph's look (M7 design): concepts and value lists differ in colour and shape, relationships are calm grey
  * (dashed when found from the data), labels sit on a background, the transitive chain is a faint dotted loop without a
  * label, and hovering a node keeps its neighbourhood while the rest fades.
  */
 function createStyle(): StylesheetJson {
-  const text = cssVariable('--text', '#1c2430');
-  const surface = cssVariable('--surface', '#ffffff');
-  const accent = cssVariable('--accent', '#3b6fd8');
-  const conceptFill = cssVariable('--graph-concept', '#eef3fd');
-  const enumFill = cssVariable('--graph-enum', '#fff4e0');
-  const enumBorder = cssVariable('--graph-enum-border', '#c77700');
-  const edge = cssVariable('--graph-edge', '#8a96a8');
-  const edgeText = cssVariable('--graph-edge-text', '#4a5666');
+  const text = resolveColor('--text', '#1c2430');
+  const surface = resolveColor('--surface', '#ffffff');
+  const accent = resolveColor('--accent', '#3b6fd8');
+  const conceptFill = resolveColor('--graph-concept', '#eef3fd');
+  const enumFill = resolveColor('--graph-enum', '#fff4e0');
+  const enumBorder = resolveColor('--graph-enum-border', '#c77700');
+  const edge = resolveColor('--graph-edge', '#8a96a8');
+  const edgeText = resolveColor('--graph-edge-text', '#4a5666');
   return [
     {
       selector: 'node',
@@ -88,7 +84,7 @@ function createStyle(): StylesheetJson {
     { selector: 'node.faded, edge.faded', style: { opacity: 0.18 } },
     { selector: 'node.hovered', style: { 'border-width': 3.5 } },
     { selector: 'edge.near', style: { 'line-color': accent, 'target-arrow-color': accent, color: accent, width: 2.4, 'z-index': 10 } },
-    { selector: 'node.highlighted', style: { 'border-width': 3.5, 'border-color': accent, 'background-color': cssVariable('--accent-soft', '#dbe6fb') } },
+    { selector: 'node.highlighted', style: { 'border-width': 3.5, 'border-color': accent, 'background-color': resolveColor('--accent-soft', '#dbe6fb') } },
     { selector: 'edge.highlighted', style: { width: 3.5, 'line-color': accent, 'target-arrow-color': accent, color: accent, opacity: 1, 'z-index': 10 } },
   ];
 }
@@ -145,7 +141,12 @@ export function OntologyGraph({ ontology, selectedClassId, highlightedEdgeIds, h
     });
     graph.current = cy;
     const stopFitting = fitOnResize(cy, container.current, layout.padding);
+    // The canvas does not follow CSS: restyle when the colours on screen change.
+    const stopTheme = subscribeTheme(() => {
+      cy.style(createStyle());
+    });
     return () => {
+      stopTheme();
       stopFitting();
       cy.destroy();
       graph.current = null;

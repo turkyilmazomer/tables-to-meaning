@@ -46,7 +46,7 @@ export function nextAction(step: StepView, overview: SessionOverview): NextActio
   if (step.status === 'completed') {
     const next = nextOpenStep(overview, step.step);
     return next
-      ? { key: 'guide.next.goToStep', values: { step: guidedSteps.indexOf(next) + 1 }, canComplete: false }
+      ? { key: 'guide.next.goToStep', values: { number: guidedSteps.indexOf(next) + 1 }, canComplete: false }
       : { key: 'guide.next.done', values: {}, canComplete: false };
   }
   if (!decisionSteps.includes(step.step)) {

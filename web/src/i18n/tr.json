@@ -655,5 +655,15 @@
   "landing.exampleOpen": "Örneği aç →",
   "landing.howItWorks": "Nasıl çalışır",
   "example.title": "Örnek",
-  "example.tagline": "Salt okunur: bir örneğin rehber ontolojisi ve onunla yanıtlanmış birkaç soru (bir kez hazırlandı, burada model çalışmaz)."
+  "example.tagline": "Salt okunur: bir örneğin rehber ontolojisi ve onunla yanıtlanmış birkaç soru (bir kez hazırlandı, burada model çalışmaz).",
+  "decision.heading": "Senin kararın",
+  "decision.you": "Sen karar verdin",
+  "decision.filledIn.rule": "Kuralların önerisiyle dolduruldu",
+  "decision.filledIn.llm": "AI önerisiyle dolduruldu",
+  "decision.filledIn.note": "Bu öneri, henüz senin kararın değil. Değiştir ya da aşağıdaki düğmeyle olduğu gibi tut.",
+  "decision.notScored": "Puanlanmıyor: sen karar vermeden dolduruldu",
+  "theme.label": "Renk teması",
+  "theme.system": "Sisteme uy",
+  "theme.light": "Açık",
+  "theme.dark": "Koyu"
 }

@@ -6,6 +6,7 @@ import { t } from '../i18n';
 import { useAgentFeed } from '../state/useAgentFeed';
 import { AnswerCard, useStages } from './AnswerCard';
 import { LanguageSwitch } from './LanguageSwitch';
+import { ThemeSwitch } from './ThemeSwitch';
 
 const OntologyGraph = lazy(async () => ({ default: (await import('./OntologyGraph')).OntologyGraph }));
 
@@ -74,6 +75,7 @@ export function WatchView({ watchId, exampleId }: WatchViewProps) {
               {t('watch.openApp')}
             </a>
             <LanguageSwitch />
+            <ThemeSwitch />
           </div>
         </div>
       </header>

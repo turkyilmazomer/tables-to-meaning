@@ -28,7 +28,7 @@ describe('nextAction', () => {
   });
 
   it('points a completed step at the open one, and questions at their own actions', () => {
-    expect(nextAction(view('classifyTables', 'completed', 10, 10), overview('defineRelationships'))).toEqual({ key: 'guide.next.goToStep', values: { step: 3 }, canComplete: false });
+    expect(nextAction(view('classifyTables', 'completed', 10, 10), overview('defineRelationships'))).toEqual({ key: 'guide.next.goToStep', values: { number: 3 }, canComplete: false });
     expect(nextAction(view('breakIt', 'completed', 0, 0), { ...overview('breakIt'), steps: guidedSteps.map((step) => ({ step, status: 'completed' })) }).key).toBe('guide.next.done');
     expect(nextAction(view('askQuestions', 'current', 0, 0), overview('askQuestions')).key).toBe('guide.next.askQuestion');
     expect(nextAction(view('breakIt', 'current', 0, 0), overview('breakIt')).key).toBe('guide.next.breakSomething');

@@ -171,6 +171,24 @@ describe('DecisionCard', () => {
     expect(screen.getByText('Rules and AI agree.')).toBeInTheDocument();
     expect(screen.getByText('confidence 0.82')).toBeInTheDocument();
     expect(screen.getByText('column').closest('li')).toHaveTextContent('column PlaylistId');
+    expect(screen.getByText('Filled in from the AI suggestion')).toBeInTheDocument();
+    expect(screen.getByText(/not your decision yet/)).toBeInTheDocument();
+  });
+
+  it('says whose answer the form holds: none yet, the user, or a suggestion the user then changed', () => {
+    const { rerender } = render(<DecisionCard step="classifyTables" item={tableItem} editable busy={false} error={null} onSubmit={vi.fn()} onSkip={vi.fn()} />);
+    expect(screen.getByRole('heading', { name: 'Your decision' })).toBeInTheDocument();
+    expect(screen.queryByText('Decided by you')).not.toBeInTheDocument();
+
+    const decided: StepItem = { ...tableItem, status: 'decided', answer: { ...none, role: 'concept' }, reveal: revealed({}) };
+    rerender(<DecisionCard step="classifyTables" item={decided} editable busy={false} error={null} onSubmit={vi.fn()} onSkip={vi.fn()} />);
+    expect(screen.getByText('Decided by you')).toBeInTheDocument();
+
+    // Shown the rule's suggestion first, then changed to an answer the rule did not give: no longer "filled in".
+    const changed: StepItem = { ...decided, status: 'skipped' };
+    rerender(<DecisionCard step="classifyTables" item={changed} editable busy={false} error={null} onSubmit={vi.fn()} onSkip={vi.fn()} />);
+    expect(screen.queryByText(/Filled in from/)).not.toBeInTheDocument();
+    expect(screen.getByText('Not scored: filled in before you decided')).toBeInTheDocument();
   });
 
   it('offers AI column labels as attribute labels in step 2', async () => {
