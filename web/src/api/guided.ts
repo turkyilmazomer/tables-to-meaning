@@ -1,4 +1,4 @@
-import { ApiError } from './client';
+import { ApiError, problemMessage, readProblem } from './client';
 import type { Provenance, TableRole } from './types';
 
 /** Guided flow DTOs (see TablesToMeaning.Application/Guided/GuidedViews.cs). */
@@ -160,6 +160,9 @@ export interface MetricCheck {
   value: number | null;
   sql: string | null;
   error: string | null;
+  /** The error's code (a guard refusal) and parameters, worded from the resources. */
+  code?: string | null;
+  parameters?: Record<string, string> | null;
 }
 
 export type ImpactKind = 'review' | 'updated' | 'dropped' | 'added';
@@ -223,14 +226,7 @@ export async function send<T>(url: string, init: RequestInit = {}): Promise<T> {
   headers.set('Accept', 'application/json');
   const response = await fetch(url, { ...init, headers });
   if (!response.ok) {
-    let title = response.statusText;
-    try {
-      const problem = (await response.json()) as { title?: string };
-      title = problem.title ?? title;
-    } catch {
-      // Not JSON; keep the status text.
-    }
-    throw new ApiError(title, response.status);
+    throw new ApiError(problemMessage(await readProblem(response), response.statusText), response.status);
   }
   return (await response.json()) as T;
 }

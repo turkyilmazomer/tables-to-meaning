@@ -16,6 +16,11 @@ export function edgeIdsForItem(ontology: Ontology, targetId: string): string[] {
     .map((property) => `edge:${property.id}`);
 }
 
+/** A node's text: the business name and, once it differs, the source table in parentheses on a second line. */
+export function nodeDisplay(label: string, sourceTable: string): string {
+  return label === sourceTable ? label : `${label}\n(${sourceTable})`;
+}
+
 /**
  * Converts an ontology to Cytoscape elements: one node per class (with its attribute count)
  * and one edge per object property. Inferred relationships get the "inferred" class.
@@ -31,6 +36,7 @@ export function toCytoscapeElements(ontology: Ontology): ElementDefinition[] {
     data: {
       id: ontClass.id,
       label: ontClass.label,
+      display: nodeDisplay(ontClass.label, ontClass.sourceTable),
       attributes: attributeCounts.get(ontClass.id) ?? 0,
     },
     classes: ontClass.role === 'enumeration' ? 'enumeration' : '',

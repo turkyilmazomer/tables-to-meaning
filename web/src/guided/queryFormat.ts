@@ -1,3 +1,4 @@
+import { formatNumber } from '../i18n';
 import type { DecisionChange, ConceptLink, PathStep, QueryPath, ResultValue } from '../api/query';
 import type { GuidedStep } from '../api/guided';
 import type { Ontology } from '../api/types';
@@ -66,7 +67,7 @@ export function pathHighlights(paths: QueryPath[]): {
 /** Shows a result value: numbers with up to four decimals, null as an empty cell. */
 export function formatValue(value: ResultValue): string {
   if (value === null) return '';
-  if (typeof value === 'number') return Number.isInteger(value) ? value.toLocaleString('en-US') : value.toLocaleString('en-US', { maximumFractionDigits: 4 });
+  if (typeof value === 'number') return Number.isInteger(value) ? formatNumber(value) : formatNumber(value, { maximumFractionDigits: 4 });
   return String(value);
 }
 

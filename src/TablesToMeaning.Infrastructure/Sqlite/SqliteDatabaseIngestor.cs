@@ -1,6 +1,8 @@
+using System.Globalization;
 using System.Text;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Options;
+using TablesToMeaning.Application.Errors;
 using TablesToMeaning.Application.Ingest;
 using TablesToMeaning.Application.Ports;
 
@@ -22,17 +24,17 @@ internal sealed class SqliteDatabaseIngestor(IOptions<IngestOptions> options) : 
         var file = new FileInfo(databasePath);
         if (!file.Exists)
         {
-            throw new DatabaseRejectedException("The database file was not found.");
+            throw new DatabaseRejectedException(UserError.Of("upload.notFound"));
         }
 
         if (file.Length > limits.MaxFileBytes)
         {
-            throw new DatabaseRejectedException($"The database is larger than the {limits.MaxFileBytes / IngestOptions.BytesPerMegabyte} MB limit.");
+            throw new DatabaseRejectedException(UserError.Of("upload.tooLarge", ("limitMb", Invariant(limits.MaxFileBytes / IngestOptions.BytesPerMegabyte))));
         }
 
         if (!await HasSqliteHeaderAsync(file, cancellationToken))
         {
-            throw new DatabaseRejectedException("The file is not a SQLite database.");
+            throw new DatabaseRejectedException(UserError.Of("upload.notSqlite"));
         }
 
         try
@@ -43,20 +45,20 @@ internal sealed class SqliteDatabaseIngestor(IOptions<IngestOptions> options) : 
             var tables = await TablesAsync(connection, cancellationToken);
             if (tables.Count > limits.MaxTables)
             {
-                throw new DatabaseRejectedException($"The database has {tables.Count} tables; the limit is {limits.MaxTables}.");
+                throw new DatabaseRejectedException(UserError.Of("upload.tooManyTables", ("tables", Invariant(tables.Count)), ("limit", Invariant(limits.MaxTables))));
             }
 
             var (rows, cells) = await CountRowsAsync(connection, tables, cancellationToken);
             if (rows > limits.MaxTotalRows)
             {
-                throw new DatabaseRejectedException($"The database has {rows:N0} rows; the limit is {limits.MaxTotalRows:N0}.");
+                throw new DatabaseRejectedException(UserError.Of("upload.tooManyRows", ("rows", Invariant(rows)), ("limit", Invariant(limits.MaxTotalRows))));
             }
 
             return new IngestedDatabase(file.FullName, file.Length, tables.Count, rows, cells);
         }
         catch (SqliteException exception)
         {
-            throw new DatabaseRejectedException("The database could not be read.", exception);
+            throw new DatabaseRejectedException(UserError.Of("upload.unreadable"), exception);
         }
     }
 
@@ -74,7 +76,7 @@ internal sealed class SqliteDatabaseIngestor(IOptions<IngestOptions> options) : 
         var result = await command.ExecuteScalarAsync(cancellationToken) as string;
         if (!string.Equals(result, IntegrityOk, StringComparison.Ordinal))
         {
-            throw new DatabaseRejectedException("The database failed the integrity check.");
+            throw new DatabaseRejectedException(UserError.Of("upload.integrity"));
         }
     }
 
@@ -85,7 +87,7 @@ internal sealed class SqliteDatabaseIngestor(IOptions<IngestOptions> options) : 
             "SELECT COUNT(*) FROM sqlite_schema WHERE type = 'table' AND sql LIKE 'CREATE VIRTUAL TABLE%';");
         if (await SqliteDatabase.ScalarInt64Async(command, cancellationToken) > 0)
         {
-            throw new DatabaseRejectedException("The database uses virtual tables (for example full-text search), which are not supported.");
+            throw new DatabaseRejectedException(UserError.Of("upload.virtualTables"));
         }
     }
 
@@ -120,4 +122,6 @@ internal sealed class SqliteDatabaseIngestor(IOptions<IngestOptions> options) : 
 
         return (rows, cells);
     }
+
+    private static string Invariant(long value) => value.ToString(CultureInfo.InvariantCulture);
 }

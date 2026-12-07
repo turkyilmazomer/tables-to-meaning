@@ -1,28 +1,8 @@
 import { useState, type SyntheticEvent } from 'react';
 import type { AskRequest, QuestionsView } from '../api/query';
 import { t } from '../i18n';
-
-interface KeyFieldProps {
-  apiKey: string;
-  onChange: (value: string) => void;
-}
-
-/** A key the user brings: kept in memory only and sent with the requests that need it. */
-export function KeyField({ apiKey, onChange }: KeyFieldProps) {
-  return (
-    <label className="answer-form__field">
-      {t('query.key')}
-      <input
-        type="password"
-        autoComplete="off"
-        value={apiKey}
-        onChange={(event) => {
-          onChange(event.target.value);
-        }}
-      />
-    </label>
-  );
-}
+import { KeyField } from './KeyField';
+import { EnglishContentNote } from './LanguageSwitch';
 
 interface QueryPanelProps {
   questions: QuestionsView | null;
@@ -64,6 +44,7 @@ export function QueryPanel({ questions, selectedAnswerId, busy, error, apiKey, c
         <>
           <h4 className="query-panel__heading">{t('query.ready')}</h4>
           <p className="panel__hint">{t('query.readyHint')}</p>
+          <EnglishContentNote />
           <ul className="item-list">
             {questions.questions.map((question) => (
               <li key={question.id}>

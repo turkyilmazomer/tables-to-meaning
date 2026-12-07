@@ -1,0 +1,88 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import type { GuidedStep, SessionOverview, StepView } from '../api/guided';
+import { guidedSteps } from '../api/guided';
+import { DetailPanel } from './DetailPanel';
+import { HowItWorks } from './HowItWorks';
+import { StepGuide } from './StepGuide';
+import { StepPanel } from './StepPanel';
+import { Term } from './Term';
+
+const overview: SessionOverview = {
+  sessionId: 's',
+  sampleId: 'aero',
+  pipelineStatus: 'completed',
+  hasWalkthrough: true,
+  currentStep: 'classifyTables',
+  steps: guidedSteps.map((step, index) => ({ step, status: (index === 0 ? 'current' : 'locked') })),
+};
+
+function step(answered: number, total = 2, name: GuidedStep = 'classifyTables'): StepView {
+  return {
+    step: name,
+    status: 'current',
+    intro: null,
+    counter: { basis: 'walkthrough', matched: 0, compared: 0, skipped: 0, answered, total },
+    items: [
+      { targetId: 'ACT', kind: 'table', status: answered > 0 ? 'answered' : 'pending', table: null, relationship: null, answer: null, firstAnswerMatched: null, reveal: null } as unknown as StepView['items'][number],
+    ],
+  };
+}
+
+describe('Guidance', () => {
+  it('explains the app and both paths on the start screen', () => {
+    render(<HowItWorks />);
+
+    expect(screen.getByRole('heading', { name: 'How it works' })).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    expect(screen.getByText('Explore a sample')).toBeInTheDocument();
+    expect(screen.getByText('Build with your own database')).toBeInTheDocument();
+  });
+
+  it('says what to do in the step, what comes next and lets the tips be hidden', async () => {
+    const onHide = vi.fn();
+    render(<StepGuide step={step(0)} overview={overview} onHide={onHide} />);
+
+    expect(screen.getByText('Step 1 of 6')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Say what each table is' })).toBeInTheDocument();
+    expect(screen.getByText(/Pick a table from the list on the left/)).toBeInTheDocument();
+    expect(screen.getByText(/2 of 2 items still need your answer/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'link table' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Hide tips' }));
+    expect(onHide).toHaveBeenCalledOnce();
+  });
+
+  it('shows a term definition on focus, click and hover, and closes it with Escape', async () => {
+    render(<Term id="transitive" />);
+    const word = screen.getByRole('button', { name: 'transitive' });
+
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    await userEvent.tab();
+    expect(word).toHaveFocus();
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/Chains count/);
+    expect(word).toHaveAttribute('aria-describedby', screen.getByRole('tooltip').id);
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  });
+
+  it('puts the next action at the top of the step and draws attention to Complete step when everything is answered', () => {
+    const { rerender } = render(<StepPanel step={step(1)} overview={overview} selectedTarget={null} busy={false} onSelect={vi.fn()} onComplete={vi.fn()} />);
+    expect(screen.getByText(/1 of 2 items still need your answer/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Complete step' })).not.toHaveClass('button--attention');
+
+    rerender(<StepPanel step={step(2)} overview={overview} selectedTarget={null} busy={false} onSelect={vi.fn()} onComplete={vi.fn()} onShowTips={vi.fn()} />);
+    expect(screen.getByText(/Every item is answered/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Complete step' })).toHaveClass('button--attention');
+    expect(screen.getByRole('button', { name: 'Show tips' })).toBeInTheDocument();
+  });
+
+  it('shows the guide in the detail panel until something is selected', () => {
+    const { rerender } = render(<DetailPanel ontology={null} schema={null} selectedClassId={null} guide={<p>guide</p>} />);
+    expect(screen.getByText('guide')).toBeInTheDocument();
+
+    rerender(<DetailPanel ontology={null} schema={null} selectedClassId={null} card={<p>card</p>} guide={<p>guide</p>} />);
+    expect(screen.getByText('card')).toBeInTheDocument();
+    expect(screen.queryByText('guide')).not.toBeInTheDocument();
+  });
+});

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Ontology, Provenance } from '../api/types';
-import { edgeIdsForItem, edgeLabel, toCytoscapeElements } from './toCytoscapeElements';
+import { edgeIdsForItem, nodeDisplay, edgeLabel, toCytoscapeElements } from './toCytoscapeElements';
 
 const direct: Provenance = { kind: 'directMapping', confidence: null, evidence: [], rationale: null };
 const inferred: Provenance = { kind: 'inferred', confidence: 0.98, evidence: [], rationale: null };
@@ -33,11 +33,16 @@ describe('toCytoscapeElements', () => {
     const nodes = toCytoscapeElements(ontology).filter((element) => element.group === 'nodes');
 
     expect(nodes.map((node) => node.data)).toEqual([
-      { id: 'Track', label: 'Track', attributes: 2 },
-      { id: 'Album', label: 'Album', attributes: 0 },
-      { id: 'Genre', label: 'Genre', attributes: 0 },
+      { id: 'Track', label: 'Track', display: 'Track', attributes: 2 },
+      { id: 'Album', label: 'Album', display: 'Album', attributes: 0 },
+      { id: 'Genre', label: 'Genre', display: 'Genre', attributes: 0 },
     ]);
     expect(nodes.map((node) => node.classes)).toEqual(['', '', 'enumeration']);
+  });
+
+  it('shows the source table under a business name once the name differs from it', () => {
+    expect(nodeDisplay('Flight Leg', 'FLT_LEG')).toBe('Flight Leg\n(FLT_LEG)');
+    expect(nodeDisplay('Track', 'Track')).toBe('Track');
   });
 
   it('labels named relationships with their name and finds edges for a guided item', () => {

@@ -11,7 +11,8 @@ namespace TablesToMeaning.Application.UseCases;
 /// <param name="Message">Why the database was rejected (safe to show).</param>
 /// <param name="EstimatedTriples">An upper bound of the knowledge graph's materialized triples.</param>
 /// <param name="TripleLimit">The knowledge graph's triple limit.</param>
-public sealed record UploadResult(CreateSessionStatus Status, SessionId? SessionId, string? Message, long EstimatedTriples, long TripleLimit)
+/// <param name="Error">The rejection as a code and parameters, for the UI.</param>
+public sealed record UploadResult(CreateSessionStatus Status, SessionId? SessionId, string? Message, long EstimatedTriples, long TripleLimit, Errors.UserError? Error = null)
 {
     /// <summary>Gets a value indicating whether the knowledge graph will stop at the limit.</summary>
     public bool WillTruncate => EstimatedTriples > TripleLimit;
@@ -40,7 +41,7 @@ public sealed class CreateSessionFromUpload(ISessionStore store, IDatabaseIngest
         catch (DatabaseRejectedException exception)
         {
             await store.DeleteAsync(sessionId, cancellationToken);
-            return new UploadResult(CreateSessionStatus.Rejected, null, exception.Message, 0, knowledgeGraph.MaxTriples);
+            return new UploadResult(CreateSessionStatus.Rejected, null, exception.Message, 0, knowledgeGraph.MaxTriples, exception.Error);
         }
 
         if (!scheduler.TrySchedule(sessionId))

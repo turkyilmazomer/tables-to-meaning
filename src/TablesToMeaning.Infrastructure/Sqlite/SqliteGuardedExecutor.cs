@@ -1,8 +1,10 @@
 using System.Collections.Frozen;
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using Microsoft.Data.Sqlite;
+using TablesToMeaning.Application.Errors;
 using TablesToMeaning.Application.Ports;
 using SQLitePCL;
 
@@ -70,7 +72,7 @@ internal sealed partial class SqliteGuardedExecutor : ISqlGuardedExecutor
         }
         catch (GuardRejectedException exception)
         {
-            return new GuardedResult([], [], false, exception.Kind, exception.Message, exception.Denied);
+            return new GuardedResult([], [], false, exception.Kind, exception.Message, exception.Denied, exception.Error);
         }
     }
 
@@ -160,17 +162,19 @@ internal sealed partial class SqliteGuardedExecutor : ISqlGuardedExecutor
         {
             if (code == raw.SQLITE_AUTH || denied.Count > 0)
             {
-                throw new GuardRejectedException(GuardErrorKind.NotAllowed, DeniedMessage(denied), denied);
+                throw new GuardRejectedException(GuardErrorKind.NotAllowed, DeniedMessage(denied), denied) { Error = DeniedError(denied) };
             }
 
             if (code != raw.SQLITE_OK || statement is null || statement.IsInvalid)
             {
-                throw new GuardRejectedException(GuardErrorKind.Invalid, code == raw.SQLITE_OK ? "Enter a query." : raw.sqlite3_errmsg(handle).utf8_to_string());
+                throw code == raw.SQLITE_OK
+                    ? new GuardRejectedException(GuardErrorKind.Invalid, "Enter a query.") { Error = UserError.Of("guard.empty") }
+                    : Invalid(raw.sqlite3_errmsg(handle).utf8_to_string());
             }
 
             if (!IsOnlyComments(tail ?? string.Empty))
             {
-                throw new GuardRejectedException(GuardErrorKind.MultipleStatements, "Only one statement is allowed.");
+                throw new GuardRejectedException(GuardErrorKind.MultipleStatements, "Only one statement is allowed.") { Error = UserError.Of("guard.multipleStatements") };
             }
         }
 
@@ -189,11 +193,12 @@ internal sealed partial class SqliteGuardedExecutor : ISqlGuardedExecutor
 
             if (code == raw.SQLITE_INTERRUPT && !_cancellationToken.IsCancellationRequested)
             {
-                throw new GuardRejectedException(GuardErrorKind.Timeout, $"The query ran longer than {_policy.Timeout.TotalSeconds:0.#} seconds.", []);
+                var seconds = _policy.Timeout.TotalSeconds.ToString("0.#", CultureInfo.InvariantCulture);
+                throw new GuardRejectedException(GuardErrorKind.Timeout, $"The query ran longer than {seconds} seconds.", []) { Error = UserError.Of("guard.timeout", ("seconds", seconds)) };
             }
 
             _cancellationToken.ThrowIfCancellationRequested();
-            throw new GuardRejectedException(GuardErrorKind.Invalid, raw.sqlite3_errmsg(_connection.Handle!).utf8_to_string(), []);
+            throw Invalid(raw.sqlite3_errmsg(_connection.Handle!).utf8_to_string());
         }
 
         public async ValueTask DisposeAsync()
@@ -226,6 +231,22 @@ internal sealed partial class SqliteGuardedExecutor : ISqlGuardedExecutor
             raw.SQLITE_FUNCTION => request.Second is not null && AllowedFunctions.Contains(request.Second),
             _ => false,
         };
+
+        /// <summary>An invalid query: SQLite's own message for the model, the same detail in a coded error for the UI.</summary>
+        private static GuardRejectedException Invalid(string detail) =>
+            new(GuardErrorKind.Invalid, detail, []) { Error = UserError.Of("guard.invalid", ("detail", detail)) };
+
+        private static UserError DeniedError(List<GuardDecision> denied)
+        {
+            var first = denied.FirstOrDefault();
+            return first?.Action switch
+            {
+                "READ" => UserError.Of("guard.readsTable", ("table", first.Target?.Split('.')[0] ?? string.Empty)),
+                "FUNCTION" => UserError.Of("guard.function", ("name", first.Target ?? string.Empty)),
+                null => UserError.Of("guard.notAllowed"),
+                _ => UserError.Of("guard.action", ("action", first.Action)),
+            };
+        }
 
         private static string DeniedMessage(List<GuardDecision> denied)
         {

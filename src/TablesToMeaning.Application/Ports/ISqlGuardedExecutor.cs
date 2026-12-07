@@ -35,13 +35,15 @@ public sealed record GuardDecision(string Action, string? Target, bool Allowed);
 /// <param name="Error">Why the query was refused or stopped; null on success.</param>
 /// <param name="Message">A user-safe message for the error.</param>
 /// <param name="Decisions">Authorizer decisions that were denied.</param>
+/// <param name="UserError">The error as a code and parameters, for the UI (the message stays English for the model).</param>
 public sealed record GuardedResult(
     IReadOnlyList<string> Columns,
     IReadOnlyList<IReadOnlyList<object?>> Rows,
     bool Truncated,
     GuardErrorKind? Error,
     string? Message,
-    IReadOnlyList<GuardDecision> Decisions)
+    IReadOnlyList<GuardDecision> Decisions,
+    Errors.UserError? UserError = null)
 {
     /// <summary>Gets a value indicating whether the query ran.</summary>
     public bool Succeeded => Error is null;
@@ -55,6 +57,9 @@ public sealed record GuardedRow(IReadOnlyList<string> Columns, IReadOnlyList<obj
 /// <summary>Thrown by <see cref="ISqlGuardedExecutor.StreamAsync"/> when the guard refuses or stops a query.</summary>
 public sealed class GuardRejectedException : Exception
 {
+    /// <summary>Gets the error as a code and parameters, for the UI.</summary>
+    public Errors.UserError? Error { get; init; }
+
     /// <summary>Initializes a new instance of the <see cref="GuardRejectedException"/> class.</summary>
     public GuardRejectedException()
         : this(GuardErrorKind.Invalid, "The query was refused.")

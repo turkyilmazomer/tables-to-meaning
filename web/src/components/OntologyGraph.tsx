@@ -21,63 +21,89 @@ function cssVariable(name: string, fallback: string): string {
   return value || fallback;
 }
 
+/**
+ * The graph's look (M7 design): concepts and value lists differ in colour and shape, relationships are calm grey
+ * (dashed when found from the data), labels sit on a background, the transitive chain is a faint dotted loop without a
+ * label, and hovering a node keeps its neighbourhood while the rest fades.
+ */
 function createStyle(): StylesheetJson {
   const text = cssVariable('--text', '#1c2430');
   const surface = cssVariable('--surface', '#ffffff');
   const accent = cssVariable('--accent', '#3b6fd8');
-  const muted = cssVariable('--muted', '#5e6b7a');
-  const inferred = cssVariable('--inferred', '#b26a00');
+  const conceptFill = cssVariable('--graph-concept', '#eef3fd');
+  const enumFill = cssVariable('--graph-enum', '#fff4e0');
+  const enumBorder = cssVariable('--graph-enum-border', '#c77700');
+  const edge = cssVariable('--graph-edge', '#8a96a8');
+  const edgeText = cssVariable('--graph-edge-text', '#4a5666');
   return [
     {
       selector: 'node',
       style: {
         shape: 'round-rectangle',
-        'background-color': surface,
+        'background-color': conceptFill,
         'border-color': accent,
-        'border-width': 1.5,
-        label: 'data(label)',
+        'border-width': 2,
+        label: 'data(display)',
+        'text-wrap': 'wrap',
+        'text-max-width': '150px',
+        'line-height': 1.35,
         color: text,
-        'font-size': 12,
+        'font-size': 16,
+        'font-weight': 600,
         'text-valign': 'center',
         'text-halign': 'center',
         width: 'label',
-        height: 28,
-        padding: '10px',
+        height: 'label',
+        padding: '12px',
       },
     },
-    { selector: 'node.enumeration', style: { shape: 'round-tag', 'border-style': 'dashed' } },
+    { selector: 'node.enumeration', style: { shape: 'round-tag', 'background-color': enumFill, 'border-color': enumBorder, padding: '20px', 'text-margin-x': -8 } },
     { selector: 'node:selected', style: { 'border-width': 3, 'background-color': accent, color: surface } },
     {
       selector: 'edge',
       style: {
-        width: 1.5,
-        'line-color': muted,
-        'target-arrow-color': muted,
+        width: 1.6,
+        'line-color': edge,
+        'target-arrow-color': edge,
         'target-arrow-shape': 'triangle',
+        'arrow-scale': 0.9,
         'curve-style': 'bezier',
+        'control-point-step-size': 46,
         label: 'data(label)',
-        'font-size': 9,
-        color: muted,
+        'font-size': 12.5,
+        color: edgeText,
         'text-background-color': surface,
-        'text-background-opacity': 1,
-        'text-background-padding': '2px',
+        'text-background-opacity': 0.94,
+        'text-background-padding': '3px',
+        'text-background-shape': 'roundrectangle',
       },
     },
+    { selector: 'edge:loop', style: { 'control-point-step-size': 60, 'loop-direction': '0deg', 'loop-sweep': '-50deg' } },
+    { selector: 'edge.inferred', style: { 'line-style': 'dashed', 'line-dash-pattern': [6, 4] } },
     {
-      selector: 'edge.inferred',
-      style: { 'line-style': 'dotted', 'line-color': inferred, 'target-arrow-color': inferred, color: inferred },
+      selector: 'edge.chain',
+      style: { 'line-style': 'dotted', width: 1.2, opacity: 0.6, label: '', 'control-point-step-size': 56, 'loop-direction': '-150deg', 'loop-sweep': '-50deg', 'target-arrow-shape': 'triangle-backcurve' },
     },
-    { selector: 'edge.chain', style: { opacity: 0.55, 'target-arrow-shape': 'triangle-backcurve' } },
-    { selector: 'node.highlighted', style: { 'border-width': 3, 'border-color': accent, 'background-color': cssVariable('--accent-soft', '#e3ecfb') } },
-    { selector: 'edge.highlighted', style: { width: 3.5, 'line-color': accent, 'target-arrow-color': accent, color: accent, opacity: 1 } },
+    { selector: 'node.faded, edge.faded', style: { opacity: 0.18 } },
+    { selector: 'node.hovered', style: { 'border-width': 3.5 } },
+    { selector: 'edge.near', style: { 'line-color': accent, 'target-arrow-color': accent, color: accent, width: 2.4, 'z-index': 10 } },
+    { selector: 'node.highlighted', style: { 'border-width': 3.5, 'border-color': accent, 'background-color': cssVariable('--accent-soft', '#dbe6fb') } },
+    { selector: 'edge.highlighted', style: { width: 3.5, 'line-color': accent, 'target-arrow-color': accent, color: accent, opacity: 1, 'z-index': 10 } },
   ];
 }
 
 const layout = {
   name: 'elk',
-  elk: { algorithm: 'layered', 'elk.direction': 'RIGHT', 'elk.spacing.nodeNode': 40, 'elk.layered.spacing.nodeNodeBetweenLayers': 70 },
+  elk: {
+    algorithm: 'layered',
+    'elk.direction': 'RIGHT',
+    // Room above and below each node for a self-referencing relationship's loop.
+    'elk.spacing.nodeNode': 76,
+    'elk.layered.spacing.nodeNodeBetweenLayers': 105,
+    'elk.layered.nodePlacement.strategy': 'BRANDES_KOEPF',
+  },
   fit: true,
-  padding: 24,
+  padding: 30,
 };
 
 /** Interactive ontology graph (Cytoscape + ELK layered layout). */
@@ -105,6 +131,16 @@ export function OntologyGraph({ ontology, selectedClassId, highlightedEdgeIds, h
     });
     cy.on('tap', (event) => {
       if (event.target === cy) onSelect.current(null);
+    });
+    // Hover: keep the node's neighbourhood, fade the rest, bring its edge labels to the front.
+    cy.on('mouseover', 'node', (event) => {
+      const node = event.target as NodeSingular;
+      cy.elements().not(node.closedNeighborhood()).addClass('faded');
+      node.addClass('hovered');
+      node.connectedEdges().addClass('near');
+    });
+    cy.on('mouseout', 'node', () => {
+      cy.elements().removeClass('faded hovered near');
     });
     graph.current = cy;
     return () => {

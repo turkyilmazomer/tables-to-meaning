@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { DataPolicy, LlmModel, LlmPreview, LlmStatus } from '../api/llm';
-import { t } from '../i18n';
+import { formatNumber, t } from '../i18n';
+import { KeyField } from './KeyField';
 import type { LlmProgress } from '../state/useLlm';
 
 interface AiPanelProps {
@@ -49,8 +50,8 @@ function PreviewDialog({ preview, onClose }: { preview: LlmPreview; onClose: () 
         <p className="panel__hint">
           {t('ai.previewEstimate', {
             tables: preview.tables.length,
-            input: preview.estimatedInputTokens.toLocaleString('en-US'),
-            output: preview.estimatedOutputTokens.toLocaleString('en-US'),
+            input: formatNumber(preview.estimatedInputTokens),
+            output: formatNumber(preview.estimatedOutputTokens),
             cost: preview.estimatedCostUsd.toFixed(2),
           })}
         </p>
@@ -132,18 +133,7 @@ export function AiPanel({ status, preview, progress, busy, error, autoAvailable,
                 <span className="panel__hint">{t('ai.modelHint')}</span>
               </label>
             )}
-            <label className="answer-form__field">
-              {t('ai.key')}
-              <input
-                type="password"
-                autoComplete="off"
-                value={apiKey}
-                onChange={(event) => {
-                  setApiKey(event.target.value);
-                }}
-              />
-              <span className="panel__hint">{t('ai.keyHint')}</span>
-            </label>
+            <KeyField apiKey={apiKey} onChange={setApiKey} />
           </fieldset>
           <div className="ai-panel__actions">
             <button

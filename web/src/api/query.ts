@@ -38,6 +38,8 @@ export interface QueryAttempt {
   sqlTemplate: string;
   sql: string | null;
   error: string | null;
+  /** A guard refusal as a code and parameters (newer traces only). */
+  errorCode?: { code: string; parameters: Record<string, string> } | null;
 }
 
 export interface QueryRows {

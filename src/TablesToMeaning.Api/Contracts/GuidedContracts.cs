@@ -239,12 +239,14 @@ public sealed record MetricCheckRequest(string Grain, string Expression);
 /// <param name="Value">The value.</param>
 /// <param name="Sql">The query that ran, with the derived joins.</param>
 /// <param name="Error">A user-safe reason when there is no value.</param>
-public sealed record MetricCheckDto(double? Value, string? Sql, string? Error)
+/// <param name="Code">The error's code, for the UI's resources; null when it has none.</param>
+/// <param name="Parameters">The error code's parameters.</param>
+public sealed record MetricCheckDto(double? Value, string? Sql, string? Error, string? Code = null, IReadOnlyDictionary<string, string>? Parameters = null)
 {
     /// <summary>Maps a check.</summary>
     /// <param name="check">The check.</param>
     /// <returns>The DTO.</returns>
-    public static MetricCheckDto From(MetricCheck check) => new(check.Value, check.Sql, check.Error);
+    public static MetricCheckDto From(MetricCheck check) => new(check.Value, check.Sql, check.Error, check.ErrorCode?.Code, check.ErrorCode?.Parameters);
 }
 
 /// <summary>Facts about a table.</summary>

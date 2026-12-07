@@ -1,0 +1,43 @@
+import type { SessionOverview, StepView } from '../api/guided';
+import { guidedSteps } from '../api/guided';
+import { nextAction, stepTerms } from '../guided/guide';
+import { t } from '../i18n';
+import { Term } from './Term';
+
+interface StepGuideProps {
+  step: StepView;
+  overview: SessionOverview;
+  /** Hides the tips (remembered); the step panel offers to show them again. */
+  onHide: () => void;
+}
+
+/** "What to do now" for the viewed step: its task, how to go about it, the next action and the words it uses. */
+export function StepGuide({ step, overview, onHide }: StepGuideProps) {
+  const action = nextAction(step, overview);
+  const number = guidedSteps.indexOf(step.step) + 1;
+  return (
+    <section className="step-guide" aria-labelledby="step-guide-title">
+      <p className="step-guide__eyebrow">{t('guide.stepOf', { number, total: guidedSteps.length })}</p>
+      <h3 id="step-guide-title" className="step-guide__title">
+        {t(`guide.task.${step.step}`)}
+      </h3>
+      <ol className="step-guide__how">
+        {(['1', '2', '3'] as const).map((line) => (
+          <li key={line}>{t(`guide.how.${step.step}.${line}`)}</li>
+        ))}
+      </ol>
+      <p className={`step-guide__next${action.canComplete ? ' step-guide__next--ready' : ''}`} aria-live="polite">
+        <strong>{t('guide.nextLabel')}</strong> {t(action.key, action.values)}
+      </p>
+      <div className="step-guide__terms">
+        <span className="step-guide__terms-label">{t('guide.terms')}</span>
+        {stepTerms[step.step].map((term) => (
+          <Term key={term} id={term} />
+        ))}
+      </div>
+      <button type="button" className="button button--link step-guide__hide" onClick={onHide}>
+        {t('guide.hide')}
+      </button>
+    </section>
+  );
+}

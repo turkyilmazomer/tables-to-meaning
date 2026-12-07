@@ -71,6 +71,10 @@ Sessions are deleted after 24 hours by a hosted service.
   AI-suggested, accepted, edited) with evidence. Evidence is a reason code plus parameters; the UI words it from
   `web/src/i18n/en.json` (`reason.*`) and the server's English templates (`Domain/ReasonTexts.cs`) are used for RDF.
   A test keeps the two in step.
+- **Codes, not sentences.** A rule's reason and a user-facing error travel as a code with parameters
+  (`Domain/ReasonTexts.cs`, `Application/Errors/UserErrors.cs`); the English text goes along as a fallback and for the
+  model, and the UI words the code in the chosen language (`web/src/i18n/en.json`, `tr.json`). Errors the guard returns
+  keep their English message for the model's repair rounds and carry the code for the UI next to it.
 - **Deterministic output.** The same model always serializes to the same Turtle (sorted writer), so RDF, R2RML and
   SHACL outputs are pinned with Verify snapshot tests (`tests/TablesToMeaning.Infrastructure.Tests/Snapshots`).
 

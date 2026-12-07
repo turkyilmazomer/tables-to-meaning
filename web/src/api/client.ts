@@ -1,6 +1,28 @@
+import { errorText } from '../i18n';
 import type { Ontology, Sample, Schema } from './types';
 
-/** An API error with the server's problem title when available. */
+/** A problem response: the server's English title, and the error code with its parameters when it has one. */
+export interface Problem {
+  title?: string;
+  code?: string;
+  parameters?: Record<string, string>;
+}
+
+/** The text to show for a problem response: its code worded in the UI's language, else the title, else the fallback. */
+export function problemMessage(problem: Problem, fallback: string): string {
+  return errorText(problem.code, problem.parameters, problem.title ?? fallback);
+}
+
+/** Reads a failed response's problem body (or nothing, when it is not JSON). */
+export async function readProblem(response: Response): Promise<Problem> {
+  try {
+    return (await response.json()) as Problem;
+  } catch {
+    return {};
+  }
+}
+
+/** An API error with the server's problem text (in the UI's language when it has a code). */
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -16,14 +38,7 @@ async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
   headers.set('Accept', 'application/json');
   const response = await fetch(url, { ...init, headers });
   if (!response.ok) {
-    let title = response.statusText;
-    try {
-      const problem = (await response.json()) as { title?: string };
-      title = problem.title ?? title;
-    } catch {
-      // Body was not JSON; keep the status text.
-    }
-    throw new ApiError(title, response.status);
+    throw new ApiError(problemMessage(await readProblem(response), response.statusText), response.status);
   }
   return (await response.json()) as T;
 }

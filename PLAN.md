@@ -251,6 +251,16 @@ Walkthrough içerikleri M2'de taslak olarak yazılır; ben (Ömer) gözden geçi
 - Railway deploy.
 - **Kabul:** Public demo URL'inde Explore ve Build yolları çalışıyor; export dosyaları başka bir araçta (ör. Protégé) açılabiliyor.
 
+### M7 — Kullanılabilirlik (yayından sonra, kullanıcı geri bildirimiyle)
+Sıra: yönlendirme → graf tasarımı → API anahtarı alanı → Türkçe → (düşük öncelik) cache kopyalama.
+- **7.1 Yönlendirme:** başlangıç ekranında "ne yapar" ve 3 adımlı yol; Explore/Build farkı; her adımın başında "şimdi ne yapmalısın" satırı; sıradaki eylem vurgulanır; terimlere üzerine gelince açılan tanımlar; grafın ilk hâlinde açıklama. Modal tur yok; yönlendirme kapatılabilir ve tercih hatırlanır.
+- **7.2 Graf tasarımı:** önce görsel taslak (önce/sonra) ve onay. Role göre renk + şekil, okunur etiket + kaynak tablo, eğri kenarlar ve etiket arka planı (çakışma yok), sakin çıkarım stili, komşu vurgusu, açık/koyu temada kontrast.
+- **7.3 API anahtarı alanı:** alan kalır; arkasında açıklama: anahtar yalnızca bu istekle gider, saklanmaz ve loglanmaz; harcama limitli ayrı anahtar önerilir; Anthropic Console bağlantısı. Parola alanı, temizle düğmesi; tarayıcı depolamasına yazılmadığı test edilir. Sunucu kotası kapalı kalır.
+- **7.4 Türkçe:** `tr.json` ile tam arayüz çevirisi ve dil seçici. Varsayılan: tarayıcı dili Türkçeyse Türkçe, değilse İngilizce; kullanıcının seçimi hatırlanır ve tarayıcı dilinin önüne geçer. Kullanıcıya görünen sunucu hataları (yükleme reddi, guard hataları, kota/limit, oturum süresi dolması) kod + parametre olarak döner, metinler i18n'den gelir. Eşlik testi UI metinlerini, kural gerekçelerini ve hata kodlarını kapsar. Walkthrough açıklamaları ve hazır sorular şimdilik İngilizce; Türkçe seçildiğinde bu bölümlerin başında "Örnek açıklamaları şimdilik İngilizce" notu çıkar. Türkçe metinler ayrı dosya olarak kullanıcıyla birlikte gözden geçirilir.
+- **7.5 (düşük öncelik):** 30 eşzamanlı Chinook kullanıcısında cache geri yüklemesi ~15 sn (diske ~300 MB eşzamanlı kopya); dosya paylaşımıyla iyileştirme, önce ölçüm.
+- **Kabul:** ilk kez gelen biri her ekranda ne yapacağını sayfadan okuyabiliyor (her ekranın ekran görüntüsü); graf etiketleri üç örnekte çakışmıyor; arayüz Türkçe ve İngilizce eksiksiz; temiz kopyada build ve testler yeşil.
+- **Durum (7 Aralık 2026):** 7.1–7.4 yapıldı. 7.5 ertelendi: dosya paylaşımı (sembolik bağlantı) cache girdisi silindiğinde eski oturumları bozar; gerçekçi demo trafiğinde (birkaç eşzamanlı kullanıcı) geri yükleme 0,1–1 sn. Türkçe metinler kullanıcıyla birlikte gözden geçirilecek.
+
 ---
 
 ## 7. API (M6 sonunda gerçekleşen)

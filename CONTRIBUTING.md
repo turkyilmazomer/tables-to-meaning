@@ -43,6 +43,12 @@ Run the same commands locally before opening a pull request.
   [web/src/i18n/en.json](web/src/i18n/en.json), never inline in components. A rule's reason is a code plus parameters;
   its English template lives in `Domain/ReasonTexts.cs` and its UI text in `en.json` (`reason.*`); a test checks that
   both have the same codes and placeholders.
+- Every UI text exists in each locale: [web/src/i18n/en.json](web/src/i18n/en.json) and
+  [tr.json](web/src/i18n/tr.json) have the same keys and placeholders (a test checks it). Add a key to both; write
+  numbers with `formatNumber`, never a fixed locale.
+- Errors a user sees come from the server as a code and parameters: add the English template to
+  `Application/Errors/UserErrors.cs` and the UI texts as `error.{code}` in both JSON files (a test checks the codes
+  match). The problem title stays English for logs and API clients.
 - The model never produces RDF, SQL DDL or code: it returns JSON that a schema validates. Data values in prompts are
   marked as data. Changing a prompt changes its version constant, which marks precomputed output as stale.
 

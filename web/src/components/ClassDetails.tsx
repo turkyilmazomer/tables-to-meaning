@@ -1,6 +1,6 @@
 import type { ForeignKey, OntClass, Table } from '../api/types';
 import { evidenceText } from '../guided/format';
-import { t } from '../i18n';
+import { formatNumber, t } from '../i18n';
 import { ColumnProfileTable } from './ColumnProfileTable';
 
 interface ClassDetailsProps {
@@ -43,7 +43,7 @@ export function ClassDetails({ ontClass, table, foreignKeys }: ClassDetailsProps
       </h3>
       <p className="class-details__meta">
         {t('detail.sourceTable')}: <code>{ontClass.sourceTable}</code>
-        {table && <> · {t('detail.rows', { value: table.rowCount.toLocaleString('en-US') })}</>}
+        {table && <> · {t('detail.rows', { value: formatNumber(table.rowCount) })}</>}
       </p>
 
       <h4 className="class-details__heading">{t('detail.columns')}</h4>

@@ -52,7 +52,8 @@ public sealed record UnlinkedTerm(string Text, bool Essential);
 /// <param name="SqlTemplate">The model's query (may contain metric macros).</param>
 /// <param name="Sql">The query that ran; null when the macros could not be expanded.</param>
 /// <param name="Error">Why it failed (macro or guard message); null when it ran.</param>
-public sealed record QueryAttempt(string SqlTemplate, string? Sql, string? Error);
+/// <param name="ErrorCode">A guard refusal as a code and parameters, for the UI; null for other problems and older traces.</param>
+public sealed record QueryAttempt(string SqlTemplate, string? Sql, string? Error, Errors.UserError? ErrorCode = null);
 
 /// <summary>The rows a query returned.</summary>
 /// <param name="Columns">Column names.</param>

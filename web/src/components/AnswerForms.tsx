@@ -1,7 +1,7 @@
 import { useState, type SyntheticEvent } from 'react';
 import type { Characteristic, DecisionValue, Direction, MetricCheck, MetricFacts, MetricFormat, MetricValue, RelationshipFacts } from '../api/guided';
 import type { TableRole } from '../api/types';
-import { t } from '../i18n';
+import { errorText, t } from '../i18n';
 import { formatMetricValue, roleLabel, tokenLabel } from '../guided/format';
 
 interface FormProps {
@@ -433,7 +433,7 @@ export function MetricForm({ current, disabled, submitLabel, onSubmit, facts, on
             <p className="metric-check__value">{t('form.metric.value', { value: formatMetricValue(check.value, format) })}</p>
           ) : (
             <p role="alert" className="decision-card__error">
-              {check.error}
+              {errorText(check.code, check.parameters, check.error ?? '')}
             </p>
           )}
           {check.sql && (

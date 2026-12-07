@@ -31,6 +31,8 @@ interface GraphPanelProps {
   onViewChange?: (view: GraphView) => void;
   instances?: InstanceGraph | null;
   onSelectInference?: (tripleId: string) => void;
+  /** A line explaining what the graph shows at this point. */
+  hint?: string | null;
 }
 
 const maxInferredListed = 20;
@@ -115,7 +117,7 @@ function InstancesContent({ ontology, instances, selectedClassId, onSelectClass,
 /** Center panel: sample picker before a session, then the ontology graph. */
 export function GraphPanel(props: GraphPanelProps) {
   const { samples, samplesError, sessionActive, ontology, error, expired, selectedClassId, highlightedEdgeIds, highlightedNodeIds, onSelectSample, onUpload, onSelectClass } = props;
-  const { instancesAvailable = false, view = 'concepts', onViewChange, instances = null, onSelectInference } = props;
+  const { instancesAvailable = false, view = 'concepts', onViewChange, instances = null, onSelectInference, hint = null } = props;
   const showInstances = instancesAvailable && view === 'instances';
 
   const content = () => {
@@ -171,6 +173,7 @@ export function GraphPanel(props: GraphPanelProps) {
     return (
       <>
         {toggle}
+        {hint && !toggle && <p className="graph-panel__hint">{hint}</p>}
         <Suspense fallback={<div className="empty-state">{t('graph.building')}</div>}>
           <OntologyGraph
             ontology={ontology}
@@ -181,10 +184,12 @@ export function GraphPanel(props: GraphPanelProps) {
             label={t('graph.title')}
           />
         </Suspense>
-        <div className="graph-legend" aria-hidden="true">
+        <div className="graph-legend graph-legend--ontology" aria-hidden="true">
+          <span className="graph-legend__item graph-legend__item--concept">{t('graph.legend.concept')}</span>
+          <span className="graph-legend__item graph-legend__item--value-list">{t('graph.legend.valueList')}</span>
           <span className="graph-legend__item graph-legend__item--declared">{t('graph.legend.declared')}</span>
-          <span className="graph-legend__item graph-legend__item--inferred">{t('graph.legend.inferred')}</span>
-          <span className="graph-legend__item graph-legend__item--enumeration">{t('graph.legend.enumeration')}</span>
+          <span className="graph-legend__item graph-legend__item--found">{t('graph.legend.found')}</span>
+          <span className="graph-legend__item graph-legend__item--chain">{t('graph.legend.chain')}</span>
         </div>
       </>
     );

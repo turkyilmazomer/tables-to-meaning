@@ -2,6 +2,7 @@ import type { QuestionsView } from '../api/query';
 import type { Ontology } from '../api/types';
 import { decisionOf } from '../guided/queryFormat';
 import { t } from '../i18n';
+import { EnglishContentNote } from './LanguageSwitch';
 
 /** What Break it runs: a prepared scenario of a ready-made question, or a change to one element of an asked question. */
 export type BreakTarget = { kind: 'scenario'; questionId: string; scenarioId: string } | { kind: 'edit'; askedId: string; elementId: string };
@@ -47,6 +48,7 @@ export function BreakItPanel({ questions, ontology, selectedAskedId, busy, error
       {scenarios.length > 0 && (
         <>
           <h4 className="query-panel__heading">{t('breakIt.scenarios')}</h4>
+          <EnglishContentNote />
           <ul className="item-list">
             {scenarios.map(({ scenario, questionId, question }) => (
               <li key={`${scenario.id}:${questionId}`}>

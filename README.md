@@ -38,6 +38,11 @@ an R2RML mapping, the materialized triples, rule-based inferences you can ask "W
   SHACL shapes; choose the base IRI and whether to keep provenance annotations. The OWL exports pass ROBOT's OWL 2 DL
   profile check and open in Protégé ([how it is checked](docs/operations.md#export-check)).
 
+## Languages
+
+The interface is in English and Turkish: it follows the browser's language, and the switch in the header remembers a
+choice. The samples' walkthrough notes and ready-made questions are still in English.
+
 ## Quick start
 
 With Docker:

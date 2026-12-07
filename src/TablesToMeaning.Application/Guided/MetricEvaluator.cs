@@ -11,7 +11,8 @@ namespace TablesToMeaning.Application.Guided;
 /// <param name="Value">The value.</param>
 /// <param name="Sql">The query that ran (with the derived joins).</param>
 /// <param name="Error">A user-safe reason when there is no value.</param>
-public sealed record MetricCheck(double? Value, string? Sql, string? Error);
+/// <param name="ErrorCode">A guard refusal as a code and parameters, for the UI.</param>
+public sealed record MetricCheck(double? Value, string? Sql, string? Error, Errors.UserError? ErrorCode = null);
 
 /// <summary>What the guided flow needs to compute metrics and start knowledge graph builds.</summary>
 /// <param name="Guard">The SQL guard.</param>
@@ -56,7 +57,7 @@ public static class MetricEvaluator
         var result = await access.Guard.ExecuteAsync(databasePath, query.Sql, policy, cancellationToken);
         if (!result.Succeeded)
         {
-            return new MetricCheck(null, query.Sql, GuardMessage(result));
+            return new MetricCheck(null, query.Sql, GuardMessage(result), result.UserError);
         }
 
         if (result.Rows.Count != 1)

@@ -1,6 +1,8 @@
 import type { Sample } from '../api/types';
 import { t } from '../i18n';
+import { HowItWorks } from './HowItWorks';
 import { UploadCard } from './UploadCard';
+import { EnglishContentNote } from './LanguageSwitch';
 
 interface SamplePickerProps {
   samples: Sample[] | null;
@@ -20,11 +22,14 @@ export function SamplePicker({ samples, error, onSelect, onUpload }: SamplePicke
   }
 
   return (
+    <>
+    <HowItWorks />
     <section className="sample-picker" aria-labelledby="samples-title">
       <h2 id="samples-title" className="sample-picker__title">
         {t('samples.title')}
       </h2>
       <p className="panel__hint">{t('samples.intro')}</p>
+      <EnglishContentNote />
       <ul className="sample-picker__list">
         {samples.map((sample) => (
           <li key={sample.id}>
@@ -54,5 +59,6 @@ export function SamplePicker({ samples, error, onSelect, onUpload }: SamplePicke
         )}
       </ul>
     </section>
+    </>
   );
 }

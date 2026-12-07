@@ -1,5 +1,5 @@
 import type { Column } from '../api/types';
-import { t } from '../i18n';
+import { formatNumber, t } from '../i18n';
 
 interface ColumnProfileTableProps {
   columns: Column[];
@@ -28,7 +28,7 @@ export function ColumnProfileTable({ columns }: ColumnProfileTableProps) {
             </div>
             <div>
               <dt>{t('column.distinct')}</dt>
-              <dd>{column.profile ? column.profile.distinctCount.toLocaleString('en-US') : t('column.noProfile')}</dd>
+              <dd>{column.profile ? formatNumber(column.profile.distinctCount) : t('column.noProfile')}</dd>
             </div>
             <div>
               <dt>{t('column.pattern')}</dt>

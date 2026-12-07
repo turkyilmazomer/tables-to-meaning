@@ -1,5 +1,5 @@
 import type { DecisionValue, GuidedStep, ImpactMark, MetricCheck, MetricFacts, MetricValue, StepItem } from '../api/guided';
-import { t } from '../i18n';
+import { formatNumber, t } from '../i18n';
 import { roleLabel } from '../guided/format';
 import { ClassifyForm, MetricForm, NameForm, RelationshipForm } from './AnswerForms';
 import { ImpactList, markText } from './ImpactList';
@@ -61,7 +61,7 @@ function Facts({ item }: { item: StepItem }) {
   return (
     <div className="facts">
       <p className="facts__meta">
-        {t('detail.rows', { value: table.rowCount.toLocaleString('en-US') })}
+        {t('detail.rows', { value: formatNumber(table.rowCount) })}
         {table.role !== 'concept' && <> · {roleLabel(table.role)}</>}
       </p>
       <ul className="facts__columns">
@@ -106,6 +106,7 @@ export function DecisionCard({ step, item, editable, busy, error, onSubmit, onSk
       )}
       {completed && editable && <p className="panel__hint">{t('step.editCompleted')}</p>}
       <Facts item={item} />
+      {pending && editable && !item.metric?.custom && <p className="decision-card__your-turn">{t('decision.yourTurn')}</p>}
       <div key={`${item.targetId}:${item.status}`}>
         {step === 'classifyTables' && <ClassifyForm {...formProps} />}
         {step === 'nameConcepts' && <NameForm {...formProps} suggestedColumnLabels={item.reveal?.llmSuggestion?.proposedValue.name?.columnLabels ?? null} />}

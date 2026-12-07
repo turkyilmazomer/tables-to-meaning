@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { artifactNames, type ArtifactName, type KnowledgeGraphState, type QualityGroup, type QualityReport } from '../api/knowledgeGraph';
-import { t } from '../i18n';
+import { formatNumber, t } from '../i18n';
 import { ArtifactDialog } from './ArtifactDialog';
 
 interface KnowledgeGraphPanelProps {
@@ -32,10 +32,10 @@ function StatusLine({ state }: { state: KnowledgeGraphState }) {
     <>
       <p className="kg-panel__counts">
         {t('kg.counts', {
-          ontology: state.ontologyTriples.toLocaleString('en-US'),
-          asserted: state.assertedTriples.toLocaleString('en-US'),
-          inferred: state.inferredTriples.toLocaleString('en-US'),
-          limit: state.limit.toLocaleString('en-US'),
+          ontology: formatNumber(state.ontologyTriples),
+          asserted: formatNumber(state.assertedTriples),
+          inferred: formatNumber(state.inferredTriples),
+          limit: formatNumber(state.limit),
         })}
       </p>
       {state.limitReached && (
@@ -51,7 +51,7 @@ function Finding({ group }: { group: QualityGroup }) {
   const where = group.column ? `${group.classLabel} · ${group.column}` : `${group.classLabel} · ${group.path}`;
   const detail =
     group.filledShare !== null
-      ? t('quality.usuallyFilled', { share: (group.filledShare * 100).toLocaleString('en-US', { maximumFractionDigits: 1 }) })
+      ? t('quality.usuallyFilled', { share: formatNumber((group.filledShare * 100), { maximumFractionDigits: 1 }) })
       : t(`constraintSource.${group.source}`);
   return (
     <li className={`quality-finding quality-finding--${group.severity}`}>

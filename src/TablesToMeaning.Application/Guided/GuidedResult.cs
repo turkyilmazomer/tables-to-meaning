@@ -42,7 +42,8 @@ public enum GuidedOutcome
 /// <param name="Outcome">Outcome.</param>
 /// <param name="Value">Value on success.</param>
 /// <param name="Message">User-safe message for failures.</param>
-public sealed record GuidedResult<T>(GuidedOutcome Outcome, T? Value, string? Message = null)
+/// <param name="Error">The failure as a code and parameters, for the UI; null uses the outcome's code.</param>
+public sealed record GuidedResult<T>(GuidedOutcome Outcome, T? Value, string? Message = null, Errors.UserError? Error = null)
     where T : class;
 
 /// <summary>Factory methods for <see cref="GuidedResult{T}"/>.</summary>
@@ -62,4 +63,12 @@ public static class GuidedResult
     /// <returns>The result.</returns>
     public static GuidedResult<T> Failure<T>(GuidedOutcome outcome, string? message = null)
         where T : class => new(outcome, null, message);
+
+    /// <summary>Creates a failure result with a coded error (its English text is the message).</summary>
+    /// <typeparam name="T">Value type.</typeparam>
+    /// <param name="outcome">The outcome.</param>
+    /// <param name="error">The error.</param>
+    /// <returns>The result.</returns>
+    public static GuidedResult<T> Failure<T>(GuidedOutcome outcome, Errors.UserError error)
+        where T : class => new(outcome, null, error.Text, error);
 }

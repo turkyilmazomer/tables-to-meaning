@@ -1,5 +1,5 @@
 import { pipelineStages } from '../api/types';
-import { isMessageKey, t } from '../i18n';
+import { formatNumber, isMessageKey, t } from '../i18n';
 import type { PipelineState } from '../state/pipelineReducer';
 
 interface PipelineProgressProps {
@@ -11,7 +11,7 @@ function describeCounts(counts: Record<string, number>): string {
   return Object.entries(counts)
     .map(([name, value]) => {
       const key = `count.${name}`;
-      return isMessageKey(key) ? t(key, { value: value.toLocaleString('en-US') }) : null;
+      return isMessageKey(key) ? t(key, { value: formatNumber(value) }) : null;
     })
     .filter((text): text is string => text !== null)
     .join(' · ');

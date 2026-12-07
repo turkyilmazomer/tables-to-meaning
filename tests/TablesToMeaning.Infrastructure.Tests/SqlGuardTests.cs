@@ -50,6 +50,8 @@ public sealed class SqlGuardTests
         result.Succeeded.ShouldBeFalse();
         result.Error.ShouldBe(kind);
         result.Message.ShouldNotBeNullOrWhiteSpace();
+        result.UserError.ShouldNotBeNull().Code.ShouldStartWith("guard.", Case.Sensitive, "every refusal reaches the UI as a code");
+        Application.Errors.UserErrors.Templates.ShouldContainKey(result.UserError.Code);
     }
 
     [Fact]
@@ -61,6 +63,9 @@ public sealed class SqlGuardTests
         table.Message.ShouldBe("The query reads Album, which it may not use.");
         table.Decisions.ShouldContain(decision => decision.Action == "READ" && decision.Target == "Album.Title" && !decision.Allowed);
         function.Message.ShouldBe("The function random is not allowed.");
+        (table.UserError?.Code, table.UserError?.Parameters["table"]).ShouldBe(("guard.readsTable", "Album"));
+        (function.UserError?.Code, function.UserError?.Parameters["name"]).ShouldBe(("guard.function", "random"));
+        table.UserError!.Text.ShouldBe(table.Message, "the coded error reads as the message");
     }
 
     [Fact]
@@ -77,6 +82,7 @@ public sealed class SqlGuardTests
 
         slow.Error.ShouldBe(GuardErrorKind.Timeout);
         slow.Message.ShouldNotBeNull().ShouldContain("ran longer");
+        (slow.UserError?.Code, slow.UserError?.Parameters["seconds"]).ShouldBe(("guard.timeout", "0.1"));
         many.Rows.Count.ShouldBe(10);
         many.Truncated.ShouldBeTrue();
     }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { QueryPath, QueryRows, QueryTrace, TraceView } from '../api/query';
 import type { Ontology } from '../api/types';
-import { t } from '../i18n';
+import { errorText, t } from '../i18n';
 import { diffSql, type DiffToken } from '../guided/sqlDiff';
 import { formatValue, highlightPhrases, pathCandidates, pathText } from '../guided/queryFormat';
 
@@ -204,7 +204,7 @@ export function TraceStages({ view, ontology, stage }: TraceStagesProps) {
                 {trace.attempts.map((attempt, index) => (
                   <li key={index}>
                     <SqlBlock sql={attempt.sql ?? attempt.sqlTemplate} />
-                    {attempt.error && <p className="decision-card__error">{attempt.error}</p>}
+                    {attempt.error && <p className="decision-card__error">{errorText(attempt.errorCode?.code, attempt.errorCode?.parameters, attempt.error)}</p>}
                   </li>
                 ))}
               </ol>

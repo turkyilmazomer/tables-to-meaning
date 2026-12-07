@@ -36,7 +36,7 @@ describe('QueryPanel', () => {
     expect(onAsk).toHaveBeenCalledWith({ questionId: 'c2', ablation: true });
     await userEvent.type(screen.getByLabelText('Ask a question'), 'How many tracks?');
     expect(screen.getByRole('button', { name: 'Ask' })).toBeDisabled();
-    await userEvent.type(screen.getByLabelText('Your API key'), 'k');
+    await userEvent.type(screen.getByLabelText(/Your Claude API key/), 'k');
     expect(onApiKey).toHaveBeenCalledWith('k');
 
     rerender(
@@ -77,7 +77,7 @@ describe('QueryPanel', () => {
     );
 
     expect(screen.getByText('Free questions left today: 2 of 3.')).toBeInTheDocument();
-    expect(screen.queryByLabelText('Your API key')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Your Claude API key/)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Continue to Break it' })).not.toBeInTheDocument();
   });
 });

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpOverrides;
+using TablesToMeaning.Application.Errors;
 
 namespace TablesToMeaning.Api;
 
@@ -58,7 +59,7 @@ public static class Security
             {
                 context.HttpContext.Response.Headers.RetryAfter = TimeSpan.FromMinutes(1).TotalSeconds.ToString(CultureInfo.InvariantCulture);
                 await context.HttpContext.Response.WriteAsJsonAsync(
-                    new { title = "Too many requests. Wait a minute and try again.", status = StatusCodes.Status429TooManyRequests },
+                    new { title = UserErrors.Text("limit.rate", new Dictionary<string, string>(StringComparer.Ordinal)), status = StatusCodes.Status429TooManyRequests, code = "limit.rate", parameters = new Dictionary<string, string>(StringComparer.Ordinal) },
                     cancellationToken);
             };
             options.AddPolicy(RateLimitSettings.SessionsPolicy, context => PerClient(context, limits.SessionsPerMinute));

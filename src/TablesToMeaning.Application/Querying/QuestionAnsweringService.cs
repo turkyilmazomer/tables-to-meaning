@@ -1,4 +1,5 @@
 using System.Text.Json;
+using TablesToMeaning.Application.Errors;
 using TablesToMeaning.Application.KnowledgeGraph;
 using TablesToMeaning.Application.Ports;
 using TablesToMeaning.Domain.Metrics;
@@ -58,23 +59,27 @@ public sealed class QuestionAnsweringService(ISqlGuardedExecutor guard, SqlGuard
     /// <param name="sqlTemplate">The query, possibly with metric macros.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The expanded query, its rows, and the problem when it did not run.</returns>
-    public Task<(string? Sql, IReadOnlyList<string> MetricIds, QueryRows? Rows, string? Problem)> RunAsync(QueryWorld world, string sqlTemplate, CancellationToken cancellationToken) =>
-        RunAsync(world, sqlTemplate, world.MacroMetrics, cancellationToken);
+    public async Task<(string? Sql, IReadOnlyList<string> MetricIds, QueryRows? Rows, string? Problem)> RunAsync(QueryWorld world, string sqlTemplate, CancellationToken cancellationToken)
+    {
+        var run = await RunCodedAsync(world, sqlTemplate, world.MacroMetrics, cancellationToken);
+        return (run.Sql, run.MetricIds, run.Rows, run.Problem);
+    }
 
-    private async Task<(string? Sql, IReadOnlyList<string> MetricIds, QueryRows? Rows, string? Problem)> RunAsync(
+    /// <summary>Runs a query; a guard refusal also comes back as a coded error for the UI (the problem stays English for the model).</summary>
+    private async Task<(string? Sql, IReadOnlyList<string> MetricIds, QueryRows? Rows, string? Problem, UserError? Error)> RunCodedAsync(
         QueryWorld world, string sqlTemplate, IReadOnlyList<MacroMetric> metrics, CancellationToken cancellationToken)
     {
         var expansion = MetricMacros.Expand(sqlTemplate, metrics, world.Schema);
         if (expansion.Sql is null)
         {
-            return (null, [], null, expansion.Error);
+            return (null, [], null, expansion.Error, null);
         }
 
         var policy = new GuardPolicy([.. world.Schema.Tables.Select(table => table.Name)], guardSettings.Timeout, guardSettings.MaxRows);
         var result = await guard.ExecuteAsync(world.DatabasePath, expansion.Sql, policy, cancellationToken);
         return result.Succeeded
-            ? (expansion.Sql, expansion.MetricIds, new QueryRows(result.Columns, result.Rows, result.Truncated), null)
-            : (expansion.Sql, expansion.MetricIds, null, result.Message ?? "The query did not run.");
+            ? (expansion.Sql, expansion.MetricIds, new QueryRows(result.Columns, result.Rows, result.Truncated), null, null)
+            : (expansion.Sql, expansion.MetricIds, null, result.Message ?? "The query did not run.", result.UserError);
     }
 
     /// <summary>
@@ -108,8 +113,8 @@ public sealed class QuestionAnsweringService(ISqlGuardedExecutor guard, SqlGuard
             var answer = Parse<SqlAnswer>(completion.Json, out problem);
             if (answer is { Sql: { Length: > 0 } template })
             {
-                var (sql, metricIds, rows, runProblem) = await RunAsync(world, template, request.Metrics, cancellationToken);
-                attempts.Add(new QueryAttempt(template, sql, runProblem));
+                var (sql, metricIds, rows, runProblem, runError) = await RunCodedAsync(world, template, request.Metrics, cancellationToken);
+                attempts.Add(new QueryAttempt(template, sql, runProblem, runError));
                 if (rows is not null)
                 {
                     var answered = trace with { Paths = ResolvePaths(world, trace.Paths, sql!), Attempts = attempts, SqlTemplate = template, Sql = sql, MetricIds = metricIds, Explanation = answer.Explanation, Result = rows, Outcome = QueryOutcome.Answered, Usage = usage.Build() };

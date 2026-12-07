@@ -1,4 +1,4 @@
-import { ApiError } from './client';
+import { ApiError, problemMessage, readProblem } from './client';
 
 /** AI suggestion DTOs (see TablesToMeaning.Api/Contracts/LlmContracts.cs). */
 
@@ -63,8 +63,7 @@ const base = (sessionId: string) => `/api/sessions/${encodeURIComponent(sessionI
 async function get<T>(url: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(url, { headers: { Accept: 'application/json' }, signal });
   if (!response.ok) {
-    const problem = (await response.json().catch(() => ({}))) as { title?: string };
-    throw new ApiError(problem.title ?? response.statusText, response.status);
+    throw new ApiError(problemMessage(await readProblem(response), response.statusText), response.status);
   }
   return (await response.json()) as T;
 }

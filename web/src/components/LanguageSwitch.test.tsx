@@ -1,0 +1,41 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useSyncExternalStore } from 'react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { getLocale, setLocale, subscribeLocale, t } from '../i18n';
+import { EnglishContentNote, LanguageSwitch } from './LanguageSwitch';
+
+function Page() {
+  useSyncExternalStore(subscribeLocale, getLocale);
+  return (
+    <>
+      <LanguageSwitch />
+      <h1>{t('step.complete')}</h1>
+      <EnglishContentNote />
+    </>
+  );
+}
+
+describe('LanguageSwitch', () => {
+  afterEach(() => {
+    setLocale('en');
+    localStorage.clear();
+  });
+
+  it('switches every text to Turkish and back, and notes that sample content is still English', async () => {
+    render(<Page />);
+    expect(screen.getByRole('heading')).toHaveTextContent('Complete step');
+    expect(screen.queryByText(/İngilizce/)).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Türkçe' }));
+
+    expect(screen.getByRole('heading')).toHaveTextContent('Adımı tamamla');
+    expect(screen.getByRole('button', { name: 'Türkçe' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('group', { name: 'Dil' })).toBeInTheDocument();
+    expect(screen.getByText('Örnek açıklamaları şimdilik İngilizce.')).toBeInTheDocument();
+    expect(localStorage.getItem('ttm.lang')).toBe('tr');
+
+    await userEvent.click(screen.getByRole('button', { name: 'English' }));
+    expect(screen.getByRole('heading')).toHaveTextContent('Complete step');
+  });
+});

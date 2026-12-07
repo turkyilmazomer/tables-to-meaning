@@ -14,11 +14,12 @@ export function StepBar({ overview, viewedStep, onSelect }: StepBarProps) {
       {guidedSteps.map((step, index) => {
         const status = overview.steps.find((candidate) => candidate.step === step)?.status ?? 'locked';
         const openable = status === 'completed' || status === 'current';
+        const next = status === 'current' && viewedStep !== null && viewedStep !== step;
         return (
           <li key={step}>
             <button
               type="button"
-              className={`step-bar__item step-bar__item--${status}${viewedStep === step ? ' step-bar__item--viewed' : ''}`}
+              className={`step-bar__item step-bar__item--${status}${viewedStep === step ? ' step-bar__item--viewed' : ''}${next ? ' step-bar__item--next' : ''}`}
               disabled={!openable}
               aria-current={viewedStep === step ? 'step' : undefined}
               onClick={() => {

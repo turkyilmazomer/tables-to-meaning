@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Options;
 using TablesToMeaning.Api.Contracts;
+using TablesToMeaning.Application.Errors;
 using TablesToMeaning.Application.Pipeline;
 using TablesToMeaning.Application.Sessions;
 using TablesToMeaning.Application.UseCases;
@@ -45,10 +46,10 @@ public static class SessionEndpoints
                     $"{ApiFallbackEndpoints.ApiPrefix}/sessions/{sessionId.Value}/events",
                     new CreateSessionResponse(sessionId.Value));
             case CreateSessionStatus.UnknownSample:
-                return TypedResults.Problem(title: "Unknown sample.", detail: $"No sample with id '{request.SampleId}'.", statusCode: StatusCodes.Status400BadRequest);
+                return GuidedResults.Problem(UserError.Of("session.unknownSample"), StatusCodes.Status400BadRequest);
             default:
                 context.Response.Headers.RetryAfter = RetryAfterSeconds;
-                return TypedResults.Problem(title: "Too many sessions are being prepared. Try again shortly.", statusCode: StatusCodes.Status503ServiceUnavailable);
+                return GuidedResults.Problem(UserError.Of("session.busy"), StatusCodes.Status503ServiceUnavailable);
         }
     }
 
@@ -57,7 +58,7 @@ public static class SessionEndpoints
     {
         if (!context.Request.HasFormContentType)
         {
-            return TypedResults.Problem(title: "Send the database as multipart form data in the file field.", statusCode: StatusCodes.Status400BadRequest);
+            return GuidedResults.Problem(UserError.Of("upload.noForm"), StatusCodes.Status400BadRequest);
         }
 
         if (context.Request.ContentLength > limits.Value.MaxFileBytes + IngestOptions.BytesPerMegabyte)
@@ -72,12 +73,12 @@ public static class SessionEndpoints
         }
         catch (InvalidDataException)
         {
-            return TypedResults.Problem(title: "The upload could not be read as multipart form data.", statusCode: StatusCodes.Status400BadRequest);
+            return GuidedResults.Problem(UserError.Of("upload.unreadableForm"), StatusCodes.Status400BadRequest);
         }
 
         if (form.Files.GetFile(UploadField) is not { Length: > 0 } file)
         {
-            return TypedResults.Problem(title: "Choose a SQLite database file to upload.", statusCode: StatusCodes.Status400BadRequest);
+            return GuidedResults.Problem(UserError.Of("upload.noFile"), StatusCodes.Status400BadRequest);
         }
 
         if (file.Length > limits.Value.MaxFileBytes)
@@ -94,16 +95,16 @@ public static class SessionEndpoints
                     $"{ApiFallbackEndpoints.ApiPrefix}/sessions/{sessionId.Value}/events",
                     new UploadSessionResponse(sessionId.Value, result.EstimatedTriples, result.TripleLimit, result.WillTruncate));
             case CreateSessionStatus.Rejected:
-                return TypedResults.Problem(title: result.Message ?? "The database was rejected.", statusCode: StatusCodes.Status400BadRequest);
+                return GuidedResults.Problem(result.Error ?? UserError.Of("upload.unreadable"), StatusCodes.Status400BadRequest);
             default:
                 context.Response.Headers.RetryAfter = RetryAfterSeconds;
-                return TypedResults.Problem(title: "Too many sessions are being prepared. Try again shortly.", statusCode: StatusCodes.Status503ServiceUnavailable);
+                return GuidedResults.Problem(UserError.Of("session.busy"), StatusCodes.Status503ServiceUnavailable);
         }
     }
 
-    private static ProblemHttpResult TooLarge(IngestOptions limits) => TypedResults.Problem(
-        title: $"The database is larger than the {limits.MaxFileBytes / IngestOptions.BytesPerMegabyte} MB limit.",
-        statusCode: StatusCodes.Status413PayloadTooLarge);
+    private static ProblemHttpResult TooLarge(IngestOptions limits) => GuidedResults.Problem(
+        UserError.Of("upload.tooLarge", ("limitMb", (limits.MaxFileBytes / IngestOptions.BytesPerMegabyte).ToString(CultureInfo.InvariantCulture))),
+        StatusCodes.Status413PayloadTooLarge);
 
     private static async Task<IResult> EventsAsync(string sessionId, StreamSessionEvents streamEvents, CancellationToken cancellationToken)
     {
@@ -154,7 +155,7 @@ public static class SessionEndpoints
         };
 
     private static ProblemHttpResult SessionNotFound() =>
-        TypedResults.Problem(title: "Session not found or expired.", statusCode: StatusCodes.Status404NotFound);
+        GuidedResults.Problem(UserError.Of("session.expired"), StatusCodes.Status404NotFound);
 
     private static async IAsyncEnumerable<SseItem<PipelineEventDto>> ToSseItems(
         IAsyncEnumerable<PipelineEvent> events,

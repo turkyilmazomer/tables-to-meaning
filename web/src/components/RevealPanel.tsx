@@ -1,6 +1,7 @@
 import type { ItemReveal, MatchResult, Suggestion } from '../api/guided';
 import { t } from '../i18n';
 import { describeAssumption, describeField, evidenceText, formatAnswer, sameProposal, servedModel } from '../guided/format';
+import { EnglishContentNote } from './LanguageSwitch';
 
 function FieldList({ match }: { match: MatchResult }) {
   return (
@@ -84,6 +85,7 @@ export function RevealPanel({ reveal }: { reveal: ItemReveal }) {
           <h4 id="reveal-walkthrough" className="reveal__heading">
             {t('reveal.walkthrough')}
           </h4>
+          <EnglishContentNote />
           {note.available && note.expected && note.match ? (
             <>
               <p className="reveal__answer">{formatAnswer(note.expected)}</p>

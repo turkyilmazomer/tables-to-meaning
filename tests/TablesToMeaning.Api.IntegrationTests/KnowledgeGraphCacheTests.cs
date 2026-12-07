@@ -6,10 +6,18 @@ using TablesToMeaning.Application.Ports;
 
 namespace TablesToMeaning.Api.IntegrationTests;
 
+/// <summary>
+/// Runs on its own: the start-up warm-up builds a real knowledge graph, which under coverage and next to the other
+/// classes' builds can take minutes of CPU it does not get.
+/// </summary>
+[CollectionDefinition(nameof(KnowledgeGraphCacheRunsAlone), DisableParallelization = true)]
+public sealed class KnowledgeGraphCacheRunsAlone;
+
 /// <summary>The knowledge graph cache: warmed at start-up, restored for a session with the same decisions.</summary>
+[Collection(nameof(KnowledgeGraphCacheRunsAlone))]
 public sealed class KnowledgeGraphCacheTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
-    private static readonly TimeSpan Patience = TimeSpan.FromMinutes(3);
+    private static readonly TimeSpan Patience = TimeSpan.FromMinutes(5);
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 

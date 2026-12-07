@@ -20,7 +20,7 @@ import { StepPanel } from './components/StepPanel';
 import { WhyPanel } from './components/WhyPanel';
 import { edgeIdsForItem } from './graph/toCytoscapeElements';
 import { decisionOf, pathHighlights } from './guided/queryFormat';
-import { t } from './i18n';
+import { formatNumber, t } from './i18n';
 import { decisionSteps, newMetricTarget, useGuided } from './state/useGuided';
 import { useInstances, useWhy } from './state/useInferences';
 import { useKnowledgeGraph } from './state/useKnowledgeGraph';
@@ -28,6 +28,9 @@ import { useLlm } from './state/useLlm';
 import { useQueries } from './state/useQueries';
 import { useSamples } from './state/useSamples';
 import { sessionIdFromHash, useSession } from './state/useSession';
+import { setTipsHidden, tipsHidden } from './guided/guide';
+import { StepGuide } from './components/StepGuide';
+import { LanguageSwitch } from './components/LanguageSwitch';
 
 export function App() {
   const { samples, error: samplesError } = useSamples();
@@ -45,6 +48,11 @@ export function App() {
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [graphView, setGraphView] = useState<GraphView>('concepts');
   const [whyTripleId, setWhyTripleId] = useState<string | null>(null);
+  const [hideTips, setHideTips] = useState(() => tipsHidden());
+  const changeTips = (hidden: boolean) => {
+    setTipsHidden(hidden);
+    setHideTips(hidden);
+  };
   const resumed = useRef(false);
   const sessionId = state.sessionId;
   const knowledgeGraph = useKnowledgeGraph(state.ontology ? sessionId : null, guided.overview?.currentStep ?? null);
@@ -174,6 +182,8 @@ export function App() {
         {decisionSteps.includes(step.step) && (
           <StepPanel
           step={step}
+          overview={guided.overview}
+          onShowTips={hideTips ? () => { changeTips(false); } : undefined}
           selectedTarget={item?.targetId ?? null}
           busy={guided.busy}
           onSelect={(targetId) => {
@@ -293,6 +303,8 @@ export function App() {
       />
     ) : null;
   const card = whyCard ?? newMetricCard ?? answerCard ?? breakCard ?? decisionCard;
+  const guide = step && guided.overview && !hideTips ? <StepGuide step={step} overview={guided.overview} onHide={() => { changeTips(true); }} /> : null;
+  const graphHint = step?.step === 'classifyTables' ? t('graph.hint.tables') : t('graph.hint.concepts');
 
   return (
     <div className="app-shell">
@@ -305,7 +317,7 @@ export function App() {
           <p className="app-tagline">{t('app.tagline')}</p>
           {state.upload?.willTruncate && (
             <p className="synthetic-banner" role="note">
-              {t('upload.truncated', { estimated: state.upload.estimatedTriples.toLocaleString('en-US'), limit: state.upload.tripleLimit.toLocaleString('en-US') })}
+              {t('upload.truncated', { estimated: formatNumber(state.upload.estimatedTriples), limit: formatNumber(state.upload.tripleLimit) })}
             </p>
           )}
           {state.sample?.synthetic && (
@@ -320,6 +332,7 @@ export function App() {
               {t('app.changeSample')}
             </button>
           )}
+          <LanguageSwitch />
           <ApiStatus />
         </div>
       </header>
@@ -342,8 +355,9 @@ export function App() {
         onViewChange={setGraphView}
         instances={instances}
         onSelectInference={setWhyTripleId}
+        hint={hideTips ? null : graphHint}
       />
-      <DetailPanel ontology={state.ontology} schema={state.schema} selectedClassId={selectedClassId} card={card} />
+      <DetailPanel ontology={state.ontology} schema={state.schema} selectedClassId={selectedClassId} card={card} guide={guide} />
       <QueryBar
         enabled={queriesAvailable && ((queries.questions?.freeText.serverModel ?? false) || queries.apiKey.trim().length > 0)}
         busy={queries.busy}

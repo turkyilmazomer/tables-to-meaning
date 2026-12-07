@@ -66,6 +66,7 @@ public sealed class SecurityTests(ApiFactory factory) : IClassFixture<ApiFactory
             if (response.StatusCode == HttpStatusCode.TooManyRequests)
             {
                 response.Headers.RetryAfter!.Delta.ShouldBe(TimeSpan.FromMinutes(1));
+                (await response.Content.ReadFromJsonAsync<JsonElement>(Token)).GetProperty("code").GetString().ShouldBe("limit.rate");
             }
         }
 

@@ -1,6 +1,6 @@
 import type { AssumptionNote, Characteristic, DecisionValue, FieldMatch, GuidedStep, MetricFormat } from '../api/guided';
 import type { Evidence, TableRole } from '../api/types';
-import { isMessageKey, t } from '../i18n';
+import { formatNumber, isMessageKey, t } from '../i18n';
 
 const roleKeys = {
   concept: 'role.concept',
@@ -59,13 +59,13 @@ export function formatAnswer(value: DecisionValue): string {
 export function formatMetricValue(value: number, format: MetricFormat): string {
   switch (format) {
     case 'currency':
-      return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return formatNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     case 'percent':
-      return `${value.toLocaleString('en-US', { maximumFractionDigits: 1 })}%`;
+      return `${formatNumber(value, { maximumFractionDigits: 1 })}%`;
     case 'minutes':
-      return t('metric.minutes', { value: value.toLocaleString('en-US', { maximumFractionDigits: 1 }) });
+      return t('metric.minutes', { value: formatNumber(value, { maximumFractionDigits: 1 }) });
     default:
-      return value.toLocaleString('en-US', { maximumFractionDigits: 2 });
+      return formatNumber(value, { maximumFractionDigits: 2 });
   }
 }
 

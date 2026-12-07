@@ -54,7 +54,9 @@ public sealed class UploadEndpointTests(ApiFactory factory) : IClassFixture<ApiF
         using var empty = await http.PostAsync(new Uri("/api/sessions/upload", UriKind.Relative), new MultipartFormDataContent(), Token);
 
         text.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
-        (await text.Content.ReadFromJsonAsync<JsonElement>(Token)).GetProperty("title").GetString().ShouldBe("The file is not a SQLite database.");
+        var problem = await text.Content.ReadFromJsonAsync<JsonElement>(Token);
+        problem.GetProperty("title").GetString().ShouldBe("The file is not a SQLite database.");
+        problem.GetProperty("code").GetString().ShouldBe("upload.notSqlite", "the UI words the error from its resources");
         json.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         empty.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         Directory.EnumerateDirectories(factory.SessionsRoot).ShouldAllBe(folder => Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Any(file => file.EndsWith("session.json", StringComparison.Ordinal)));
@@ -69,6 +71,22 @@ public sealed class UploadEndpointTests(ApiFactory factory) : IClassFixture<ApiF
         using var response = await UploadAsync(http, await File.ReadAllBytesAsync(RepositoryPaths.SampleDatabase("chinook"), Token));
 
         response.StatusCode.ShouldBe(HttpStatusCode.RequestEntityTooLarge);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
+        problem.GetProperty("code").GetString().ShouldBe("upload.tooLarge");
+        problem.GetProperty("parameters").GetProperty("limitMb").GetString().ShouldBe("0");
+    }
+
+    [Fact]
+    public async Task An_unknown_or_expired_session_answers_with_its_code()
+    {
+        using var http = factory.CreateClient();
+
+        using var response = await http.GetAsync(new Uri("/api/sessions/AAAAAAAAAAAAAAAAAAAAAA", UriKind.Relative), Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
+        problem.GetProperty("code").GetString().ShouldBe("session.expired");
+        problem.GetProperty("title").GetString().ShouldBe("Session not found or expired.");
     }
 
     private static async Task<HttpResponseMessage> UploadAsync(HttpClient http, byte[] content)

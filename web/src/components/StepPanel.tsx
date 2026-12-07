@@ -1,5 +1,7 @@
-import type { StepItem, StepView } from '../api/guided';
+import type { SessionOverview, StepItem, StepView } from '../api/guided';
+import { nextAction } from '../guided/guide';
 import { t } from '../i18n';
+import { EnglishContentNote } from './LanguageSwitch';
 
 interface StepPanelProps {
   step: StepView;
@@ -9,6 +11,10 @@ interface StepPanelProps {
   onComplete: () => void;
   /** Step 4: start writing a metric of the user's own. */
   onAddMetric?: () => void;
+  /** The session's steps, for the next action. */
+  overview?: SessionOverview;
+  /** The tips are hidden: offer to show them again. */
+  onShowTips?: () => void;
 }
 
 function itemMarker(item: StepItem): { className: string; label: string } {
@@ -27,10 +33,11 @@ function itemCaption(item: StepItem): string | null {
 }
 
 /** Intro, score and items of the viewed step, plus the button that completes it. */
-export function StepPanel({ step, selectedTarget, busy, onSelect, onComplete, onAddMetric }: StepPanelProps) {
+export function StepPanel({ step, selectedTarget, busy, onSelect, onComplete, onAddMetric, overview, onShowTips }: StepPanelProps) {
   const metrics = step.step === 'defineMetrics';
   const counter = step.counter;
   const allAnswered = counter.answered === counter.total;
+  const action = overview ? nextAction(step, overview) : null;
   const counterText = t(counter.basis === 'walkthrough' ? 'counter.walkthrough' : 'counter.suggestion', {
     matched: counter.matched,
     compared: counter.compared,
@@ -41,7 +48,27 @@ export function StepPanel({ step, selectedTarget, busy, onSelect, onComplete, on
       <h3 id="step-panel-title" className="step-panel__title">
         {t(`guidedStep.${step.step}`)}
       </h3>
-      {step.intro && <p className="panel__hint">{step.intro}</p>}
+      {action && (
+        <p className={`step-panel__next${action.canComplete ? ' step-panel__next--ready' : ''}`} aria-live="polite">
+          <strong>{t('guide.nextLabel')}</strong> {t(action.key, action.values)}
+          {onShowTips && (
+            <>
+              {' '}
+              <button type="button" className="button button--link" onClick={onShowTips}>
+                {t('guide.show')}
+              </button>
+            </>
+          )}
+        </p>
+      )}
+      {step.intro && (
+        <>
+          <EnglishContentNote />
+          <p className="panel__hint" lang="en">
+            {step.intro}
+          </p>
+        </>
+      )}
       <p className="step-panel__counter" aria-live="polite">
         {counterText}
         {counter.skipped > 0 && <> · {t('counter.skipped', { count: counter.skipped })}</>}
@@ -80,7 +107,7 @@ export function StepPanel({ step, selectedTarget, busy, onSelect, onComplete, on
         </button>
       )}
       {step.status === 'current' ? (
-        <button type="button" className="button button--primary step-panel__complete" disabled={!allAnswered || busy} onClick={onComplete}>
+        <button type="button" className={`button button--primary step-panel__complete${allAnswered && !busy ? ' button--attention' : ''}`} disabled={!allAnswered || busy} onClick={onComplete}>
           {t('step.complete')}
         </button>
       ) : (

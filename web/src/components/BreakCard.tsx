@@ -4,7 +4,7 @@ import type { BreakView, DecisionChange } from '../api/query';
 import type { Ontology } from '../api/types';
 import { t } from '../i18n';
 import { ImpactList } from './ImpactList';
-import { KeyField } from './QueryPanel';
+import { KeyField } from './KeyField';
 import { Comparison } from './QueryTraceView';
 
 interface ChangeEditorProps {
