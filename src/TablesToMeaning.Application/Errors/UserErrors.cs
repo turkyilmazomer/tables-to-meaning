@@ -68,7 +68,7 @@ public static partial class UserErrors
         ["agent.unknownSample"] = "Unknown sample {sample}. Use chinook, northwind or aero.",
         ["agent.sampleUnavailable"] = "The sample {sample} is still being prepared. Try again in a few seconds.",
         ["agent.codeInvalid"] = "This connection code is not valid: it was revoked, its session expired, or it was mistyped. Create a new one in the app (step 5).",
-        ["agent.stepsIncomplete"] = "Finish steps 1 to 4 in the app before connecting an agent to this session.",
+        ["agent.stepsIncomplete"] = "Finish steps 1 to 3 in the app before connecting an assistant to this session.",
         ["agent.contextExpired"] = "This context expired or is unknown. Call open_sample or open_session again.",
         ["agent.unknownElement"] = "Unknown ontology element {id}. Use the ids from get_ontology.",
         ["agent.notValueList"] = "{id} is a concept, not a list of values. Pass one of its attribute ids to get its most frequent values.",

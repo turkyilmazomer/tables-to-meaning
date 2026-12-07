@@ -12,7 +12,7 @@ you see what the system suggests and why: the rule that fired, its evidence, and
 confidence and rationale. At the end you ask questions in plain English and see the same question answered with and
 without the ontology.
 
-**Live demo:** https://tables-to-meaning-production.up.railway.app
+**Live demo:** https://ontology.omerturkyilmaz.com
 
 ![Step 5 on the synthetic airline sample: the question, the path the agent's query used in the ontology graph, the SQL and its result](docs/images/guided-flow.png)
 
@@ -50,7 +50,7 @@ choice. The samples' walkthrough notes and ready-made questions are still in Eng
 ## Install
 
 Every release is published as a Docker image for Intel/AMD and Apple Silicon/ARM computers:
-`ghcr.io/turkyilmazomer/tables-to-meaning`. If you only want to try it, the [live demo](https://tables-to-meaning-production.up.railway.app)
+`ghcr.io/turkyilmazomer/tables-to-meaning`. If you only want to try it, the [live demo](https://ontology.omerturkyilmaz.com)
 needs no installation.
 
 ```bash
@@ -100,33 +100,54 @@ No API key is needed for the samples: their ready-made questions work without on
 [docs/llm-providers.md](docs/llm-providers.md) (Claude, a local model through Ollama, or any OpenAI-compatible
 endpoint). In the browser you can also bring your own key: it is sent with each request and never stored or logged.
 
+<a id="ask-your-ai-assistant"></a>
 <a id="ask-with-your-own-agent"></a>
 
-## Ask with your own agent (MCP)
+## Ask your AI assistant (MCP)
 
-Connect your own AI agent to the app as an MCP server, and ask your questions there: the agent reads the ontology through
-the app's tools, writes one SELECT, and the app's SQL guard runs it. No API key is entered anywhere; your agent's own
-account pays for its thinking. Every query appears live in the app.
+Connect your own AI assistant to the app as a remote MCP server (a *connector*) and ask your questions there: the
+assistant reads the ontology through the app's tools, writes one SELECT, and the app's SQL guard runs it. No API key is
+entered anywhere and no sign-in is needed; your assistant's own account pays for its thinking. Every query appears live
+in the app.
 
-**Address:** `https://tables-to-meaning-production.up.railway.app/mcp` (your own Docker install: `http://localhost:8080/mcp`).
+**Address:** `https://ontology.omerturkyilmaz.com/mcp` (also `https://tables-to-meaning-production.up.railway.app/mcp`;
+your own Docker install: `http://localhost:8080/mcp`).
 
-| Client | How to add it |
-|---|---|
-| **claude.ai** and **Claude Desktop** | Settings → Connectors → **Add custom connector**, name *Tables to Meaning*, the address above, no authentication. Available on every plan (Free: one custom connector); on Team and Enterprise an Owner adds it to the organization first ([Anthropic's guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)). These connectors reach the server from Anthropic's cloud, so they need the public address, not `localhost`. |
-| **VS Code** | One click: *Install in VS Code* in the app (step 5, *Ask with your own agent*). Or: command palette → *MCP: Add Server…* → HTTP, or add to your `mcp.json`: `{"servers": {"tables-to-meaning": {"type": "http", "url": "https://tables-to-meaning-production.up.railway.app/mcp"}}}`. Ask in Copilot Chat's agent mode; you can choose a Claude model there. |
-| **Cursor** | One click: *Install in Cursor* in the app (step 5). Or: Settings → MCP → *Add new MCP server*, or add to `~/.cursor/mcp.json`: `{"mcpServers": {"tables-to-meaning": {"url": "https://tables-to-meaning-production.up.railway.app/mcp"}}}`. |
-| **Claude Code** | `claude mcp add --transport http tables-to-meaning https://tables-to-meaning-production.up.railway.app/mcp` |
+**Your own ontology or database, in three steps:**
 
-**Try it** with a sample (no code needed): *"With Tables to Meaning, open the chinook sample and tell me which three
-genres brought in the most revenue."* The agent calls `open_sample`, `get_ontology`, `find_paths` and `run_query`, and
-gives you a link where you can watch its queries live, with the path it used in the ontology graph.
+1. Add the address above to your assistant (table below).
+2. In the app, finish step 3 (relationships). The **Ask your AI assistant** box appears at the top of the steps panel;
+   click *Create a connection code*.
+3. Click *Copy the message*, paste it into your assistant and finish it with your question. The message reads
+   *"Connect to Tables to Meaning with this connection code: … Then answer this question about the database: …"*.
+   The assistant's queries appear in step 5 as they run.
 
-**Your own ontology or database:** finish steps 1 to 4 in the app, then in step 5 under *Ask with your own agent* create a
-connection code and tell your agent *"Open my Tables to Meaning session with this code: …"*. Its queries appear in step 5
-as they run. The code gives read access to that session only, is shown once, ends with the session and can be revoked.
+The code gives read access to that one database only, is shown once, ends with the session (24 hours) and can be
+revoked with *Revoke*.
+
+**Try it with a sample** (no code needed): *"With Tables to Meaning, open the chinook sample and tell me which three
+genres brought in the most revenue."* The assistant calls `open_sample`, `get_ontology`, `find_paths` and `run_query`,
+and gives you a link where you can watch its queries live, with the path it used in the ontology graph.
+
+### Which assistants can connect
+
+Only assistants whose official documentation says they can add a remote MCP server by URL are listed (checked
+7 December 2026). The connectors of the chat assistants reach the server from their own cloud, so they need the public
+address, not `localhost`.
+
+| Assistant | Plans | How to add it |
+|---|---|---|
+| **Claude** (claude.ai, Claude Desktop and mobile) | Every plan; Free: one custom connector. On Team and Enterprise an Owner adds it to the organization first. | Settings → Connectors → **Add custom connector**, name *Tables to Meaning*, the address above, no authentication. [Anthropic](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) |
+| **ChatGPT** | Business, Enterprise and Edu (full MCP, web); Pro (custom MCP servers with read and fetch, which is all these tools do). Plus and Free are not listed. | In developer mode: Settings → Plugins → add an MCP server (*Create as a plugin*) with the address above, no authentication. [OpenAI help](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt), [developer guide](https://developers.openai.com/api/docs/guides/developer-mode) |
+| **Gemini app** | Personal Google Account, 18 or older, in the US, with Gemini history on; not work or school accounts. | Gemini on the web → Connected apps → add a custom app by its MCP URL; it then works in the web and mobile apps. Google's page does not say whether servers without authentication are supported. [Google](https://support.google.com/gemini/answer/17209137) |
+| **Mistral Le Chat** | Every plan; only an admin adds custom connectors (on Free, Pro and Student you are the admin). | Connectors → add an MCP connector with the address above, authentication *None*. [Mistral](https://docs.mistral.ai/le-chat/knowledge-integrations/connectors/mcp-connectors) |
+| **Microsoft Copilot Studio** | Business licence. | In an agent, add a Model Context Protocol tool with the address above, authentication *None*. [Microsoft](https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent) |
+| **VS Code** | Any (Copilot Chat agent mode). | One click: *Install in VS Code* in the box in the app. Or: command palette → *MCP: Add Server…* → HTTP, or add to your `mcp.json`: `{"servers": {"tables-to-meaning": {"type": "http", "url": "https://ontology.omerturkyilmaz.com/mcp"}}}`. |
+| **Cursor** | Any. | One click: *Install in Cursor* in the box. Or: Settings → MCP → *Add new MCP server*, or add to `~/.cursor/mcp.json`: `{"mcpServers": {"tables-to-meaning": {"url": "https://ontology.omerturkyilmaz.com/mcp"}}}`. |
+| **Claude Code** | Any. | `claude mcp add --transport http tables-to-meaning https://ontology.omerturkyilmaz.com/mcp` |
 
 The tools only read: no tool changes your decisions, and every query runs read-only through the guard (one statement,
-2 seconds, 500 rows; the agent receives up to 50). Details, limits and what each tool returns:
+2 seconds, 500 rows; the assistant receives up to 50). Details, limits and what each tool returns:
 [docs/mcp.md](docs/mcp.md).
 
 ## What goes to an AI model, and what does not
@@ -170,7 +191,7 @@ This project starts from data instead:
 
 | Document | About |
 |---|---|
-| [docs/mcp.md](docs/mcp.md) | Ask with your own agent: the MCP tools, security and limits ([Türkçe](docs/mcp.tr.md)) |
+| [docs/mcp.md](docs/mcp.md) | Ask your AI assistant: the MCP tools, security and limits ([Türkçe](docs/mcp.tr.md)) |
 | [docs/how-it-works.md](docs/how-it-works.md) | What happens behind each step, with diagrams ([Türkçe](docs/how-it-works.tr.md)) |
 | [docs/architecture.md](docs/architecture.md) | How the code is organised and how a session flows through it |
 | [docs/operations.md](docs/operations.md) | Configuration, hosting (Docker, Railway), ontology IRIs, load and export checks |

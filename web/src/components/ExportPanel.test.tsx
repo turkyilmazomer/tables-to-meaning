@@ -5,11 +5,11 @@ import { ExportPanel } from './ExportPanel';
 
 describe('ExportPanel', () => {
   it('builds the download link from the choices and checks the base IRI', async () => {
-    render(<ExportPanel sessionId="s 1" baseIri="https://example.org/tables-to-meaning/chinook/" mappingAvailable={false} />);
+    render(<ExportPanel sessionId="s 1" baseIri="https://ontology.omerturkyilmaz.com/chinook/" mappingAvailable={false} />);
 
     const link = screen.getByRole('link', { name: 'Download' });
     expect(link.getAttribute('href')).toBe(
-      '/api/sessions/s%201/export?artifact=ontology&format=rdfXml&baseIri=https%3A%2F%2Fexample.org%2Ftables-to-meaning%2Fchinook%2F&provenance=false',
+      '/api/sessions/s%201/export?artifact=ontology&format=rdfXml&baseIri=https%3A%2F%2Fontology.omerturkyilmaz.com%2Fchinook%2F&provenance=false',
     );
     expect(screen.getByRole('option', { name: 'R2RML mapping' })).toBeDisabled();
 

@@ -62,6 +62,11 @@ export function fetchWatch(watchId: string, signal?: AbortSignal): Promise<Watch
   return send<WatchView>(`/api/watch/${encodeURIComponent(watchId)}`, { signal });
 }
 
+/** The read-only example of a sample: its walkthrough ontology and a few prepared answers. */
+export function fetchExample(sampleId: string, signal?: AbortSignal): Promise<WatchView> {
+  return send<WatchView>(`/api/example/${encodeURIComponent(sampleId)}`, { signal });
+}
+
 /** The live answers of a watch page. */
 export const watchEvents = (watchId: string) => `/api/watch/${encodeURIComponent(watchId)}/events`;
 

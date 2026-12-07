@@ -53,7 +53,7 @@ public sealed class OntologyPipelineTests
         schema.Schema.ForeignKeys.ShouldBe([StubAdapters.InferredAlbumArtist]);
         schema.Profiles.Count.ShouldBe(2);
         var ontology = (OntologyModel)_store.Artifacts[(_sessionId, SessionArtifact.Ontology)];
-        ontology.BaseIri.ShouldBe("https://example.org/tables-to-meaning/chinook/");
+        ontology.BaseIri.ShouldBe("https://ontology.omerturkyilmaz.com/chinook/");
         _store.Artifacts[(_sessionId, SessionArtifact.OntologyTurtle)].ShouldBe("# 2 classes");
     }
 

@@ -24,7 +24,7 @@ environment variable: replace `:` with `__` (`Ingest:MaxFileBytes` → `Ingest__
 
 | Setting | Default | What it does |
 |---|---|---|
-| `Ontology:BaseIri` | `https://example.org/tables-to-meaning/` | Namespace of every ontology: `{BaseIri}{sample}/` (see below) |
+| `Ontology:BaseIri` | `https://ontology.omerturkyilmaz.com/` | Namespace of every ontology: `{BaseIri}{sample}/` (see below) |
 | `Sessions:Root` | system temp folder; `/tmp/sessions` in the image | Where session folders and the cache live |
 | `Sessions:TimeToLive` | `1.00:00:00` | Age at which a session is deleted |
 | `Ingest:MaxFileBytes` / `MaxTables` / `MaxTotalRows` | 20 MB / 100 / 2,000,000 | Upload limits; a larger upload is refused |
@@ -42,10 +42,10 @@ good as the forwarded-headers setting behind a proxy.
 
 ## Ontology IRIs
 
-The ontologies use `https://example.org/tables-to-meaning/` as their base IRI. `example.org` is reserved for
-examples, so the IRIs are unambiguous placeholders; they do not have to resolve, and the public demo keeps them. The
-demo's own address (`*.up.railway.app`, below) is deliberately not used as the base IRI: it belongs to the hosting,
-may change with it, and IRIs in exported files should not.
+The ontologies use `https://ontology.omerturkyilmaz.com/` as their base IRI (vocabulary:
+`https://ontology.omerturkyilmaz.com/vocab#`), the project's own domain, so exported files do not depend on the
+hosting. The IRIs name things; they do not have to resolve. Railway's generated address (`*.up.railway.app`, below) is
+deliberately not used: it belongs to the hosting and may change with it.
 
 To use a domain of your own, one environment variable is enough:
 
@@ -65,7 +65,7 @@ Nothing else needs to change:
 Independently, the Export panel lets a user write any base IRI into one download without changing the server.
 
 The app's own annotation vocabulary (provenance, source table and column, metric properties) has the prefix `ttm:`
-and the fixed namespace `https://example.org/tables-to-meaning/vocab#` (`TablesToMeaningVocabulary`). It does not
+and the fixed namespace `https://ontology.omerturkyilmaz.com/vocab#` (`TablesToMeaningVocabulary`). It does not
 follow `Ontology__BaseIri` on purpose: a vocabulary's IRIs should be the same in every installation. Moving it to a
 domain of your own is a one-line change in that class (and its snapshot tests).
 
@@ -119,9 +119,11 @@ Railway builds the [Dockerfile](../Dockerfile) as it is. Service settings:
 |---|---|---|
 | `ForwardedHeaders__TrustAllProxies` | `true` | The service is reachable only through Railway's edge, whose addresses are not fixed |
 | `ForwardedHeaders__ForHeaderName` | `X-Real-IP` | Railway documents `X-Real-IP` as the client address it sets; checked after deploy (below) |
-`Ontology__BaseIri` is not set: the IRIs stay on `example.org` (see Ontology IRIs).
+`Ontology__BaseIri` is not set: the default `https://ontology.omerturkyilmaz.com/` applies (see Ontology IRIs).
 
-The demo is served at the address Railway generates (`https://<service>.up.railway.app`); no custom domain is needed.
+The demo is served at https://ontology.omerturkyilmaz.com (a Railway custom domain: a CNAME to the service's Railway
+target and a TXT verification record, DNS only, certificate by Railway) and still at the address Railway generates
+(`https://<service>.up.railway.app`).
 Generate it with target port **8080** (`ASPNETCORE_HTTP_PORTS` in the image). Railway terminates HTTPS at its edge.
 
 **Storage.** Without a volume, sessions live in the container's ephemeral disk (`/tmp/sessions`) and are lost on every

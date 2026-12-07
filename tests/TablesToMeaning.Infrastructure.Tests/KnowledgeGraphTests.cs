@@ -14,7 +14,7 @@ namespace TablesToMeaning.Infrastructure.Tests;
 /// <summary>The knowledge graphs of the bundled samples after following their walkthroughs (PLAN.md M4 acceptance).</summary>
 public sealed class KnowledgeGraphTests
 {
-    private const string Chinook = "https://example.org/tables-to-meaning/chinook/";
+    private const string Chinook = "https://ontology.omerturkyilmaz.com/chinook/";
 
     [Theory]
     [InlineData(SampleDatabases.Chinook, 79_151, 8_715, 7, 5, 0)]
@@ -83,7 +83,7 @@ public sealed class KnowledgeGraphTests
     public async Task Aero_sorts_aircraft_into_the_status_classes()
     {
         var graph = await SampleKnowledgeGraph.GetAsync(SampleDatabases.Aero);
-        const string aero = "https://example.org/tables-to-meaning/aero/";
+        const string aero = "https://ontology.omerturkyilmaz.com/aero/";
 
         graph.Ontology.ValueClasses!.Select(valueClass => valueClass.Label).ShouldBe(["Aircraft (Active)", "Aircraft (In maintenance)", "Aircraft (Retired)", "Aircraft (Stored)"]);
         graph.InferredBy(InferenceRules.HasValueClass)

@@ -1,11 +1,32 @@
-# Ask with your own agent (MCP)
+# Ask your AI assistant (MCP)
 
 [Türkçe](mcp.tr.md) · English
 
-The app is also an MCP server at `/mcp` (Streamable HTTP). A user connects their own agent (claude.ai, Claude Desktop,
-VS Code, Cursor, Claude Code or any MCP client) and asks there. The agent reads the ontology through the tools, writes
+The app is also an MCP server at `/mcp` (Streamable HTTP). A user connects their own AI assistant (Claude, ChatGPT,
+Gemini, Mistral Le Chat, Copilot Studio, VS Code, Cursor, Claude Code or any MCP client) and asks there. The agent reads the ontology through the tools, writes
 one SELECT, and the server runs it through the same SQL guard as everything else. The server never calls a model on this
-path and holds no key. Setup per client: [README](../README.md#ask-with-your-own-agent); the step 5 panel also has one-click install links for VS Code (`vscode:mcp/install?…`, the JSON of the server) and Cursor (`cursor://anysphere.cursor-deeplink/mcp/install?…`, its base64 configuration).
+path and holds no key. Address: `https://ontology.omerturkyilmaz.com/mcp`.
+
+## Assistants and setup
+
+Setup per assistant, with the plans each one supports and the official sources:
+[README](../README.md#ask-your-ai-assistant). In short (official docs, checked 7 December 2026):
+
+| Assistant | Remote MCP by URL | Plans |
+|---|---|---|
+| Claude | Custom connector | Every plan (Free: one); Team/Enterprise: an Owner adds it |
+| ChatGPT | Developer mode | Business, Enterprise, Edu; Pro with read and fetch only |
+| Gemini app | Connected apps, custom app by MCP URL | Personal account, 18+, US; no-auth support not stated |
+| Mistral Le Chat | Custom MCP connector, auth *None* allowed | Every plan, added by an admin |
+| Microsoft Copilot Studio | MCP tool in an agent, auth *None* allowed | Business licence |
+| VS Code, Cursor, Claude Code | Local configuration | Any |
+
+The **Ask your AI assistant** box appears in the app's steps panel once step 3 is completed: it shows the address with
+one line on adding it in claude.ai, creates a connection code with one click and shows a ready message, in the UI
+language and naming no assistant, to copy: *"Connect to Tables to Meaning with this connection code: {code}. Then answer
+this question about the database: "*. It also has one-click install links for VS Code (`vscode:mcp/install?…`, the
+JSON of the server) and Cursor (`cursor://anysphere.cursor-deeplink/mcp/install?…`, its base64 configuration). The
+start page explains the flow and lists the assistants above.
 
 ## The tools
 
@@ -24,7 +45,7 @@ with a `next` hint.
 
 `open_sample` needs no code: the samples are opened with their walkthrough ontology, built once from a hidden session
 (the knowledge graph warm-up hands it over at start-up) and shared read-only; queries read the sample's own database.
-`open_session` is only for the user's own ontology or upload; the session must have finished steps 1 to 4.
+`open_session` is only for the user's own ontology or upload; the session must have finished steps 1 to 3 (an ontology with relationships; metrics are optional).
 
 A metric placeholder is expanded by the server with the certified expression, exactly as for the app's own questions
 ([querying.md](querying.md#metric-macros)). A failed query comes back as `error` with the guard's code
@@ -36,16 +57,16 @@ question; the app shows the attempts under one question.
 - **Samples:** `watchUrl` (`/watch/{id}`) opens a read-only page with the ontology graph, the agent's questions and, for
   the selected one, the same trace as in the app: concepts, the path in the graph, SQL and result. The watch id is random,
   separate from the context id, and expires with the context (24 hours).
-- **Own session:** the questions appear in step 5 as they run (server-sent events), marked *asked by your agent*, and open
+- **Own session:** the questions appear in step 5 as they run (server-sent events), marked *asked by your assistant*, and open
   in the answer card. They join the session's history, so Break it can use them too.
 
 ## Connection codes
 
-- Created in step 5 (*Create a connection code*): 16 random bytes (22 characters), shown once, kept only in the page's
+- Created in the *Ask your AI assistant* box (*Create a connection code*), shown once step 3 is completed: 16 random bytes (22 characters), shown once, kept only in the page's
   memory. The server stores only the SHA-256 hash: `agent-codes/{hash}.json` next to the sessions, and the hash in the
   session.
 - A code is not the session id: it cannot open the session in a browser or change a decision, only read through the tools.
-- Creating a new code revokes the old one; *Revoke the code* ends it at once, and open contexts of that session answer
+- Creating a new code revokes the old one; *Revoke* ends it at once, and open contexts of that session answer
   `agent.codeInvalid` from then on. A code ends with its session (24 hours).
 - No tool output, link or log contains the code or the session id (an integration test checks the outputs and the logs).
 
@@ -57,7 +78,7 @@ question; the app shows the attempts under one question.
 | Values of lists of values and the 5 most frequent values of a column (from the profile) | The session id or the code |
 | Up to 50 rows of a query, each value cut at 200 characters | File paths, server settings, keys, stack traces |
 
-For an uploaded database this means the user's own data goes to the user's own agent account; the step 5 panel says so.
+For an uploaded database this means the user's own data goes to the user's own assistant account; the box says so.
 Database values can contain text that looks like instructions; the tool descriptions say values are data, and the
 damage is limited because the tools only read that context's data.
 
@@ -119,4 +140,4 @@ The response carries `Mcp-Session-Id`; send it with `notifications/initialized`,
 | Sample worlds, connection codes | `src/TablesToMeaning.Infrastructure/Sessions/SampleAgentWorlds.cs`, `FileAgentConnectionStore.cs` |
 | MCP endpoint, tool descriptions, Origin check | `src/TablesToMeaning.Api/Mcp` |
 | Codes, live answers, watch page API | `src/TablesToMeaning.Api/Endpoints/AgentEndpoints.cs` |
-| Step 5 panel, watch page | `web/src/components/ClaudeConnectPanel.tsx`, `WatchView.tsx` |
+| Assistant box, start page, watch page and example | `web/src/components/AssistantPanel.tsx`, `LandingPage.tsx`, `WatchView.tsx` |

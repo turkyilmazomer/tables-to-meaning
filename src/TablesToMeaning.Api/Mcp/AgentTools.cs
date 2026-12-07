@@ -59,7 +59,7 @@ public sealed partial class AgentTools(AgentToolService service, IHttpContextAcc
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The context.</returns>
     [McpServerTool(Name = "open_session", Title = "Open your own ontology", ReadOnly = true, Destructive = false, Idempotent = false, OpenWorld = false)]
-    [Description("STEP 1 of 4, instead of open_sample. Call this only when the user gives you a connection code from the Tables to Meaning app (step 5, \"Connect your agent\"): it opens the ontology they built or the database they uploaded. The code is a secret: never repeat it to the user or put it in any other tool call. Returns a context id to pass to every other tool. Call get_ontology next.")]
+    [Description("STEP 1 of 4, instead of open_sample. Call this only when the user gives you a connection code from the Tables to Meaning app (the \"Ask your AI assistant\" box), for example in a message like \"Connect to Tables to Meaning with this connection code: ...\": it opens the ontology they built or the database they uploaded. The code is a secret: never repeat it to the user or put it in any other tool call. Returns a context id to pass to every other tool. Call get_ontology next.")]
     public Task<AgentOpenResult> OpenSessionAsync(
         McpServer server,
         [Description("The connection code the user pasted (22 characters).")] string connectionCode,

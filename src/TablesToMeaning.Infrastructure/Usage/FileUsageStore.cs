@@ -33,7 +33,7 @@ internal sealed class FileUsageStore(IOptions<SessionStorageOptions> sessions, I
     public async Task SaveAsync(IReadOnlyList<UsageDay> days, CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-        var temporary = _path + ".tmp";
+        var temporary = $"{_path}.{Guid.NewGuid():N}.tmp";
         await using (var stream = File.Create(temporary))
         {
             await JsonSerializer.SerializeAsync(stream, days, Json, cancellationToken);

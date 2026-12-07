@@ -1,16 +1,26 @@
 import { StrictMode, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
-import { watchIdOf } from './api/agent';
+import { LandingPage } from './components/LandingPage';
 import { WatchView } from './components/WatchView';
+import { exampleSample, routeOf } from './routes';
 import './App.css';
 import { getLocale, subscribeLocale } from './i18n';
 
 /** Re-renders the app when the UI language changes (state is kept: only the texts change). */
 function Root() {
   useSyncExternalStore(subscribeLocale, getLocale);
-  const watchId = watchIdOf(window.location.pathname);
-  return watchId ? <WatchView watchId={watchId} /> : <App />;
+  const route = routeOf(window.location.pathname, window.location.hash);
+  switch (route.page) {
+    case 'landing':
+      return <LandingPage />;
+    case 'example':
+      return <WatchView exampleId={exampleSample} />;
+    case 'watch':
+      return <WatchView watchId={route.watchId} />;
+    default:
+      return <App />;
+  }
 }
 
 const rootElement = document.getElementById('root');

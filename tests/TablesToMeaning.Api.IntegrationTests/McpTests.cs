@@ -20,6 +20,7 @@ public sealed class McpTests(ApiFactory factory) : IClassFixture<ApiFactory>
     private static readonly string[] Revenue = ["metric.revenue"];
     private static readonly string[] TrackAndGenre = ["Track", "Genre"];
     private static readonly string[] Unknown = ["Nope"];
+    private static readonly string[] TrackOnly = ["Track"];
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -191,6 +192,31 @@ public sealed class McpTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         early.Text.ShouldContain("agent.stepsIncomplete");
         wrong.Text.ShouldContain("agent.codeInvalid");
+    }
+
+    [Fact]
+    public async Task An_assistant_can_connect_once_step_three_is_completed_before_any_metric()
+    {
+        using var app = App();
+        using var http = app.CreateClient();
+        var guided = await GuidedClient.StartAsync(http, "chinook", Token);
+        var walkthrough = GuidedClient.WalkthroughAnswers("chinook");
+        for (var step = 0; step < 3; step++)
+        {
+            await guided.AnswerStepAsync(step, walkthrough, null, Token);
+        }
+
+        using var created = await http.PostAsync($"/api/sessions/{guided.SessionId}/agent/code", null, Token);
+        var code = (await created.Content.ReadFromJsonAsync<JsonElement>(Token)).GetProperty("code").GetString()!;
+        var mcp = await new McpHttp(http).InitializeAsync(Token);
+        var opened = await mcp.CallAsync("open_session", new { connectionCode = code }, Token);
+        var context = opened.Json.GetProperty("context").GetString()!;
+        var ontology = (await mcp.CallAsync("get_ontology", new { context }, Token)).Json;
+        var count = (await mcp.CallAsync("run_query", new { context, question = "How many tracks?", sql = "SELECT COUNT(*) FROM Track", concepts = TrackOnly }, Token)).Json;
+
+        opened.IsError.ShouldBeFalse(opened.Text);
+        ontology.GetProperty("metrics").GetArrayLength().ShouldBe(0);
+        count.GetProperty("rows")[0][0].GetInt64().ShouldBe(3503);
     }
 
     [Fact]

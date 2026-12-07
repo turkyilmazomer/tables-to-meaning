@@ -67,9 +67,17 @@ public sealed class QuerySessions(ISessionStore store, IQuestionCatalog catalog,
     /// <param name="sessionId">The session.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The session, or why it is not available.</returns>
-    public async Task<(GuidedOutcome Outcome, QuerySession? Session)> LoadAsync(SessionId sessionId, CancellationToken cancellationToken)
+    public Task<(GuidedOutcome Outcome, QuerySession? Session)> LoadAsync(SessionId sessionId, CancellationToken cancellationToken) =>
+        LoadAsync(sessionId, GuidedStepKind.DefineMetrics, cancellationToken);
+
+    /// <summary>Loads a session once a given step is completed (the user's agent may ask from step 3 on, without metrics).</summary>
+    /// <param name="sessionId">The session.</param>
+    /// <param name="requiredStep">The step that must be completed.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The session, or why it is not available.</returns>
+    public async Task<(GuidedOutcome Outcome, QuerySession? Session)> LoadAsync(SessionId sessionId, GuidedStepKind requiredStep, CancellationToken cancellationToken)
     {
-        var (outcome, workspace, schema, state) = await FindAsync(sessionId, cancellationToken);
+        var (outcome, workspace, schema, state) = await FindAsync(sessionId, requiredStep, cancellationToken);
         if (outcome != GuidedOutcome.Ok)
         {
             return (outcome, null);
@@ -96,7 +104,7 @@ public sealed class QuerySessions(ISessionStore store, IQuestionCatalog catalog,
     public Task SaveHistoryAsync(SessionId sessionId, List<AnswerView> history, CancellationToken cancellationToken) =>
         store.WriteArtifactAsync(sessionId, SessionArtifact.Queries, history.TakeLast(QueryService.MaxHistory).ToList(), cancellationToken);
 
-    private async Task<(GuidedOutcome Outcome, SessionWorkspace? Workspace, SessionSchema? Schema, GuidedSessionState? State)> FindAsync(SessionId sessionId, CancellationToken cancellationToken)
+    private async Task<(GuidedOutcome Outcome, SessionWorkspace? Workspace, SessionSchema? Schema, GuidedSessionState? State)> FindAsync(SessionId sessionId, GuidedStepKind requiredStep, CancellationToken cancellationToken)
     {
         var workspace = await store.FindAsync(sessionId, cancellationToken);
         if (workspace is null)
@@ -111,7 +119,7 @@ public sealed class QuerySessions(ISessionStore store, IQuestionCatalog catalog,
             return (GuidedOutcome.NotReady, null, null, null);
         }
 
-        return state.IsCompleted(GuidedStepKind.DefineMetrics)
+        return state.IsCompleted(requiredStep)
             ? (GuidedOutcome.Ok, workspace, schema, state)
             : (GuidedOutcome.StepNotAvailable, null, null, null);
     }

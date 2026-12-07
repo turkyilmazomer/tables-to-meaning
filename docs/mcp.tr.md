@@ -1,11 +1,33 @@
-# Kendi ajanınla sor (MCP)
+# Kendi AI asistanınla sor (MCP)
 
 Türkçe · [English](mcp.md)
 
-Uygulama aynı zamanda `/mcp` adresinde bir MCP sunucusudur (Streamable HTTP). Kullanıcı kendi ajanını (claude.ai, Claude
-Desktop, VS Code, Cursor, Claude Code ya da herhangi bir MCP istemcisi) bağlar ve sorusunu orada sorar. Ajan ontolojiyi
+Uygulama aynı zamanda `/mcp` adresinde bir MCP sunucusudur (Streamable HTTP). Kullanıcı kendi AI asistanını (Claude,
+ChatGPT, Gemini, Mistral Le Chat, Copilot Studio, VS Code, Cursor, Claude Code ya da herhangi bir MCP istemcisi) bağlar ve
+sorusunu orada sorar. Ajan ontolojiyi
 araçlarla okur, tek bir SELECT yazar; sunucu sorguyu diğer her şeyde kullanılan aynı SQL korumasından geçirerek çalıştırır.
-Sunucu bu yolda hiç model çağırmaz ve anahtar tutmaz. İstemci başına kurulum: [README.tr.md](../README.tr.md#claudeunla-sor); 5. adım panelinde VS Code (`vscode:mcp/install?…`, sunucunun JSON'u) ve Cursor (`cursor://anysphere.cursor-deeplink/mcp/install?…`, base64 ayarı) için tek tık kurulum bağlantıları da var.
+Sunucu bu yolda hiç model çağırmaz ve anahtar tutmaz. Adres: `https://ontology.omerturkyilmaz.com/mcp`.
+
+## Asistanlar ve kurulum
+
+Her asistanın kurulumu, desteklediği planlar ve resmî kaynaklar: [README.tr.md](../README.tr.md#kendi-ai-asistaninla-sor).
+Kısaca (resmî dokümanlar, 7 Aralık 2026'da kontrol edildi):
+
+| Asistan | Adresle uzak MCP | Planlar |
+|---|---|---|
+| Claude | Özel bağlayıcı | Tüm planlar (Free: bir tane); Team/Enterprise: Owner ekler |
+| ChatGPT | Geliştirici modu | Business, Enterprise, Edu; Pro yalnızca okuma ve getirmeyle |
+| Gemini uygulaması | Bağlı uygulamalar, MCP adresiyle özel uygulama | Kişisel hesap, 18+, ABD; kimlik doğrulamasız destek belirtilmemiş |
+| Mistral Le Chat | Özel MCP bağlayıcısı, kimlik doğrulama *None* olabilir | Tüm planlar, yönetici ekler |
+| Microsoft Copilot Studio | Ajanda MCP aracı, kimlik doğrulama *None* olabilir | Kurumsal lisans |
+| VS Code, Cursor, Claude Code | Yerel ayar | Hepsi |
+
+**Kendi AI asistanınla sor** kutusu 3. adım tamamlanınca uygulamanın adımlar panelinde çıkar: adresi ve claude.ai'de nasıl
+ekleneceğini tek satırla gösterir, tek tıkla bağlantı kodu üretir ve arayüz dilinde, hiçbir asistanın adını anmayan hazır
+bir mesajı kopyalamaya sunar: *"Tables to Meaning'e şu bağlantı koduyla bağlan: {kod}. Sonra bu veritabanı hakkında şu
+soruyu yanıtla: "*. VS Code (`vscode:mcp/install?…`, sunucunun JSON'u) ve Cursor
+(`cursor://anysphere.cursor-deeplink/mcp/install?…`, base64 ayarı) için tek tık kurulum bağlantıları da var. Tanıtım
+sayfası akışı anlatır ve yukarıdaki asistanları listeler.
 
 ## Araçlar
 
@@ -24,7 +46,7 @@ ipucuyla biter.
 
 `open_sample` kod istemez: örnekler rehber ontolojileriyle açılır. Bu ontoloji gizli bir oturumdan bir kez kurulur (bilgi
 grafı ısındırması açılışta teslim eder) ve salt okunur paylaşılır; sorgular örneğin kendi veritabanını okur. `open_session`
-yalnızca kullanıcının kendi ontolojisi ya da yüklemesi içindir; oturumun 1–4. adımları tamamlamış olması gerekir.
+yalnızca kullanıcının kendi ontolojisi ya da yüklemesi içindir; oturumun 1–3. adımları tamamlamış olması gerekir (ilişkileriyle bir ontoloji; metrikler isteğe bağlı).
 
 Metrik yer tutucusunu sunucu, uygulamanın kendi sorularındaki gibi onaylı ifadeyle açar
 ([querying.md](querying.md#metric-macros), İngilizce). Başarısız bir sorgu, korumanın koduyla (`guard.action`,
@@ -36,15 +58,15 @@ uygulama denemeleri tek bir sorunun altında gösterir.
 - **Örnekler:** `watchUrl` (`/watch/{id}`) salt okunur bir sayfa açar: ontoloji grafı, ajanın soruları ve seçilen soru için
   uygulamadakiyle aynı iz (kavramlar, graftaki yol, SQL ve sonuç). İzleme kimliği rastgeledir, bağlam kimliğinden ayrıdır
   ve bağlamla birlikte (24 saat) biter.
-- **Kendi oturumu:** sorular çalıştıkça 5. adımda görünür (sunucu gönderimli olaylar, SSE), *ajanın sordu* diye işaretlenir
+- **Kendi oturumu:** sorular çalıştıkça 5. adımda görünür (sunucu gönderimli olaylar, SSE), *asistanın sordu* diye işaretlenir
   ve cevap kartında açılır. Oturumun geçmişine eklenir; Boz ve gör de onları kullanabilir.
 
 ## Bağlantı kodları
 
-- 5. adımda (*Bağlantı kodu oluştur*) üretilir: 16 rastgele bayt (22 karakter), bir kez gösterilir, yalnızca sayfanın
+- 3. adım tamamlanınca çıkan *Kendi AI asistanınla sor* kutusunda (*Bağlantı kodu oluştur*) üretilir: 16 rastgele bayt (22 karakter), bir kez gösterilir, yalnızca sayfanın
   belleğinde tutulur. Sunucu yalnızca SHA-256 özetini saklar: oturumların yanında `agent-codes/{özet}.json` ve oturumda özet.
 - Kod oturum kimliği değildir: oturumu tarayıcıda açamaz ya da bir kararı değiştiremez, yalnızca araçlarla okur.
-- Yeni kod oluşturmak eskisini iptal eder; *Kodu iptal et* onu hemen bitirir ve o oturumun açık bağlamları bundan sonra
+- Yeni kod oluşturmak eskisini iptal eder; *İptal et* onu hemen bitirir ve o oturumun açık bağlamları bundan sonra
   `agent.codeInvalid` döner. Kod oturumuyla (24 saat) biter.
 - Hiçbir araç çıktısı, bağlantı ya da log kodu veya oturum kimliğini içermez (bir entegrasyon testi çıktıları ve logları
   denetler).
@@ -57,7 +79,7 @@ uygulama denemeleri tek bir sorunun altında gösterir.
 | Değer listelerinin değerleri ve bir kolonun en sık 5 değeri (profilden) | Oturum kimliği ya da kod |
 | Bir sorgunun en fazla 50 satırı, her değer 200 karakterde kesilir | Dosya yolları, sunucu ayarları, anahtarlar, yığın izleri |
 
-Yüklenen bir veritabanında bu, kullanıcının kendi verisinin kendi ajan hesabına gitmesi demektir; 5. adım paneli bunu
+Yüklenen bir veritabanında bu, kullanıcının kendi verisinin kendi asistan hesabına gitmesi demektir; kutu bunu
 söyler. Veritabanı değerleri talimat gibi görünen metin içerebilir; araç açıklamaları değerlerin veri olduğunu söyler ve
 araçlar yalnızca o bağlamın verisini okuduğu için zarar sınırlıdır.
 
@@ -119,4 +141,4 @@ Yanıt `Mcp-Session-Id` taşır; onu `notifications/initialized`, `tools/list` v
 | Örnek dünyaları, bağlantı kodları | `src/TablesToMeaning.Infrastructure/Sessions/SampleAgentWorlds.cs`, `FileAgentConnectionStore.cs` |
 | MCP uç noktası, araç açıklamaları, Origin denetimi | `src/TablesToMeaning.Api/Mcp` |
 | Kodlar, canlı cevaplar, izleme sayfası API'si | `src/TablesToMeaning.Api/Endpoints/AgentEndpoints.cs` |
-| 5. adım paneli, izleme sayfası | `web/src/components/ClaudeConnectPanel.tsx`, `WatchView.tsx` |
+| Asistan kutusu, tanıtım sayfası, izleme sayfası ve örnek | `web/src/components/AssistantPanel.tsx`, `LandingPage.tsx`, `WatchView.tsx` |

@@ -1,4 +1,4 @@
-import { useState, type ReactNode, type SyntheticEvent } from 'react';
+import { useState, type SyntheticEvent } from 'react';
 import type { AskRequest, QuestionsView } from '../api/query';
 import { t } from '../i18n';
 import { KeyField } from './KeyField';
@@ -15,12 +15,10 @@ interface QueryPanelProps {
   onAsk: (request: AskRequest) => void;
   onShowAnswer: (id: string) => void;
   onContinue: () => void;
-  /** Connecting the user's own agent (MCP). */
-  agent?: ReactNode;
 }
 
 /** Step 5, left panel: ready-made questions (no AI call), the user's own question, and the questions asked so far. */
-export function QueryPanel({ questions, selectedAnswerId, busy, error, apiKey, canContinue, onApiKey, onAsk, onShowAnswer, onContinue, agent = null }: QueryPanelProps) {
+export function QueryPanel({ questions, selectedAnswerId, busy, error, apiKey, canContinue, onApiKey, onAsk, onShowAnswer, onContinue }: QueryPanelProps) {
   const [text, setText] = useState('');
   const [compare, setCompare] = useState(true);
   const serverModel = questions?.freeText.serverModel ?? false;
@@ -129,7 +127,6 @@ export function QueryPanel({ questions, selectedAnswerId, busy, error, apiKey, c
           </ul>
         </>
       )}
-      {agent}
       {canContinue && (
         <button type="button" className="button button--primary step-panel__complete" disabled={busy} onClick={onContinue}>
           {t('query.continue')}

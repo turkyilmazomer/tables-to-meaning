@@ -19,7 +19,7 @@ namespace TablesToMeaning.Application.Tests;
 /// <summary>The knowledge graph build: stages, the triple limit at three points, failures, and the read use cases.</summary>
 public sealed class KnowledgeGraphServiceTests
 {
-    private const string Base = "https://example.org/tables-to-meaning/chinook/";
+    private const string Base = "https://ontology.omerturkyilmaz.com/chinook/";
     private readonly InMemorySessionStore _store = new();
     private readonly SessionId _sessionId = SessionId.New();
     private readonly FakeParts _parts = new();

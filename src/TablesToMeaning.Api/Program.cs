@@ -76,6 +76,7 @@ app.MapQueryEndpoints();
 app.MapExportEndpoints();
 app.MapAgentEndpoints();
 app.MapUsageEndpoints();
+app.MapExampleEndpoints();
 app.MapApiFallback();
 app.MapFallbackToFile("index.html");
 

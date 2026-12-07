@@ -15,7 +15,7 @@ import { KnowledgeGraphPanel } from './components/KnowledgeGraphPanel';
 import { PipelinePanel } from './components/PipelinePanel';
 import { QueryBar } from './components/QueryBar';
 import { QueryPanel } from './components/QueryPanel';
-import { ClaudeConnectPanel } from './components/ClaudeConnectPanel';
+import { AssistantPanel } from './components/AssistantPanel';
 import { sessionAgentEvents } from './api/agent';
 import { useAgentFeed } from './state/useAgentFeed';
 import { StepBar } from './components/StepBar';
@@ -174,6 +174,7 @@ export function App() {
     guided.overview && step ? (
       <>
         {autoAvailable && llm.status && <AutoModeCard busy={llm.busy || guided.busy} walkthrough={guided.overview.hasWalkthrough} onAuto={() => void llm.auto()} />}
+        {mappingAvailable && sessionId && <AssistantPanel sessionId={sessionId} />}
         {step.step === 'askQuestions' && (
           <QueryPanel
             questions={queries.questions}
@@ -186,7 +187,6 @@ export function App() {
             onAsk={(request) => void queries.ask(request)}
             onShowAnswer={queries.showAnswer}
             onContinue={() => void guided.complete()}
-            agent={sessionId ? <ClaudeConnectPanel sessionId={sessionId} /> : null}
           />
         )}
         {step.step === 'breakIt' && (
@@ -364,7 +364,9 @@ export function App() {
         <div className="app-header__top">
           <div className="app-header__brand">
             <h1 className="app-title">
-              {t('app.title')}
+              <a className="app-title__home" href="/">
+                {t('app.title')}
+              </a>
               {state.sample && <span className="app-title__sample"> · {state.sample.title}</span>}
             </h1>
             {!state.sample && <p className="app-tagline">{t('app.tagline')}</p>}

@@ -270,7 +270,7 @@ Sıra: yönlendirme → graf tasarımı → API anahtarı alanı → Türkçe �
 - Adımlar başlıkta yatay şerit; sol panelde yalnızca adımın görevi, ilerleme ve öğe kartları; sağda yalnızca karar ya da katlanmış yardım; soru çubuğu yalnızca 5. adımda.
 - Başlangıç ekranı tam genişlik; Chinook "İlk kez mi? Buradan başla" notuyla ilk sırada. (Planlanan basit "Kütüphane" örneği kullanıcı kararıyla yapılmadı.)
 
-### M10 — Claude'unla sor (MCP)
+### M10 — Kendi AI asistanınla sor (MCP) (tamamlandı)
 Kullanıcı kendi MCP istemcisini (claude.ai, Claude Desktop, VS Code, Cursor, Claude Code) `/mcp` adresine bağlar; ajan ontolojiyi araçlarla okur, tek bir SELECT yazar, sorguyu sunucunun SQL koruması çalıştırır. Sunucuda model ve anahtar yok.
 - **Girişler:** `open_sample("chinook"|"northwind"|"aero")` oturum kodu istemez (walkthrough ontolojisi, sunucu açılışında bir kez kurulur, paylaşımlı ve salt okunur). `open_session(connectionCode)` yalnızca kullanıcının kendi ontolojisi/yüklemesi için; kod oturum kimliği değildir, 5. adımda üretilir, salt okunur, iptal edilebilir, oturumla biter, yalnızca SHA-256 özeti saklanır.
 - **Araçlar** (hepsi salt okunur; açıklamaları çağrı sırasını söyler: open → get_ontology → find_paths → run_query): `open_sample`, `open_session`, `get_ontology`, `find_paths`, `get_values`, `run_query` (≤50 satır, hücre ≤200 karakter, metrik yer tutucuları sunucuda açılır).
@@ -280,6 +280,15 @@ Kullanıcı kendi MCP istemcisini (claude.ai, Claude Desktop, VS Code, Cursor, C
 - **Paket:** `ModelContextProtocol.AspNetCore` 2.4.1 (Apache-2.0), yalnızca Api'de.
 - **Kapsam dışı:** MCP ile ontolojisiz karşılaştırma, yazma araçları, OAuth, MCP resources/prompts.
 - **Kabul:** canlı adreste claude.ai'den kod girmeden bir Chinook sorusu doğru cevaplanır ve izleme sayfasında görünür (araç sırası raporlanır); bağlantı koduyla sorulan soru 5. adımda anında görünür, iptal edilen kod reddedilir; çıktılarda ve loglarda kod/oturum kimliği yok; aynı IP'den iki MCP oturumu birbirinin kotasını tüketmez; Origin kuralı testli; temiz kopyada build ve testler yeşil.
+
+### M10.1 — Tanıtım sayfası ve "Kendi AI asistanınla sor" kutusu (tamamlandı)
+- **Adresler:** `/` tanıtım sayfası (eski `/#session=…` bağlantıları uygulamayı açar), `/app` uygulama, `/example` salt okunur Chinook örneği (`GET /api/example/{sampleId}`: rehber ontolojisi ve hazır izli en fazla 4 soru; model ya da sorgu çalışmaz), `/watch/{id}` izleme sayfası.
+- **Tanıtım sayfası:** ne yaptığı, üç adım, MCP akışı (adresi ekle → 3. adımdan sonra kod üret → hazır mesajı yapıştır), resmî dokümanlardan doğrulanmış kısa asistan listesi (Claude, ChatGPT, Gemini, Mistral Le Chat, Copilot Studio, VS Code/Cursor/Claude Code); ayrıntı ve kaynaklar README ve `docs/mcp(.tr).md`'de. Doğrulanamayanlar listede yok.
+- **Kutu:** 3. adım tamamlanınca adımlar panelinin üstünde (telefonda da): adres ve kopyala, claude.ai'de tek satırlık ekleme yolu, README bağlantısı, tek tıkla kod ve arayüz dilinde asistandan bağımsız hazır mesaj ("Tables to Meaning'e şu bağlantı koduyla bağlan: <kod>. Sonra bu veritabanı hakkında şu soruyu yanıtla: …"), *Mesajı kopyala*, oturumla (24 saat) biten kod ve *İptal et*. `open_session` artık 1–4 yerine 1–3. adımları ister.
+- **Ontoloji IRI'leri:** `https://ontology.omerturkyilmaz.com/` ve sözlük `https://ontology.omerturkyilmaz.com/vocab#`; canlı adres https://ontology.omerturkyilmaz.com (Railway özel alan adı; Railway adresi de çalışır).
+
+### Hesaplar ve MCP OAuth (taslak, main'de değil)
+E-posta bağlantısıyla hesap, hesapta 3 ontoloji × 20 MB, Resend bildirimi (A) ve MCP için OAuth (B) çalışması `wip/accounts` dalında yedekli; main'e alınmadı. Kararlar: volume (root olarak başla, setpriv ile yetki düşür), DNS proxy kapalı, günlük 90 e-posta, OpenIddict 7.10.1 + EF Core Sqlite 10.0.15 (B için onaylı), redirect URI'de yalnızca birebir eşleşme, yönetici sayfası yok.
 
 ### M11 — NVIDIA Auto Ontology karşılaştırması
 Aynı örneklerde Auto Ontology'nin anlam katmanını bizim OWL ontolojimizle yan yana göstermek ve sorgu sonuçlarını karşılaştırmak. Araştırma ve plan (API anahtarları, maliyet) M10'dan sonra.

@@ -19,7 +19,7 @@ public sealed class AgentToolService(AgentRuntime runtime, AgentData data, Query
     public static readonly IReadOnlyList<string> SampleIds = ["chinook", "northwind", "aero"];
 
     private const string NextAfterOpen = "Call get_ontology with this context next. Then find_paths, then run_query.";
-    private const string SessionNote = "The user sees your queries live in the app, in step 5 under \"Questions from your agent\".";
+    private const string SessionNote = "The user sees your queries live in the app, in step 5, marked \"asked by your assistant\".";
     private const int MaxContextAnswers = 50;
     private const int MaxEchoLength = 80;
     private const int MaxExtraAttempts = 4;
@@ -226,7 +226,7 @@ public sealed class AgentToolService(AgentRuntime runtime, AgentData data, Query
 
     private async Task<AgentWorld> SessionWorldAsync(SessionId sessionId, CancellationToken cancellationToken)
     {
-        var (outcome, session) = await sessions.LoadAsync(sessionId, cancellationToken);
+        var (outcome, session) = await sessions.LoadAsync(sessionId, Domain.Guided.GuidedStepKind.DefineRelationships, cancellationToken);
         if (outcome == GuidedOutcome.SessionNotFound || session is null && outcome is not (GuidedOutcome.NotReady or GuidedOutcome.StepNotAvailable))
         {
             throw new AgentToolException(UserError.Of("agent.codeInvalid"));

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { fetchWatch, watchEvents, type WatchView as WatchData } from '../api/agent';
+import { fetchExample, fetchWatch, watchEvents, type WatchView as WatchData } from '../api/agent';
 import type { AnswerView } from '../api/query';
 import { pathHighlights } from '../guided/queryFormat';
 import { t } from '../i18n';
@@ -17,24 +17,28 @@ export function mergeAnswer(answers: AnswerView[], answer: AnswerView): AnswerVi
 }
 
 interface WatchViewProps {
-  watchId: string;
+  /** The watch page of an agent's sample context, live. */
+  watchId?: string;
+  /** Instead: the read-only example of a sample, with prepared answers and no live feed. */
+  exampleId?: string;
 }
 
 /**
  * The read-only watch page of a sample context: the queries an agent runs through the MCP tools appear here live, with
  * the same trace as in the app (concepts, the path in the graph, SQL, result). Nothing can be changed from here.
  */
-export function WatchView({ watchId }: WatchViewProps) {
+export function WatchView({ watchId, exampleId }: WatchViewProps) {
   const [data, setData] = useState<WatchData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchWatch(watchId, controller.signal)
+    const load = watchId ? fetchWatch(watchId, controller.signal) : fetchExample(exampleId ?? '', controller.signal);
+    load
       .then((loaded) => {
         setData(loaded);
-        setSelectedId(loaded.answers.at(-1)?.id ?? null);
+        setSelectedId((watchId ? loaded.answers.at(-1) : loaded.answers.at(0))?.id ?? null);
       })
       .catch((reason: unknown) => {
         if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : String(reason));
@@ -42,13 +46,13 @@ export function WatchView({ watchId }: WatchViewProps) {
     return () => {
       controller.abort();
     };
-  }, [watchId]);
+  }, [watchId, exampleId]);
 
   const onAnswer = useCallback((answer: AnswerView) => {
     setData((current) => (current ? { ...current, answers: mergeAnswer(current.answers, answer) } : current));
     setSelectedId(answer.id);
   }, []);
-  useAgentFeed(data ? watchEvents(watchId) : null, onAnswer);
+  useAgentFeed(data && watchId ? watchEvents(watchId) : null, onAnswer);
 
   const selected = data?.answers.find((answer) => answer.id === selectedId) ?? null;
   const { stage, replay } = useStages(selected ? `${selected.id}:${String(selected.ontology.trace.attempts.length)}` : '');
@@ -60,13 +64,13 @@ export function WatchView({ watchId }: WatchViewProps) {
         <div className="app-header__top">
           <div className="app-header__brand">
             <h1 className="app-title">
-              {t('watch.title')}
+              {t(watchId ? 'watch.title' : 'example.title')}
               {data && <span className="app-title__sample"> · {data.title}</span>}
             </h1>
-            <p className="app-tagline">{t('watch.tagline')}</p>
+            <p className="app-tagline">{t(watchId ? 'watch.tagline' : 'example.tagline')}</p>
           </div>
           <div className="app-header__actions">
-            <a className="button button--ghost" href="/">
+            <a className="button button--ghost" href="/app">
               {t('watch.openApp')}
             </a>
             <LanguageSwitch />
@@ -88,7 +92,7 @@ export function WatchView({ watchId }: WatchViewProps) {
               <p className="panel__hint">{t('watch.waiting')}</p>
             ) : (
               <ul className="item-list">
-                {[...data.answers].reverse().map((answer) => (
+                {(watchId ? [...data.answers].reverse() : data.answers).map((answer) => (
                   <li key={answer.id}>
                     <button
                       type="button"

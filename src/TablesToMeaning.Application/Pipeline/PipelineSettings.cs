@@ -5,7 +5,7 @@ namespace TablesToMeaning.Application.Pipeline;
 public sealed record PipelineSettings(string BaseIri)
 {
     /// <summary>Default base IRI from PLAN.md open decisions (to be replaced once a domain is chosen).</summary>
-    public const string DefaultBaseIri = "https://example.org/tables-to-meaning/";
+    public const string DefaultBaseIri = "https://ontology.omerturkyilmaz.com/";
 
     /// <summary>Builds the ontology namespace for a session.</summary>
     /// <param name="namespaceSegment">Sample identifier or another stable segment.</param>

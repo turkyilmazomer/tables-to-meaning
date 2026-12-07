@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { claudeCodeCommand, cursorInstallUrl, mcpEndpoint, vscodeInstallUrl, watchIdOf } from '../api/agent';
 import type { AnswerView } from '../api/query';
 import { answer, traceOntology } from '../test/queryFixtures';
-import { agentGuideUrl, ClaudeConnectPanel } from './ClaudeConnectPanel';
+import { assistantGuideUrl, assistantMessage, AssistantPanel } from './AssistantPanel';
+import { setLocale } from '../i18n';
 import { mergeAnswer, WatchView } from './WatchView';
 
 // The watch page test checks the list and the trace card; the graph itself (Cytoscape) is covered by its own tests.
@@ -47,47 +48,67 @@ const agentAnswer = (id: string, question: string, attempts = 1): AnswerView => 
   ontology: { ...answer.ontology, freshness: 'agent', trace: { ...answer.ontology.trace, question, attempts: Array.from({ length: attempts }, () => ({ sqlTemplate: 'SELECT 1', sql: 'SELECT 1', error: null })) } },
 });
 
-describe('Ask with your own agent', () => {
+describe('Ask your AI assistant', () => {
   afterEach(() => {
     FakeEventSource.last = null;
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
-  it('creates a connection code shown once with a warning, and revokes it', async () => {
+  it('creates a code with one click, shows a ready message to copy, and revokes it', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation((_input, init) => {
       const method = init?.method ?? 'GET';
       if (method === 'POST') return json({ code: 'abcDEF123_secret-code0' });
       if (method === 'DELETE') return Promise.resolve(new Response(null, { status: 204 }));
       return json({ active: false });
     });
-    render(<ClaudeConnectPanel sessionId="s1" />);
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<AssistantPanel sessionId="s1" />);
 
+    expect(screen.getByRole('heading', { name: 'Ask your AI assistant' })).toBeInTheDocument();
     expect(screen.getByText(mcpEndpoint())).toBeInTheDocument();
-    expect(screen.getByText(/needs no code/)).toBeInTheDocument();
+    expect(screen.getByText(/Settings → Connectors → Add custom connector/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Setup for each assistant' })).toHaveAttribute('href', assistantGuideUrl('en'));
     await userEvent.click(screen.getByRole('button', { name: 'Create a connection code' }));
-    expect(await screen.findByText('abcDEF123_secret-code0')).toBeInTheDocument();
-    expect(screen.getByText(/Paste it only into your own agent/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Revoke the code' }));
+
+    const message = await screen.findByRole('textbox', { name: 'Message for your assistant' });
+    expect(message).toHaveValue('Connect to Tables to Meaning with this connection code: abcDEF123_secret-code0. Then answer this question about the database: ');
+    await userEvent.type(message, 'Which genre sells most?');
+    await userEvent.click(screen.getByRole('button', { name: 'Copy the message' }));
+    expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/abcDEF123_secret-code0\. Then answer this question about the database: Which genre sells most\?$/));
+    expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
+    expect(screen.getByText(/ends with this session \(24 hours\)/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Revoke' }));
 
     await waitFor(() => {
-      expect(screen.queryByText('abcDEF123_secret-code0')).not.toBeInTheDocument();
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     });
     expect(fetchMock).toHaveBeenCalledWith('/api/sessions/s1/agent/code', { method: 'DELETE' });
-    expect(screen.getByRole('link', { name: /Setup for claude.ai/ })).toHaveAttribute('href', agentGuideUrl('en'));
-    expect(agentGuideUrl('tr')).toMatch(/README\.tr\.md#claudeunla-sor$/);
   });
 
-  it('says when a code is already active and shows the server error when creating fails', async () => {
+  it('writes the message and the guide link in Turkish, naming no single assistant', () => {
+    setLocale('tr');
+    try {
+      expect(assistantMessage('KOD')).toBe("Tables to Meaning'e şu bağlantı koduyla bağlan: KOD. Sonra bu veritabanı hakkında şu soruyu yanıtla: ");
+      expect(assistantGuideUrl()).toMatch(/README\.tr\.md#kendi-ai-asistaninla-sor$/);
+    } finally {
+      setLocale('en');
+    }
+    expect(assistantMessage('KOD')).not.toMatch(/Claude|ChatGPT|Gemini/);
+    expect(assistantGuideUrl('en')).toMatch(/README\.md#ask-your-ai-assistant$/);
+  });
+
+  it('offers a new code when one is active and shows the server error when creating fails', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation((_input, init) =>
       init?.method === 'POST' ? json({ title: 'Too many requests.', code: 'limit.rate' }, 429) : json({ active: true }),
     );
-    render(<ClaudeConnectPanel sessionId="s1" />);
+    render(<AssistantPanel sessionId="s1" />);
 
-    expect(await screen.findByText(/A connection code is active/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Create a new code' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Create a new code' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/Too many requests/);
+    expect(screen.getByRole('button', { name: 'Revoke' })).toBeInTheDocument();
   });
 
   it('shows an agent query live on the watch page and merges a repair into the same question', async () => {
@@ -95,7 +116,7 @@ describe('Ask with your own agent', () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => json({ title: 'Chinook', description: 'Music', ontology: traceOntology, answers: [] }));
     render(<WatchView watchId="watch-12345" />);
 
-    expect(await screen.findByText(/Waiting for your agent's first query/)).toBeInTheDocument();
+    expect(await screen.findByText(/Waiting for your assistant's first query/)).toBeInTheDocument();
     await waitFor(() => {
       expect(FakeEventSource.last?.url).toBe('/api/watch/watch-12345/events');
     });
@@ -109,7 +130,7 @@ describe('Ask with your own agent', () => {
 
     expect(await screen.findByText('2 attempt(s)')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Which genre sells most\?/ })).toHaveLength(1);
-    expect(screen.getByText(/Written by your own agent through the MCP tools/)).toBeInTheDocument();
+    expect(screen.getByText(/Written by your own AI assistant through the MCP tools/)).toBeInTheDocument();
   });
 
   it('says when a watch page has expired', async () => {
@@ -120,7 +141,7 @@ describe('Ask with your own agent', () => {
   });
 
   it('builds one-click install links in the formats VS Code and Cursor read', () => {
-    const endpoint = 'https://tables-to-meaning-production.up.railway.app/mcp';
+    const endpoint = 'https://ontology.omerturkyilmaz.com/mcp';
 
     const vscode = vscodeInstallUrl(endpoint);
     const cursor = new URL(cursorInstallUrl(endpoint));
@@ -133,9 +154,9 @@ describe('Ask with your own agent', () => {
     expect(claudeCodeCommand(endpoint)).toBe(`claude mcp add --transport http tables-to-meaning ${endpoint}`);
   });
 
-  it('offers the install links in the step 5 panel', () => {
+  it('offers the install links in the assistant panel', () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => json({ active: false }));
-    render(<ClaudeConnectPanel sessionId="s1" />);
+    render(<AssistantPanel sessionId="s1" />);
 
     expect(screen.getByRole('link', { name: 'Install in VS Code' })).toHaveAttribute('href', vscodeInstallUrl(mcpEndpoint()));
     expect(screen.getByRole('link', { name: 'Install in Cursor' })).toHaveAttribute('href', cursorInstallUrl(mcpEndpoint()));
