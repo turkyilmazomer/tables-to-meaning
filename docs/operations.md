@@ -157,7 +157,29 @@ reached 1.36 GiB; restoring by file copy brought that to 0.5 s and 331 MiB. The 
 request reading the file a restore was replacing failed with HTTP 500); restores now copy beside the file and move it
 into place, and a test reproduces the race.
 
-Railway's numbers are measured after deploying, with the same script; see PLAN.md M6.
+### On Railway
+
+Measured on 7 December 2026 against https://tables-to-meaning-production.up.railway.app (Hobby plan, region
+`asia-southeast1`, client in Turkey, so every request includes about 0.45 s of network round trip), with the rate
+limits raised to 1000 for the run and removed afterwards; median and maximum seconds per user, no failures:
+
+| Run | Wall | Pipeline | Knowledge graph | Question |
+|---|---|---|---|---|
+| 30 users, Chinook | 24.0 s | 5.47 / 8.89 | 15.45 / 19.77 | 0.60 / 0.66 |
+| 30 users, aero | 3.9 s | 1.18 / 2.13 | 0.34 / 0.36 | 0.35 / 0.44 |
+| 5 users, Northwind | 2.5 s | 0.34 / 1.17 | 0.34 / 0.36 | 0.35 / 0.35 |
+
+CPU peaked at 2.63 vCPU and memory at 1.32 GB. Every knowledge graph came from the cache (warmed about 40 s after
+start). The 30 Chinook restores still took about 15 s: they copy some 300 MB to the ephemeral disk at once, and the
+disk is the bottleneck; aero's and Northwind's entries are small. Memory stayed at 1.32 GB after the run because the
+server garbage collector keeps what it took; `DOTNET_gcServer=0` (workstation GC) makes it return memory when idle.
+
+The spoofing check above passed: with forged `X-Real-IP` and `X-Forwarded-For` headers, the sixth session request in
+a minute got 429 and the twenty-first query 429.
+
+**Monthly cost.** Railway bills $20 per vCPU-month and $10 per GB-month of memory, per second of use; the Hobby plan
+costs $5 and includes $5 of usage. Idle CPU is negligible, so memory decides: about $3–4 a month at 300–400 MB, about
+$13 at 1.3 GB.
 
 ## Export check
 

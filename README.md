@@ -10,7 +10,7 @@ you see what the system suggests and why: the rule that fired, its evidence, and
 confidence and rationale. At the end you ask questions in plain English and see the same question answered with and
 without the ontology.
 
-**Live demo:** _coming soon, at a Railway `*.up.railway.app` address_
+**Live demo:** https://tables-to-meaning-production.up.railway.app
 
 ![Step 5 on the synthetic airline sample: the question, the path the agent's query used in the ontology graph, the SQL and its result](docs/images/guided-flow.png)
 

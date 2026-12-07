@@ -21,6 +21,7 @@
 - Commit mesajı İngilizce.
 - Kullanıcı açıkça söylemeden **push yapma**. Remote'u kullanıcı yönetir.
 - Her milestone raporundan önce temiz bir clone'da build ve testleri çalıştır.
+- Commit'lenmemiş veri üzerinde `git checkout` / `git restore` kullanma; gerekiyorsa önce yedek al.
 
 ### Paket ve sürüm politikası
 - Tüm NuGet paket sürümleri [Directory.Packages.props](Directory.Packages.props)'ta sabitlenir (central package management, transitive pinning açık). `.csproj` içinde sürüm yazılmaz.
