@@ -76,13 +76,17 @@ public sealed class FileSessionStoreTests : IDisposable
         var old = SessionId.New();
         await _store.CreateFromSampleAsync(old, Chinook, cancellationToken);
         _time.Advance(TimeSpan.FromHours(2));
+        var kept = SessionId.New();
+        await _store.CreateFromSampleAsync(kept, Chinook, cancellationToken);
+        _time.Advance(TimeSpan.FromHours(2));
         var recent = SessionId.New();
         await _store.CreateFromSampleAsync(recent, Chinook, cancellationToken);
         Directory.CreateDirectory(Path.Combine(_root.FullName, "not-a-session"));
 
-        var deleted = await _store.DeleteCreatedBeforeAsync(_time.GetUtcNow() - TimeSpan.FromHours(1), cancellationToken);
+        var deleted = await _store.DeleteCreatedBeforeAsync(_time.GetUtcNow() - TimeSpan.FromHours(1), new HashSet<SessionId> { kept }, cancellationToken);
 
         deleted.ShouldBe([old]);
+        Directory.Exists(Path.Combine(_root.FullName, kept.Value)).ShouldBeTrue("a session an account keeps is never cleaned up");
         Directory.Exists(Path.Combine(_root.FullName, old.Value)).ShouldBeFalse();
         Directory.Exists(Path.Combine(_root.FullName, recent.Value)).ShouldBeTrue();
         Directory.Exists(Path.Combine(_root.FullName, "not-a-session")).ShouldBeTrue();
@@ -96,8 +100,10 @@ public sealed class FileSessionStoreTests : IDisposable
         await _store.CreateFromSampleAsync(sessionId, Chinook, cancellationToken);
         var events = new InMemorySessionEventFeed();
         events.Publish(sessionId, new PipelineEvent(0, PipelineEventKind.StageStarted, PipelineStage.Ingest, _time.GetUtcNow()));
+        var options = Options.Create(new SessionStorageOptions { Root = _root.FullName });
         var cleanup = new SessionCleanupService(
             _store,
+            new TablesToMeaning.Infrastructure.Accounts.SqliteAccountStore(new TablesToMeaning.Infrastructure.Accounts.DataPaths(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(), options), _time),
             events,
             Options.Create(new SessionStorageOptions { Root = _root.FullName }),
             _time,

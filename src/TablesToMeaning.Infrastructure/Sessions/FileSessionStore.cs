@@ -116,7 +116,7 @@ internal sealed class FileSessionStore(IOptions<SessionStorageOptions> options, 
         return File.Exists(path) ? await File.ReadAllTextAsync(path, cancellationToken) : null;
     }
 
-    public async Task<IReadOnlyList<SessionId>> DeleteCreatedBeforeAsync(DateTimeOffset cutoff, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<SessionId>> DeleteCreatedBeforeAsync(DateTimeOffset cutoff, IReadOnlySet<SessionId> keep, CancellationToken cancellationToken)
     {
         if (!Directory.Exists(_root))
         {
@@ -126,7 +126,7 @@ internal sealed class FileSessionStore(IOptions<SessionStorageOptions> options, 
         var deleted = new List<SessionId>();
         foreach (var folder in Directory.EnumerateDirectories(_root))
         {
-            if (!SessionId.TryParse(Path.GetFileName(folder), out var sessionId))
+            if (!SessionId.TryParse(Path.GetFileName(folder), out var sessionId) || keep.Contains(sessionId))
             {
                 continue;
             }

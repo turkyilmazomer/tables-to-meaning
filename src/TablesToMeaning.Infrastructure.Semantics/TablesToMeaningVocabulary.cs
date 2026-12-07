@@ -4,7 +4,7 @@ namespace TablesToMeaning.Infrastructure.Semantics;
 internal static class TablesToMeaningVocabulary
 {
     public const string Prefix = "ttm";
-    public const string Namespace = "https://example.org/tables-to-meaning/vocab#";
+    public const string Namespace = "https://ontology.omerturkyilmaz.com/vocab#";
 
     public const string SourceTable = Namespace + "sourceTable";
     public const string SourceColumn = Namespace + "sourceColumn";

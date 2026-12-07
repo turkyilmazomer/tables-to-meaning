@@ -74,7 +74,8 @@ public interface ISessionStore
 
     /// <summary>Deletes sessions created before <paramref name="cutoff"/>.</summary>
     /// <param name="cutoff">Sessions created earlier than this are deleted.</param>
+    /// <param name="keep">Sessions never deleted this way (those an account keeps).</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The deleted session identifiers.</returns>
-    Task<IReadOnlyList<SessionId>> DeleteCreatedBeforeAsync(DateTimeOffset cutoff, CancellationToken cancellationToken);
+    Task<IReadOnlyList<SessionId>> DeleteCreatedBeforeAsync(DateTimeOffset cutoff, IReadOnlySet<SessionId> keep, CancellationToken cancellationToken);
 }

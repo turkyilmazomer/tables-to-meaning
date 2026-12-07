@@ -3,8 +3,8 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#>.
 @prefix rr: <http://www.w3.org/ns/r2rml#>.
 @prefix skos: <http://www.w3.org/2004/02/skos/core#>.
-@prefix : <https://example.org/tables-to-meaning/chinook/>.
-@prefix map: <https://example.org/tables-to-meaning/chinook/mapping#>.
+@prefix : <https://ontology.omerturkyilmaz.com/chinook/>.
+@prefix map: <https://ontology.omerturkyilmaz.com/chinook/mapping#>.
 
 map:Album a rr:TriplesMap;
           rr:logicalTable [rr:tableName """\"Album\""""];
@@ -18,9 +18,9 @@ map:Album a rr:TriplesMap;
                                  rr:objectMap [rr:column """\"ArtistId\"""" ; 
                                                rr:datatype xsd:integer]],
                                 [rr:predicate :Album.byArtist ; 
-                                 rr:objectMap [rr:template """https://example.org/tables-to-meaning/chinook/data/Artist/{\"ArtistId\"}""" ; 
+                                 rr:objectMap [rr:template """https://ontology.omerturkyilmaz.com/chinook/data/Artist/{\"ArtistId\"}""" ; 
                                                rr:termType rr:IRI]];
-          rr:subjectMap [rr:template """https://example.org/tables-to-meaning/chinook/data/Album/{\"AlbumId\"}""" ; 
+          rr:subjectMap [rr:template """https://ontology.omerturkyilmaz.com/chinook/data/Album/{\"AlbumId\"}""" ; 
                          rr:class :Album].
 map:Artist a rr:TriplesMap;
            rr:logicalTable [rr:tableName """\"Artist\""""];
@@ -30,7 +30,7 @@ map:Artist a rr:TriplesMap;
                                  [rr:predicate :Artist.Name ; 
                                   rr:objectMap [rr:column """\"Name\"""" ; 
                                                 rr:datatype xsd:string]];
-           rr:subjectMap [rr:template """https://example.org/tables-to-meaning/chinook/data/Artist/{\"ArtistId\"}""" ; 
+           rr:subjectMap [rr:template """https://ontology.omerturkyilmaz.com/chinook/data/Artist/{\"ArtistId\"}""" ; 
                           rr:class :Artist].
 map:Customer a rr:TriplesMap;
              rr:logicalTable [rr:tableName """\"Customer\""""];
@@ -74,9 +74,9 @@ map:Customer a rr:TriplesMap;
                                     rr:objectMap [rr:column """\"SupportRepId\"""" ; 
                                                   rr:datatype xsd:integer]],
                                    [rr:predicate :Customer.hasSupportRep ; 
-                                    rr:objectMap [rr:template """https://example.org/tables-to-meaning/chinook/data/Employee/{\"SupportRepId\"}""" ; 
+                                    rr:objectMap [rr:template """https://ontology.omerturkyilmaz.com/chinook/data/Employee/{\"SupportRepId\"}""" ; 
                                                   rr:termType rr:IRI]];
-             rr:subjectMap [rr:template """https://example.org/tables-to-meaning/chinook/data/Customer/{\"CustomerId\"}""" ; 
+             rr:subjectMap [rr:template """https://ontology.omerturkyilmaz.com/chinook/data/Customer/{\"CustomerId\"}""" ; 
                             rr:class :Customer].
 map:Employee a rr:TriplesMap;
              rr:logicalTable [rr:sqlQuery """SELECT \"EmployeeId\", \"LastName\", \"FirstName\", \"Title\", \"ReportsTo\", COALESCE(strftime('%Y-%m-%dT%H:%M:%S', \"BirthDate\"), \"BirthDate\") AS \"BirthDate\", COALESCE(strftime('%Y-%m-%dT%H:%M:%S', \"HireDate\"), \"HireDate\") AS \"HireDate\", \"Address\", \"City\", \"State\", \"Country\", \"PostalCode\", \"Phone\", \"Fax\", \"Email\" FROM \"Employee\""""];
@@ -126,9 +126,9 @@ map:Employee a rr:TriplesMap;
                                     rr:objectMap [rr:column """\"Email\"""" ; 
                                                   rr:datatype xsd:string]],
                                    [rr:predicate :Employee.reportsTo ; 
-                                    rr:objectMap [rr:template """https://example.org/tables-to-meaning/chinook/data/Employee/{\"ReportsTo\"}""" ; 
+                                    rr:objectMap [rr:template """https://ontology.omerturkyilmaz.com/chinook/data/Employee/{\"ReportsTo\"}""" ; 
                                                   rr:termType rr:IRI]];
-             rr:subjectMap [rr:template """https://example.org/tables-to-meaning/chinook/data/Employee/{\"EmployeeId\"}""" ; 
+             rr:subjectMap [rr:template """https://ontology.omerturkyilmaz.com/chinook/data/Employee/{\"EmployeeId\"}""" ; 
                             rr:class :Employee].
 map:Genre a rr:TriplesMap;
           rr:logicalTable [rr:tableName """\"Genre\""""];
@@ -143,7 +143,7 @@ map:Genre a rr:TriplesMap;
                                 [rr:predicate :Genre.Name ; 
                                  rr:objectMap [rr:column """\"Name\"""" ; 
                                                rr:datatype xsd:string]];
-          rr:subjectMap [rr:template """https://example.org/tables-to-meaning/chinook/data/Genre/{\"GenreId\"}""" ; 
+          rr:subjectMap [rr:template """https://ontology.omerturkyilmaz.com/chinook/data/Genre/{\"GenreId\"}""" ; 
                          rr:class skos:Concept].
 map:Invoice a rr:TriplesMap;
             rr:logicalTable [rr:sqlQuery """SELECT \"InvoiceId\", \"CustomerId\", COALESCE(strftime('%Y-%m-%dT%H:%M:%S', \"InvoiceDate\"), \"InvoiceDate\") AS \"InvoiceDate\", \"BillingAddress\", \"BillingCity\", \"BillingState\", \"BillingCountry\", \"BillingPostalCode\", \"Total\" FROM \"Invoice\""""];
@@ -175,9 +175,9 @@ map:Invoice a rr:TriplesMap;
                                    rr:objectMap [rr:column """\"Total\"""" ; 
                                                  rr:datatype xsd:decimal]],
                                   [rr:predicate :Invoice.billedTo ; 
-                                   rr:objectMap [rr:template """https://example.org/tables-to-meaning/chinook/data/Customer/{\"CustomerId\"}""" ; 
+                                   rr:objectMap [rr:template """https://ontology.omerturkyilmaz.com/chinook/data/Customer/{\"CustomerId\"}""" ; 
                                                  rr:termType rr:IRI]];
-            rr:subjectMap [rr:template """https://example.org/tables-to-meaning/chinook/data/Invoice/{\"InvoiceId\"}""" ; 
+            rr:subjectMap [rr:template """https://ontology.omerturkyilmaz.com/chinook/data/Invoice/{\"InvoiceId\"}""" ; 
                            rr:class :Invoice].
 map:InvoiceLine a rr:TriplesMap;
                 rr:logicalTable [rr:tableName """\"InvoiceLine\""""];
@@ -197,12 +197,12 @@ map:InvoiceLine a rr:TriplesMap;
                                        rr:objectMap [rr:column """\"Quantity\"""" ; 
                                                      rr:datatype xsd:integer]],
                                       [rr:predicate :InvoiceLine.partOfInvoice ; 
-                                       rr:objectMap [rr:template """https://example.org/tables-to-meaning/chinook/data/Invoice/{\"InvoiceId\"}""" ; 
+                                       rr:objectMap [rr:template """https://ontology.omerturkyilmaz.com/chinook/data/Invoice/{\"InvoiceId\"}""" ; 
                                                      rr:termType rr:IRI]],
                                       [rr:predicate :InvoiceLine.forTrack ; 
-                                       rr:objectMap [rr:template """https://example.org/tables-to-meaning/chinook/data/Track/{\"TrackId\"}""" ; 
+                                       rr:objectMap [rr:template """https://ontology.omerturkyilmaz.com/chinook/data/Track/{\"TrackId\"}""" ; 
                                                      rr:termType rr:IRI]];
-                rr:subjectMap [rr:template """https://example.org/tables-to-meaning/chinook/data/InvoiceLine/{\"InvoiceLineId\"}""" ; 
+                rr:subjectMap [rr:template """https://ontology.omerturkyilmaz.com/chinook/data/InvoiceLine/{\"InvoiceLineId\"}""" ; 
                                rr:class :InvoiceLine].
 map:MediaType a rr:TriplesMap;
               rr:logicalTable [rr:tableName """\"MediaType\""""];
@@ -217,7 +217,7 @@ map:MediaType a rr:TriplesMap;
                                     [rr:predicate :MediaType.Name ; 
                                      rr:objectMap [rr:column """\"Name\"""" ; 
                                                    rr:datatype xsd:string]];
-              rr:subjectMap [rr:template """https://example.org/tables-to-meaning/chinook/data/MediaType/{\"MediaTypeId\"}""" ; 
+              rr:subjectMap [rr:template """https://ontology.omerturkyilmaz.com/chinook/data/MediaType/{\"MediaTypeId\"}""" ; 
                              rr:class skos:Concept].
 map:Playlist a rr:TriplesMap;
              rr:logicalTable [rr:tableName """\"Playlist\""""];
@@ -227,14 +227,14 @@ map:Playlist a rr:TriplesMap;
                                    [rr:predicate :Playlist.Name ; 
                                     rr:objectMap [rr:column """\"Name\"""" ; 
                                                   rr:datatype xsd:string]];
-             rr:subjectMap [rr:template """https://example.org/tables-to-meaning/chinook/data/Playlist/{\"PlaylistId\"}""" ; 
+             rr:subjectMap [rr:template """https://ontology.omerturkyilmaz.com/chinook/data/Playlist/{\"PlaylistId\"}""" ; 
                             rr:class :Playlist].
 map:PlaylistTrack a rr:TriplesMap;
                   rr:logicalTable [rr:tableName """\"PlaylistTrack\""""];
                   rr:predicateObjectMap [rr:predicate :Playlist.contains ; 
-                                         rr:objectMap [rr:template """https://example.org/tables-to-meaning/chinook/data/Track/{\"TrackId\"}""" ; 
+                                         rr:objectMap [rr:template """https://ontology.omerturkyilmaz.com/chinook/data/Track/{\"TrackId\"}""" ; 
                                                        rr:termType rr:IRI]];
-                  rr:subjectMap [rr:template """https://example.org/tables-to-meaning/chinook/data/Playlist/{\"PlaylistId\"}"""].
+                  rr:subjectMap [rr:template """https://ontology.omerturkyilmaz.com/chinook/data/Playlist/{\"PlaylistId\"}"""].
 map:Track a rr:TriplesMap;
           rr:logicalTable [rr:tableName """\"Track\""""];
           rr:predicateObjectMap [rr:predicate :Track.TrackId ; 
@@ -265,13 +265,13 @@ map:Track a rr:TriplesMap;
                                  rr:objectMap [rr:column """\"UnitPrice\"""" ; 
                                                rr:datatype xsd:decimal]],
                                 [rr:predicate :Track.appearsOn ; 
-                                 rr:objectMap [rr:template """https://example.org/tables-to-meaning/chinook/data/Album/{\"AlbumId\"}""" ; 
+                                 rr:objectMap [rr:template """https://ontology.omerturkyilmaz.com/chinook/data/Album/{\"AlbumId\"}""" ; 
                                                rr:termType rr:IRI]],
                                 [rr:predicate :Track.hasGenre ; 
-                                 rr:objectMap [rr:template """https://example.org/tables-to-meaning/chinook/data/Genre/{\"GenreId\"}""" ; 
+                                 rr:objectMap [rr:template """https://ontology.omerturkyilmaz.com/chinook/data/Genre/{\"GenreId\"}""" ; 
                                                rr:termType rr:IRI]],
                                 [rr:predicate :Track.hasFormat ; 
-                                 rr:objectMap [rr:template """https://example.org/tables-to-meaning/chinook/data/MediaType/{\"MediaTypeId\"}""" ; 
+                                 rr:objectMap [rr:template """https://ontology.omerturkyilmaz.com/chinook/data/MediaType/{\"MediaTypeId\"}""" ; 
                                                rr:termType rr:IRI]];
-          rr:subjectMap [rr:template """https://example.org/tables-to-meaning/chinook/data/Track/{\"TrackId\"}""" ; 
+          rr:subjectMap [rr:template """https://ontology.omerturkyilmaz.com/chinook/data/Track/{\"TrackId\"}""" ; 
                          rr:class :Track].

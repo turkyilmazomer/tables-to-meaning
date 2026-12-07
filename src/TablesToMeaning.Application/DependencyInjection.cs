@@ -88,6 +88,9 @@ public static class DependencyInjection
         services.AddSingleton<AgentRateLimiter>();
         services.AddSingleton<AgentActivityFeed>();
         services.AddSingleton<Usage.UsageCounter>();
+        services.TryAddSingleton(new Accounts.AccountSettings());
+        services.AddScoped<Accounts.AccountPorts>();
+        services.AddScoped<Accounts.AccountService>();
         services.AddSingleton<AgentRuntime>();
         services.AddScoped<AgentData>();
         services.AddScoped<AgentToolService>();

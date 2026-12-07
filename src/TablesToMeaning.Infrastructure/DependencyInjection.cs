@@ -53,6 +53,21 @@ public static class DependencyInjection
         services.AddSingleton<SampleAgentWorlds>();
         services.AddSingleton<IAgentSampleWorlds>(provider => provider.GetRequiredService<SampleAgentWorlds>());
         services.AddSingleton<IAgentConnectionStore, FileAgentConnectionStore>();
+        services.AddSingleton<Accounts.DataPaths>();
+        services.AddSingleton<IAccountStore, Accounts.SqliteAccountStore>();
+        services.AddSingleton<IStorageCapacity, Email.DriveCapacity>();
+        services.AddSingleton<IEmailSender>(provider =>
+        {
+            var options = provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<Email.EmailOptions>>();
+            if (!string.Equals(options.Value.Provider, "Resend", StringComparison.OrdinalIgnoreCase))
+            {
+                return ActivatorUtilities.CreateInstance<Email.LogEmailSender>(provider);
+            }
+
+            // One long-lived client; pooled connections are renewed so DNS changes are picked up.
+            var http = new HttpClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) }) { Timeout = TimeSpan.FromSeconds(10) };
+            return ActivatorUtilities.CreateInstance<Email.ResendEmailSender>(provider, http);
+        });
         services.AddSingleton<IUsageStore, Usage.FileUsageStore>();
         services.AddHostedService<Usage.UsageFlusher>();
         services.AddHostedService<KnowledgeGraphWarmup>();

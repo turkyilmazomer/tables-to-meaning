@@ -24,7 +24,7 @@ environment variable: replace `:` with `__` (`Ingest:MaxFileBytes` → `Ingest__
 
 | Setting | Default | What it does |
 |---|---|---|
-| `Ontology:BaseIri` | `https://example.org/tables-to-meaning/` | Namespace of every ontology: `{BaseIri}{sample}/` (see below) |
+| `Ontology:BaseIri` | `https://ontology.omerturkyilmaz.com/` | Namespace of every ontology: `{BaseIri}{sample}/` (see below) |
 | `Sessions:Root` | system temp folder; `/tmp/sessions` in the image | Where session folders and the cache live |
 | `Sessions:TimeToLive` | `1.00:00:00` | Age at which a session is deleted |
 | `Ingest:MaxFileBytes` / `MaxTables` / `MaxTotalRows` | 20 MB / 100 / 2,000,000 | Upload limits; a larger upload is refused |
@@ -42,7 +42,7 @@ good as the forwarded-headers setting behind a proxy.
 
 ## Ontology IRIs
 
-The ontologies use `https://example.org/tables-to-meaning/` as their base IRI. `example.org` is reserved for
+The ontologies use `https://ontology.omerturkyilmaz.com/` as their base IRI. `example.org` is reserved for
 examples, so the IRIs are unambiguous placeholders; they do not have to resolve, and the public demo keeps them. The
 demo's own address (`*.up.railway.app`, below) is deliberately not used as the base IRI: it belongs to the hosting,
 may change with it, and IRIs in exported files should not.
@@ -65,7 +65,7 @@ Nothing else needs to change:
 Independently, the Export panel lets a user write any base IRI into one download without changing the server.
 
 The app's own annotation vocabulary (provenance, source table and column, metric properties) has the prefix `ttm:`
-and the fixed namespace `https://example.org/tables-to-meaning/vocab#` (`TablesToMeaningVocabulary`). It does not
+and the fixed namespace `https://ontology.omerturkyilmaz.com/vocab#` (`TablesToMeaningVocabulary`). It does not
 follow `Ontology__BaseIri` on purpose: a vocabulary's IRIs should be the same in every installation. Moving it to a
 domain of your own is a one-line change in that class (and its snapshot tests).
 

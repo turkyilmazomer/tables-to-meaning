@@ -5,9 +5,10 @@ using TablesToMeaning.Application.Ports;
 
 namespace TablesToMeaning.Infrastructure.Sessions;
 
-/// <summary>Deletes sessions older than the time-to-live (24 hours by default), at startup and then periodically.</summary>
+/// <summary>Deletes sessions older than the time-to-live (24 hours by default), at startup and then periodically; sessions an account keeps stay.</summary>
 internal sealed partial class SessionCleanupService(
     ISessionStore store,
+    IAccountStore accounts,
     ISessionEventFeed events,
     IOptions<SessionStorageOptions> options,
     TimeProvider timeProvider,
@@ -19,7 +20,7 @@ internal sealed partial class SessionCleanupService(
     public async Task<int> CleanupOnceAsync(CancellationToken cancellationToken)
     {
         var cutoff = timeProvider.GetUtcNow() - options.Value.TimeToLive;
-        var deleted = await store.DeleteCreatedBeforeAsync(cutoff, cancellationToken);
+        var deleted = await store.DeleteCreatedBeforeAsync(cutoff, await accounts.AllSavedAsync(cancellationToken), cancellationToken);
         foreach (var sessionId in deleted)
         {
             events.Remove(sessionId);

@@ -10,6 +10,7 @@ using TablesToMeaning.Application.Sessions;
 using TablesToMeaning.Application.UseCases;
 using TablesToMeaning.Infrastructure.Sqlite;
 
+using TablesToMeaning.Application.Accounts;
 using TablesToMeaning.Application.Usage;
 
 namespace TablesToMeaning.Api.Endpoints;
@@ -59,7 +60,7 @@ public static class SessionEndpoints
     }
 
     /// <summary>The Build path: a multipart upload with the database in the <c>file</c> field.</summary>
-    private static async Task<IResult> UploadAsync(HttpContext context, CreateSessionFromUpload upload, IOptions<IngestOptions> limits, UsageCounter usage, CancellationToken cancellationToken)
+    private static async Task<IResult> UploadAsync(HttpContext context, CreateSessionFromUpload upload, IOptions<IngestOptions> limits, UsageCounter usage, AccountService accounts, CancellationToken cancellationToken)
     {
         if (!context.Request.HasFormContentType)
         {
@@ -97,15 +98,28 @@ public static class SessionEndpoints
         {
             case CreateSessionStatus.Created when result.SessionId is { } sessionId:
                 usage.Add(UsageCounter.AppUpload);
+                var (saved, saveError) = await KeepForUploaderAsync(context, accounts, sessionId, file.FileName, cancellationToken);
                 return TypedResults.Accepted(
                     $"{ApiFallbackEndpoints.ApiPrefix}/sessions/{sessionId.Value}/events",
-                    new UploadSessionResponse(sessionId.Value, result.EstimatedTriples, result.TripleLimit, result.WillTruncate));
+                    new UploadSessionResponse(sessionId.Value, result.EstimatedTriples, result.TripleLimit, result.WillTruncate, saved, saveError));
             case CreateSessionStatus.Rejected:
                 return GuidedResults.Problem(result.Error ?? UserError.Of("upload.unreadable"), StatusCodes.Status400BadRequest);
             default:
                 context.Response.Headers.RetryAfter = RetryAfterSeconds;
                 return GuidedResults.Problem(UserError.Of("session.busy"), StatusCodes.Status503ServiceUnavailable);
         }
+    }
+
+    /// <summary>A signed-in uploader's account keeps the upload at once (when it has room); others get a 24-hour session.</summary>
+    private static async Task<(bool Saved, UserError? Error)> KeepForUploaderAsync(HttpContext context, AccountService accounts, SessionId sessionId, string name, CancellationToken cancellationToken)
+    {
+        if (Accounts.AccountSetup.AccountId(context.User) is not { } accountId)
+        {
+            return (false, null);
+        }
+
+        var outcome = await accounts.SaveAsync(accountId, sessionId, name, cancellationToken);
+        return (outcome == SaveOutcome.Saved, AccountEndpoints.SaveError(outcome, context.RequestServices.GetRequiredService<AccountSettings>()));
     }
 
     private static ProblemHttpResult TooLarge(IngestOptions limits) => GuidedResults.Problem(

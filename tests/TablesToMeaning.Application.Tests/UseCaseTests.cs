@@ -82,7 +82,7 @@ public sealed class UseCaseTests
     }
 
     [Theory]
-    [InlineData("https://example.org/tables-to-meaning/", "chinook", "https://example.org/tables-to-meaning/chinook/")]
+    [InlineData("https://ontology.omerturkyilmaz.com/", "chinook", "https://ontology.omerturkyilmaz.com/chinook/")]
     [InlineData("https://example.org/op", "my sample", "https://example.org/op/my%20sample/")]
     public void Pipeline_settings_build_the_session_namespace(string baseIri, string segment, string expected) =>
         new PipelineSettings(baseIri).NamespaceFor(segment).ShouldBe(expected);

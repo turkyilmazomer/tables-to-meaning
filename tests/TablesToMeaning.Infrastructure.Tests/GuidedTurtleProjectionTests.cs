@@ -42,7 +42,7 @@ public sealed class GuidedTurtleProjectionTests
         graph.GetTriplesWithSubject(graph.CreateUriNode(new Uri(Iri("PlaylistTrack")))).ShouldBeEmpty();
     }
 
-    private static string Iri(string localName) => "https://example.org/tables-to-meaning/chinook/" + localName;
+    private static string Iri(string localName) => "https://ontology.omerturkyilmaz.com/chinook/" + localName;
 
     private static bool Contains(Graph graph, string subject, string predicate, string obj) =>
         graph.ContainsTriple(new Triple(

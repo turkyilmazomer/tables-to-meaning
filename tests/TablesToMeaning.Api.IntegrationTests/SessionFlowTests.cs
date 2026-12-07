@@ -34,7 +34,7 @@ public sealed class SessionFlowTests(ApiFactory factory) : IClassFixture<ApiFact
         firstColumn.GetProperty("profile").GetProperty("pattern").GetString().ShouldNotBeNull();
 
         var ontology = await client.GetFromJsonAsync<JsonElement>(new Uri($"/api/sessions/{sessionId}/ontology", UriKind.Relative), cancellationToken);
-        ontology.GetProperty("baseIri").GetString().ShouldBe($"https://example.org/tables-to-meaning/{sampleId}/");
+        ontology.GetProperty("baseIri").GetString().ShouldBe($"https://ontology.omerturkyilmaz.com/{sampleId}/");
         ontology.GetProperty("classes").GetArrayLength().ShouldBe(tables);
         ontology.GetProperty("objectProperties").GetArrayLength().ShouldBe(foreignKeys);
         ontology.GetProperty("classes")[0].GetProperty("provenance").GetProperty("kind").GetString().ShouldBe("directMapping");

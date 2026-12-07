@@ -30,6 +30,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             .UseSetting("Sessions:Root", _sessions.FullName)
             .UseSetting("RateLimits:SessionsPerMinute", "10000")
             .UseSetting("RateLimits:QueriesPerMinute", "10000")
+            .UseSetting("RateLimits:AuthPerMinute", "10000")
+            .UseSetting("Accounts:MinFreeDiskShare", "0")
             .UseSetting("KnowledgeGraph:WarmCache", "false");
 
     public override async ValueTask DisposeAsync()

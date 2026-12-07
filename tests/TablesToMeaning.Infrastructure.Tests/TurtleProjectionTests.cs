@@ -62,7 +62,7 @@ public sealed class TurtleProjectionTests
         var graph = new Graph();
         new TurtleParser().Load(graph, new StringReader(_projector.ToTurtle(await DirectMapAsync(database.AsIngested(), "no-foreign-keys"))));
 
-        var confidences = graph.GetTriplesWithPredicate(graph.CreateUriNode(new Uri("https://example.org/tables-to-meaning/vocab#confidence")))
+        var confidences = graph.GetTriplesWithPredicate(graph.CreateUriNode(new Uri("https://ontology.omerturkyilmaz.com/vocab#confidence")))
             .Select(triple => (ILiteralNode)triple.Object)
             .ToList();
 
