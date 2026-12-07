@@ -2667,3 +2667,13 @@ body {
 .watch-shell .panel {
   grid-area: auto;
 }
+
+.agent-connect__install {
+  margin: 10px 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.agent-connect__actions a.button {
+  text-decoration: none;
+}

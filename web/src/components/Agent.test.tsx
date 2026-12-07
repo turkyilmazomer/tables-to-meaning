@@ -1,11 +1,14 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mcpEndpoint, watchIdOf } from '../api/agent';
+import { claudeCodeCommand, cursorInstallUrl, mcpEndpoint, vscodeInstallUrl, watchIdOf } from '../api/agent';
 import type { AnswerView } from '../api/query';
 import { answer, traceOntology } from '../test/queryFixtures';
 import { agentGuideUrl, ClaudeConnectPanel } from './ClaudeConnectPanel';
 import { mergeAnswer, WatchView } from './WatchView';
+
+// The watch page test checks the list and the trace card; the graph itself (Cytoscape) is covered by its own tests.
+vi.mock('./OntologyGraph', () => ({ OntologyGraph: () => <div data-testid="graph" /> }));
 
 /** A stand-in for the browser's EventSource that the test drives. */
 class FakeEventSource {
@@ -114,6 +117,29 @@ describe('Ask with your own agent', () => {
     render(<WatchView watchId="watch-12345" />);
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/expired or does not exist/);
+  });
+
+  it('builds one-click install links in the formats VS Code and Cursor read', () => {
+    const endpoint = 'https://tables-to-meaning-production.up.railway.app/mcp';
+
+    const vscode = vscodeInstallUrl(endpoint);
+    const cursor = new URL(cursorInstallUrl(endpoint));
+
+    expect(vscode.startsWith('vscode:mcp/install?')).toBe(true);
+    expect(JSON.parse(decodeURIComponent(vscode.slice('vscode:mcp/install?'.length)))).toEqual({ name: 'tables-to-meaning', type: 'http', url: endpoint });
+    expect(cursor.protocol).toBe('cursor:');
+    expect(cursor.searchParams.get('name')).toBe('tables-to-meaning');
+    expect(JSON.parse(atob(cursor.searchParams.get('config') ?? ''))).toEqual({ url: endpoint });
+    expect(claudeCodeCommand(endpoint)).toBe(`claude mcp add --transport http tables-to-meaning ${endpoint}`);
+  });
+
+  it('offers the install links in the step 5 panel', () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() => json({ active: false }));
+    render(<ClaudeConnectPanel sessionId="s1" />);
+
+    expect(screen.getByRole('link', { name: 'Install in VS Code' })).toHaveAttribute('href', vscodeInstallUrl(mcpEndpoint()));
+    expect(screen.getByRole('link', { name: 'Install in Cursor' })).toHaveAttribute('href', cursorInstallUrl(mcpEndpoint()));
+    expect(screen.getByText(claudeCodeCommand(mcpEndpoint()))).toBeInTheDocument();
   });
 
   it('reads watch addresses and merges answers by id', () => {

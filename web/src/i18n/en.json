@@ -615,5 +615,11 @@
   "watch.attempts": "{count} attempt(s)",
   "watch.pick": "Pick a question to see its trace.",
   "freshness.agent": "Written by your own agent through the MCP tools and run now by our SQL guard.",
-  "ai.autoAll": "Fill steps 1–4 automatically"
+  "ai.autoAll": "Fill steps 1–4 automatically",
+  "agent.install": "One-click setup",
+  "agent.installVsCode": "Install in VS Code",
+  "agent.installCursor": "Install in Cursor",
+  "agent.installNote": "The editor opens and asks you to confirm: check that the address is this app's, then install.",
+  "agent.claudeCode": "Claude Code: run this once in a terminal",
+  "agent.claudeAi": "claude.ai and Claude Desktop: Settings → Connectors → Add custom connector, and paste the address above."
 }

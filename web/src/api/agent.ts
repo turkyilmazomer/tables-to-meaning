@@ -8,6 +8,27 @@ export function mcpEndpoint(origin: string = globalThis.location.origin): string
   return `${origin}/mcp`;
 }
 
+/** The name the server gets in an editor's MCP list. */
+export const serverName = 'tables-to-meaning';
+
+/**
+ * A VS Code install link: VS Code's URL handler takes `vscode:mcp/install?` followed by the URL-encoded JSON of the
+ * server (its name and configuration) and asks the user to confirm.
+ */
+export function vscodeInstallUrl(endpoint: string): string {
+  return `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: serverName, type: 'http', url: endpoint }))}`;
+}
+
+/** A Cursor install link: the server's mcp.json configuration, base64-encoded, with its name (Cursor's documented format). */
+export function cursorInstallUrl(endpoint: string): string {
+  return `cursor://anysphere.cursor-deeplink/mcp/install?name=${serverName}&config=${encodeURIComponent(btoa(JSON.stringify({ url: endpoint })))}`;
+}
+
+/** The Claude Code command that adds the server. */
+export function claudeCodeCommand(endpoint: string): string {
+  return `claude mcp add --transport http ${serverName} ${endpoint}`;
+}
+
 /** Whether the session has a connection code. */
 export function fetchAgentCode(sessionId: string, signal?: AbortSignal): Promise<{ active: boolean }> {
   return send<{ active: boolean }>(`${base(sessionId)}/agent/code`, { signal });

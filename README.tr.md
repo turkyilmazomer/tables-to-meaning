@@ -119,8 +119,8 @@ düşünme maliyeti ajanının kendi hesabından gider. Her sorgu uygulamada can
 | İstemci | Nasıl eklenir |
 |---|---|
 | **claude.ai** ve **Claude Desktop** | Ayarlar → Connectors → **Add custom connector**, ad *Tables to Meaning*, yukarıdaki adres, kimlik doğrulama yok. Tüm planlarda var (Free: tek özel bağlayıcı); Team ve Enterprise'da önce bir Owner kuruluşa ekler ([Anthropic'in rehberi](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp), İngilizce). Bu bağlayıcılar sunucuya Anthropic'in bulutundan bağlanır; bu yüzden `localhost` değil, herkese açık adres gerekir. |
-| **VS Code** | Komut paleti → *MCP: Add Server…* → HTTP, ya da `mcp.json` dosyasına: `{"servers": {"tables-to-meaning": {"type": "http", "url": "https://tables-to-meaning-production.up.railway.app/mcp"}}}`. Copilot Chat'in agent modunda sor; orada bir Claude modeli seçebilirsin. |
-| **Cursor** | Settings → MCP → *Add new MCP server*, ya da `~/.cursor/mcp.json` dosyasına: `{"mcpServers": {"tables-to-meaning": {"url": "https://tables-to-meaning-production.up.railway.app/mcp"}}}`. |
+| **VS Code** | Tek tık: uygulamada *VS Code'a kur* (5. adım, *Kendi ajanınla sor*). Ya da: komut paleti → *MCP: Add Server…* → HTTP, ya da `mcp.json` dosyasına: `{"servers": {"tables-to-meaning": {"type": "http", "url": "https://tables-to-meaning-production.up.railway.app/mcp"}}}`. Copilot Chat'in agent modunda sor; orada bir Claude modeli seçebilirsin. |
+| **Cursor** | Tek tık: uygulamada *Cursor'a kur* (5. adım). Ya da: Settings → MCP → *Add new MCP server*, ya da `~/.cursor/mcp.json` dosyasına: `{"mcpServers": {"tables-to-meaning": {"url": "https://tables-to-meaning-production.up.railway.app/mcp"}}}`. |
 | **Claude Code** | `claude mcp add --transport http tables-to-meaning https://tables-to-meaning-production.up.railway.app/mcp` |
 
 **Bir örnekle dene** (kod gerekmez): *"Tables to Meaning ile chinook örneğini aç ve en çok gelir getiren üç türü söyle."*

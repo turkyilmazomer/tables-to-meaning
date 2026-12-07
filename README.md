@@ -113,8 +113,8 @@ account pays for its thinking. Every query appears live in the app.
 | Client | How to add it |
 |---|---|
 | **claude.ai** and **Claude Desktop** | Settings → Connectors → **Add custom connector**, name *Tables to Meaning*, the address above, no authentication. Available on every plan (Free: one custom connector); on Team and Enterprise an Owner adds it to the organization first ([Anthropic's guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)). These connectors reach the server from Anthropic's cloud, so they need the public address, not `localhost`. |
-| **VS Code** | Command palette → *MCP: Add Server…* → HTTP, or add to your `mcp.json`: `{"servers": {"tables-to-meaning": {"type": "http", "url": "https://tables-to-meaning-production.up.railway.app/mcp"}}}`. Ask in Copilot Chat's agent mode; you can choose a Claude model there. |
-| **Cursor** | Settings → MCP → *Add new MCP server*, or add to `~/.cursor/mcp.json`: `{"mcpServers": {"tables-to-meaning": {"url": "https://tables-to-meaning-production.up.railway.app/mcp"}}}`. |
+| **VS Code** | One click: *Install in VS Code* in the app (step 5, *Ask with your own agent*). Or: command palette → *MCP: Add Server…* → HTTP, or add to your `mcp.json`: `{"servers": {"tables-to-meaning": {"type": "http", "url": "https://tables-to-meaning-production.up.railway.app/mcp"}}}`. Ask in Copilot Chat's agent mode; you can choose a Claude model there. |
+| **Cursor** | One click: *Install in Cursor* in the app (step 5). Or: Settings → MCP → *Add new MCP server*, or add to `~/.cursor/mcp.json`: `{"mcpServers": {"tables-to-meaning": {"url": "https://tables-to-meaning-production.up.railway.app/mcp"}}}`. |
 | **Claude Code** | `claude mcp add --transport http tables-to-meaning https://tables-to-meaning-production.up.railway.app/mcp` |
 
 **Try it** with a sample (no code needed): *"With Tables to Meaning, open the chinook sample and tell me which three

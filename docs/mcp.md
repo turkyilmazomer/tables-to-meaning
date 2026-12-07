@@ -5,7 +5,7 @@
 The app is also an MCP server at `/mcp` (Streamable HTTP). A user connects their own agent (claude.ai, Claude Desktop,
 VS Code, Cursor, Claude Code or any MCP client) and asks there. The agent reads the ontology through the tools, writes
 one SELECT, and the server runs it through the same SQL guard as everything else. The server never calls a model on this
-path and holds no key. Setup per client: [README](../README.md#ask-with-your-own-agent).
+path and holds no key. Setup per client: [README](../README.md#ask-with-your-own-agent); the step 5 panel also has one-click install links for VS Code (`vscode:mcp/install?…`, the JSON of the server) and Cursor (`cursor://anysphere.cursor-deeplink/mcp/install?…`, its base64 configuration).
 
 ## The tools
 

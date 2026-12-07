@@ -615,5 +615,11 @@
   "watch.attempts": "{count} deneme",
   "watch.pick": "İzini görmek için bir soru seç.",
   "freshness.agent": "Kendi ajanının MCP araçlarıyla yazdığı ve bizim SQL korumamızın şimdi çalıştırdığı sorgu.",
-  "ai.autoAll": "1–4. adımları otomatik doldur"
+  "ai.autoAll": "1–4. adımları otomatik doldur",
+  "agent.install": "Tek tıkla kurulum",
+  "agent.installVsCode": "VS Code'a kur",
+  "agent.installCursor": "Cursor'a kur",
+  "agent.installNote": "Editör açılır ve onay ister: adresin bu uygulamanın adresi olduğunu kontrol et, sonra kur.",
+  "agent.claudeCode": "Claude Code: bunu bir kez terminalde çalıştır",
+  "agent.claudeAi": "claude.ai ve Claude Desktop: Ayarlar → Connectors → Add custom connector, sonra yukarıdaki adresi yapıştır."
 }

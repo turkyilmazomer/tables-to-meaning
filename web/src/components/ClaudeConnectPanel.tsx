@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { createAgentCode, fetchAgentCode, mcpEndpoint, revokeAgentCode } from '../api/agent';
+import { claudeCodeCommand, createAgentCode, cursorInstallUrl, fetchAgentCode, mcpEndpoint, revokeAgentCode, vscodeInstallUrl } from '../api/agent';
 import { getLocale, t } from '../i18n';
 
 const repositoryUrl = 'https://github.com/turkyilmazomer/tables-to-meaning';
@@ -22,7 +22,7 @@ export function ClaudeConnectPanel({ sessionId }: ClaudeConnectPanelProps) {
   const [active, setActive] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState<'address' | 'code' | null>(null);
+  const [copied, setCopied] = useState<'address' | 'code' | 'command' | null>(null);
   const endpoint = mcpEndpoint();
 
   useEffect(() => {
@@ -49,7 +49,7 @@ export function ClaudeConnectPanel({ sessionId }: ClaudeConnectPanelProps) {
     }
   };
 
-  const copy = (text: string, what: 'address' | 'code') => {
+  const copy = (text: string, what: 'address' | 'code' | 'command') => {
     // The clipboard exists only on secure pages (https or localhost); elsewhere the value stays visible to copy by hand.
     if (!('clipboard' in navigator)) return;
     void navigator.clipboard.writeText(text).then(() => {
@@ -68,6 +68,26 @@ export function ClaudeConnectPanel({ sessionId }: ClaudeConnectPanelProps) {
         <button type="button" className="button button--small" onClick={() => { copy(endpoint, 'address'); }}>
           {copied === 'address' ? t('agent.copied') : t('agent.copy')}
         </button>
+      </div>
+      <div className="agent-connect__install">
+        <p className="agent-connect__label">{t('agent.install')}</p>
+        <div className="agent-connect__actions">
+          <a className="button button--primary" href={vscodeInstallUrl(endpoint)}>
+            {t('agent.installVsCode')}
+          </a>
+          <a className="button button--primary" href={cursorInstallUrl(endpoint)}>
+            {t('agent.installCursor')}
+          </a>
+        </div>
+        <p className="panel__hint">{t('agent.installNote')}</p>
+        <p className="agent-connect__label">{t('agent.claudeCode')}</p>
+        <div className="agent-connect__row">
+          <code className="agent-connect__value">{claudeCodeCommand(endpoint)}</code>
+          <button type="button" className="button button--small" onClick={() => { copy(claudeCodeCommand(endpoint), 'command'); }}>
+            {copied === 'command' ? t('agent.copied') : t('agent.copy')}
+          </button>
+        </div>
+        <p className="panel__hint">{t('agent.claudeAi')}</p>
       </div>
       <p className="panel__hint">{t('agent.samplesNoCode')}</p>
       {code ? (

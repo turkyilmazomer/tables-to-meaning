@@ -5,7 +5,7 @@ Türkçe · [English](mcp.md)
 Uygulama aynı zamanda `/mcp` adresinde bir MCP sunucusudur (Streamable HTTP). Kullanıcı kendi ajanını (claude.ai, Claude
 Desktop, VS Code, Cursor, Claude Code ya da herhangi bir MCP istemcisi) bağlar ve sorusunu orada sorar. Ajan ontolojiyi
 araçlarla okur, tek bir SELECT yazar; sunucu sorguyu diğer her şeyde kullanılan aynı SQL korumasından geçirerek çalıştırır.
-Sunucu bu yolda hiç model çağırmaz ve anahtar tutmaz. İstemci başına kurulum: [README.tr.md](../README.tr.md#claudeunla-sor).
+Sunucu bu yolda hiç model çağırmaz ve anahtar tutmaz. İstemci başına kurulum: [README.tr.md](../README.tr.md#claudeunla-sor); 5. adım panelinde VS Code (`vscode:mcp/install?…`, sunucunun JSON'u) ve Cursor (`cursor://anysphere.cursor-deeplink/mcp/install?…`, base64 ayarı) için tek tık kurulum bağlantıları da var.
 
 ## Araçlar
 
