@@ -8,6 +8,7 @@
     <PackageReference Include="Shouldly" />
     <PackageReference Include="coverlet.MTP" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Verify.XunitV3" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

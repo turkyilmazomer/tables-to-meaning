@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using TablesToMeaning.Api;
 using TablesToMeaning.Api.Endpoints;
+using TablesToMeaning.Api.Mcp;
 using TablesToMeaning.Application;
 using TablesToMeaning.Application.Ports;
 using TablesToMeaning.Application.Pipeline;
@@ -36,6 +37,7 @@ builder.Services.Configure<LlmOptions>(builder.Configuration.GetSection(LlmOptio
 builder.Services.Configure<QueryQuotaSettings>(builder.Configuration.GetSection(QueryQuotaSettings.SectionName));
 
 builder.AddSecurity();
+builder.AddAgentMcp();
 builder.Services.PostConfigure<SampleOptions>(options =>
     options.Path = Path.GetFullPath(options.Path, builder.Environment.ContentRootPath));
 
@@ -62,6 +64,7 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseDefaultFiles();
 app.UseStaticFiles();
+app.MapAgentMcp();
 
 app.MapDefaultEndpoints();
 app.MapSampleEndpoints();
@@ -71,6 +74,7 @@ app.MapLlmEndpoints();
 app.MapKnowledgeGraphEndpoints();
 app.MapQueryEndpoints();
 app.MapExportEndpoints();
+app.MapAgentEndpoints();
 app.MapApiFallback();
 app.MapFallbackToFile("index.html");
 

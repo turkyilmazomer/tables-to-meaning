@@ -25,7 +25,12 @@ public sealed record FreeTextStatus(bool ServerModel, int? Remaining, int? Limit
 /// <param name="Ontology">The answer with the ontology.</param>
 /// <param name="SchemaOnly">The answer with the CREATE TABLE statements only, when asked for.</param>
 /// <param name="AskedAt">When.</param>
-public sealed record AnswerView(string Id, string? QuestionId, string Question, TraceView Ontology, TraceView? SchemaOnly, DateTimeOffset AskedAt);
+/// <param name="Source">Who asked: null for the app, <see cref="AgentSource"/> for the user's own agent through MCP.</param>
+public sealed record AnswerView(string Id, string? QuestionId, string Question, TraceView Ontology, TraceView? SchemaOnly, DateTimeOffset AskedAt, string? Source = null)
+{
+    /// <summary>The source of questions asked by the user's own agent through the MCP tools.</summary>
+    public const string AgentSource = "agent";
+}
 
 /// <summary>Step 5: the ready-made questions, the Break it scenarios, how free text works, and the questions asked so far.</summary>
 /// <param name="Questions">Ready-made questions.</param>
@@ -138,7 +143,10 @@ public sealed class QueryService(QuerySessions sessions, ModelAnswers models, Qu
         return (ontology, schemaOnly, null);
     }
 
-    private static string NextId(List<AnswerView> history)
+    /// <summary>The id of the next question in a session's history.</summary>
+    /// <param name="history">The history.</param>
+    /// <returns>The id.</returns>
+    internal static string NextId(List<AnswerView> history)
     {
         var last = history.Count == 0 ? 0 : history.Max(answer => int.Parse(answer.Id.AsSpan(1), CultureInfo.InvariantCulture));
         return "q" + (last + 1).ToString(CultureInfo.InvariantCulture);

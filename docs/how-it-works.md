@@ -164,6 +164,11 @@ instructions.
 **Schema-only comparison.** The same question is also answered with only the `CREATE TABLE` statements (stages 1–3
 skipped). The difference between the two answers is what the ontology adds.
 
+**With your own agent (MCP).** Your agent (claude.ai, Claude Desktop, VS Code, Cursor, Claude Code) can do stages 1 and
+4 itself through the app's tools: it reads the ontology (`get_ontology`), asks for the paths (`find_paths`, the same
+planner as stage 3) and sends one SELECT (`run_query`), which runs through the same guard. The server calls no model.
+See [mcp.md](mcp.md).
+
 **Ready-made questions** were answered once this way with the walkthrough's ontology, and their traces are stored. In
 your session the stored SQL runs again on your copy of the database, so they need no key and no model.
 

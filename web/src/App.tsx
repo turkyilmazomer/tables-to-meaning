@@ -15,6 +15,9 @@ import { KnowledgeGraphPanel } from './components/KnowledgeGraphPanel';
 import { PipelinePanel } from './components/PipelinePanel';
 import { QueryBar } from './components/QueryBar';
 import { QueryPanel } from './components/QueryPanel';
+import { ClaudeConnectPanel } from './components/ClaudeConnectPanel';
+import { sessionAgentEvents } from './api/agent';
+import { useAgentFeed } from './state/useAgentFeed';
 import { StepBar } from './components/StepBar';
 import { StepPanel } from './components/StepPanel';
 import { WhyPanel } from './components/WhyPanel';
@@ -67,6 +70,8 @@ export function App() {
   const why = useWhy(sessionId, whyTripleId);
   const queriesAvailable = guided.overview?.steps.some((candidate) => candidate.step === 'defineMetrics' && candidate.status === 'completed') ?? false;
   const queries = useQueries(sessionId, queriesAvailable);
+  // The user's own agent (MCP) asks in this session: its answers arrive live and open at once.
+  useAgentFeed(sessionId && queriesAvailable ? sessionAgentEvents(sessionId) : null, queries.showLive);
   const answer = queries.answer;
   const { stage, replay } = useStages(answer ? `${answer.id}:${answer.askedAt}` : '');
   const [breakTarget, setBreakTarget] = useState<BreakTarget | null>(null);
@@ -168,6 +173,7 @@ export function App() {
   const guidedPanel =
     guided.overview && step ? (
       <>
+        {autoAvailable && llm.status && <AutoModeCard busy={llm.busy || guided.busy} walkthrough={guided.overview.hasWalkthrough} onAuto={() => void llm.auto()} />}
         {step.step === 'askQuestions' && (
           <QueryPanel
             questions={queries.questions}
@@ -180,6 +186,7 @@ export function App() {
             onAsk={(request) => void queries.ask(request)}
             onShowAnswer={queries.showAnswer}
             onContinue={() => void guided.complete()}
+            agent={sessionId ? <ClaudeConnectPanel sessionId={sessionId} /> : null}
           />
         )}
         {step.step === 'breakIt' && (
@@ -212,7 +219,6 @@ export function App() {
           }}
         />
         )}
-        {autoAvailable && llm.status && <AutoModeCard busy={llm.busy || guided.busy} walkthrough={guided.overview.hasWalkthrough} onAuto={() => void llm.auto()} />}
         {sessionId && (
           <MoreSection title={t('kg.title')} summary={knowledgeGraphSummary}>
             <KnowledgeGraphPanel sessionId={sessionId} state={knowledgeGraph.state} quality={knowledgeGraph.quality} error={knowledgeGraph.error} />

@@ -1,0 +1,117 @@
+# Ask with your own agent (MCP)
+
+[Türkçe](mcp.tr.md) · English
+
+The app is also an MCP server at `/mcp` (Streamable HTTP). A user connects their own agent (claude.ai, Claude Desktop,
+VS Code, Cursor, Claude Code or any MCP client) and asks there. The agent reads the ontology through the tools, writes
+one SELECT, and the server runs it through the same SQL guard as everything else. The server never calls a model on this
+path and holds no key. Setup per client: [README](../README.md#ask-with-your-own-agent).
+
+## The tools
+
+Every tool is read-only (`readOnlyHint: true`, `destructiveHint: false`, `openWorldHint: false`). The descriptions tell
+the agent when to call each tool and in which order; the server's instructions repeat the order, and every result ends
+with a `next` hint.
+
+| Order | Tool | Input | Output |
+|---|---|---|---|
+| 1 | `open_sample` | `sample`: `chinook` \| `northwind` \| `aero` | `context`, `title`, `description`, counts of concepts, relationships and metrics, `watchUrl`, `next` |
+| 1 (instead) | `open_session` | `connectionCode` | the same, with `appNote` instead of `watchUrl` |
+| 2 | `get_ontology` | `context` | `concepts` (id, label, other names, description, table, `valueList`, attributes with `Table.Column` and type), `relationships` (from, to, the SQL join, at most one, transitive, reverse name), `metrics` (grain, format, the placeholder `{{metric:id}}`, the certified expression), `notes` |
+| 3 | `find_paths` | `context`, `from`, `to` (at most 5) | per target: connected, number of equally short paths, `ambiguous`, up to 4 paths with the join of every step |
+| optional | `get_values` | `context`, `element` | up to 20 values of a list of values, or the most frequent values of an attribute (from the profile) |
+| 4 | `run_query` | `context`, `question` (≤300), `sql` (one SELECT, ≤4000), `concepts` (ids, ≤20) | `ran`, `columns`, up to 50 `rows` (values ≤200 characters), `rowCount`, `truncated`, `expandedSql`, or `error {code, message}`; `unknownConcepts` |
+
+`open_sample` needs no code: the samples are opened with their walkthrough ontology, built once from a hidden session
+(the knowledge graph warm-up hands it over at start-up) and shared read-only; queries read the sample's own database.
+`open_session` is only for the user's own ontology or upload; the session must have finished steps 1 to 4.
+
+A metric placeholder is expanded by the server with the certified expression, exactly as for the app's own questions
+([querying.md](querying.md#metric-macros)). A failed query comes back as `error` with the guard's code
+(`guard.action`, `guard.invalid`, `guard.timeout`, …) so the agent can fix it and call `run_query` again with the same
+question; the app shows the attempts under one question.
+
+## What the user sees
+
+- **Samples:** `watchUrl` (`/watch/{id}`) opens a read-only page with the ontology graph, the agent's questions and, for
+  the selected one, the same trace as in the app: concepts, the path in the graph, SQL and result. The watch id is random,
+  separate from the context id, and expires with the context (24 hours).
+- **Own session:** the questions appear in step 5 as they run (server-sent events), marked *asked by your agent*, and open
+  in the answer card. They join the session's history, so Break it can use them too.
+
+## Connection codes
+
+- Created in step 5 (*Create a connection code*): 16 random bytes (22 characters), shown once, kept only in the page's
+  memory. The server stores only the SHA-256 hash: `agent-codes/{hash}.json` next to the sessions, and the hash in the
+  session.
+- A code is not the session id: it cannot open the session in a browser or change a decision, only read through the tools.
+- Creating a new code revokes the old one; *Revoke the code* ends it at once, and open contexts of that session answer
+  `agent.codeInvalid` from then on. A code ends with its session (24 hours).
+- No tool output, link or log contains the code or the session id (an integration test checks the outputs and the logs).
+
+## What the tools return, and what they never return
+
+| Returned | Never returned |
+|---|---|
+| Ontology facts: names, descriptions, tables, columns, joins, metric definitions, walkthrough notes | Other sessions' data |
+| Values of lists of values and the 5 most frequent values of a column (from the profile) | The session id or the code |
+| Up to 50 rows of a query, each value cut at 200 characters | File paths, server settings, keys, stack traces |
+
+For an uploaded database this means the user's own data goes to the user's own agent account; the step 5 panel says so.
+Database values can contain text that looks like instructions; the tool descriptions say values are data, and the
+damage is limited because the tools only read that context's data.
+
+## Limits
+
+claude.ai connectors reach the server from a few Anthropic addresses, so a limit per address would make every claude.ai
+user share one quota. The limits are therefore per MCP session and per context, with server-wide ceilings; the
+per-address limit is only a high safety net.
+
+| Limit | Default | Setting |
+|---|---|---|
+| Tool calls per MCP session per minute | 120 | `Mcp:CallsPerSessionPerMinute` |
+| Contexts opened per MCP session per minute | 10 | `Mcp:OpensPerSessionPerMinute` |
+| Queries per MCP session per minute | 30 | `Mcp:QueriesPerSessionPerMinute` |
+| Tool calls per context per minute | 60 | `Mcp:CallsPerContextPerMinute` |
+| Queries per context per minute | 15 | `Mcp:QueriesPerContextPerMinute` |
+| Contexts opened per minute, server-wide | 120 | `Mcp:GlobalOpensPerMinute` |
+| Queries per minute, server-wide | 600 | `Mcp:GlobalQueriesPerMinute` |
+| Open contexts, server-wide | 500 | `Mcp:MaxContexts` |
+| Requests to `/mcp` per address per minute (safety net) | 3000 | `Mcp:RequestsPerAddressPerMinute` |
+
+The MCP session is the `Mcp-Session-Id` header. Clients on the 2026-07-28 protocol revision or later have no MCP
+sessions (the revision removed them); for them the context, which each conversation opens, is the unit, and the
+server-wide ceilings still apply. A refused call returns `agent.rate` (or `agent.busy` for a ceiling) and costs nothing.
+An integration test shows that two MCP sessions from the same address do not use up each other's quota.
+
+## Origin
+
+A request without an `Origin` header is accepted (server-to-server calls such as claude.ai connectors, and desktop
+clients). A request with an `Origin` must match `Mcp:AllowedOrigins` (default `https://claude.ai`, `https://claude.com`),
+otherwise it gets 403, so a web page cannot drive the tools from a visitor's browser.
+
+## Settings
+
+Besides the limits: `Mcp:Enabled` (false removes `/mcp` and refuses new codes), `Mcp:ContextLifetime` (default 24 hours),
+`Mcp:PublicBaseUrl` (the address used in watch links; empty means the address the request came to).
+
+## Checking it by hand
+
+```bash
+curl -s -X POST http://localhost:8080/mcp \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -H 'MCP-Protocol-Version: 2025-11-25' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"curl","version":"1"}}}'
+```
+
+The response carries `Mcp-Session-Id`; send it with `notifications/initialized`, `tools/list` and `tools/call`.
+
+## Code
+
+| Part | Where |
+|---|---|
+| Tools without the transport, limits, contexts, live feed | `src/TablesToMeaning.Application/Agent` |
+| Sample worlds, connection codes | `src/TablesToMeaning.Infrastructure/Sessions/SampleAgentWorlds.cs`, `FileAgentConnectionStore.cs` |
+| MCP endpoint, tool descriptions, Origin check | `src/TablesToMeaning.Api/Mcp` |
+| Codes, live answers, watch page API | `src/TablesToMeaning.Api/Endpoints/AgentEndpoints.cs` |
+| Step 5 panel, watch page | `web/src/components/ClaudeConnectPanel.tsx`, `WatchView.tsx` |

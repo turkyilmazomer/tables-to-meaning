@@ -5,7 +5,7 @@ import { base, send, type DecisionValue, type GuidedStep, type ImpactMark } from
 export type QueryCondition = 'ontology' | 'schemaOnly';
 export type LinkKind = 'concept' | 'attribute' | 'relationship' | 'metric' | 'valueClass' | 'value';
 export type QueryOutcome = 'answered' | 'notCovered' | 'failed' | 'declined';
-export type TraceFreshness = 'live' | 'current' | 'recomputed' | 'stale';
+export type TraceFreshness = 'live' | 'current' | 'recomputed' | 'stale' | 'agent';
 export type ResultValue = string | number | boolean | null;
 
 export interface ConceptLink {
@@ -89,6 +89,8 @@ export interface AnswerView {
   ontology: TraceView;
   schemaOnly: TraceView | null;
   askedAt: string;
+  /** 'agent' when the user's own agent asked through the MCP tools. */
+  source?: string | null;
 }
 
 export interface DecisionChange {

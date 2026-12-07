@@ -53,7 +53,7 @@ describe('DecisionCard', () => {
 
     await userEvent.click(screen.getByLabelText(/Link table/));
     await userEvent.click(screen.getByRole('button', { name: 'Submit my answer' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Show suggestion (skip)' }));
+    await userEvent.click(screen.getByRole('button', { name: "I'm not sure, show the suggestion" }));
 
     expect(onSubmit).toHaveBeenCalledWith({ role: 'linkTable' });
     expect(onSkip).toHaveBeenCalledOnce();
@@ -81,7 +81,7 @@ describe('DecisionCard', () => {
     expect(screen.getByText('Only two foreign keys.')).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('Quantity will be dropped');
     expect(screen.getByRole('button', { name: 'Update my answer' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Show suggestion (skip)' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: "I'm not sure, show the suggestion" })).not.toBeInTheDocument();
   });
 
   it('says what is missing when the indirect chain was not chosen', () => {
@@ -145,7 +145,7 @@ describe('DecisionCard', () => {
     render(<DecisionCard step="classifyTables" item={tableItem} editable={false} busy={false} error={null} onSubmit={vi.fn()} onSkip={vi.fn()} />);
 
     expect(screen.getByLabelText(/Concept/)).toBeDisabled();
-    expect(screen.queryByRole('button', { name: 'Show suggestion (skip)' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: "I'm not sure, show the suggestion" })).not.toBeInTheDocument();
   });
 
   it('compares the rule and AI suggestions and marks the one that was applied', () => {

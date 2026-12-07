@@ -66,7 +66,7 @@ public sealed class QuestionAnsweringService(ISqlGuardedExecutor guard, SqlGuard
     }
 
     /// <summary>Runs a query; a guard refusal also comes back as a coded error for the UI (the problem stays English for the model).</summary>
-    private async Task<(string? Sql, IReadOnlyList<string> MetricIds, QueryRows? Rows, string? Problem, UserError? Error)> RunCodedAsync(
+    internal async Task<(string? Sql, IReadOnlyList<string> MetricIds, QueryRows? Rows, string? Problem, UserError? Error)> RunCodedAsync(
         QueryWorld world, string sqlTemplate, IReadOnlyList<MacroMetric> metrics, CancellationToken cancellationToken)
     {
         var expansion = MetricMacros.Expand(sqlTemplate, metrics, world.Schema);

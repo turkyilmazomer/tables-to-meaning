@@ -23,7 +23,7 @@ describe('Layout', () => {
     const onAuto = vi.fn();
     render(<AutoModeCard busy={false} walkthrough onAuto={onAuto} />);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Auto mode' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Fill steps 1–4 automatically' }));
     expect(onAuto).toHaveBeenCalledOnce();
     expect(screen.getByText(/^Apply the walkthrough's answers/)).toBeInTheDocument();
   });

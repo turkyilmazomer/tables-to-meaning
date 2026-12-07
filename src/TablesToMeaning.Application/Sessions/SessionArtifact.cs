@@ -47,4 +47,7 @@ public enum SessionArtifact
 
     /// <summary>Questions asked in step 5 and their traces (most recent last).</summary>
     Queries,
+
+    /// <summary>The SHA-256 hash of the session's agent connection code (never the code itself).</summary>
+    AgentCode,
 }

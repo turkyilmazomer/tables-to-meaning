@@ -2560,3 +2560,110 @@ body {
   width: 100%;
   min-width: 0;
 }
+
+/* ---------- M10 ask with your own agent (MCP) ---------- */
+
+.agent-connect {
+  margin: 16px 0 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.agent-connect .query-panel__heading {
+  margin-top: 0;
+}
+
+.agent-connect__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.agent-connect__value {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+}
+
+.agent-connect__value--secret {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.agent-connect__label {
+  margin: 8px 0 0;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.agent-connect__warning {
+  margin: 6px 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--inferred) 14%, var(--surface));
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.agent-connect__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+/* The watch page: questions, graph and trace side by side. */
+.watch-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--gap);
+  height: 100vh;
+  padding: 0 var(--gap) var(--gap);
+}
+
+.watch-shell__body {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) 1fr minmax(320px, 420px);
+  gap: var(--gap);
+  min-height: 0;
+}
+
+.watch-shell__graph {
+  display: flex;
+  flex-direction: column;
+}
+
+.watch-shell__error {
+  margin: 24px auto;
+  max-width: 640px;
+}
+
+@media (max-width: 1100px) {
+  .watch-shell {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .watch-shell__body {
+    grid-template-columns: 1fr;
+  }
+
+  .watch-shell__graph {
+    min-height: 420px;
+  }
+}
+
+/* The watch page reuses the app's header and graph panel without the app's named grid areas. */
+.watch-shell > .app-header,
+.watch-shell .panel--graph,
+.watch-shell .panel {
+  grid-area: auto;
+}

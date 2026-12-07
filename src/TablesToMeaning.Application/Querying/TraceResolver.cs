@@ -17,6 +17,9 @@ public enum TraceFreshness
 
     /// <summary>Precomputed with the walkthrough's ontology, which differs from this one in the elements listed.</summary>
     Stale,
+
+    /// <summary>Written by the user's own AI agent through the MCP tools and run now by the server's guard.</summary>
+    Agent,
 }
 
 /// <summary>Whether a trace answers a ready-made question correctly.</summary>

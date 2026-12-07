@@ -2,25 +2,19 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using TablesToMeaning.Application.Guided;
-using TablesToMeaning.Application.KnowledgeGraph;
 using TablesToMeaning.Application.Ports;
-using TablesToMeaning.Application.Sessions;
-using TablesToMeaning.Application.UseCases;
 
 namespace TablesToMeaning.Infrastructure.Sessions;
 
 /// <summary>
 /// Fills the knowledge graph cache at start-up with the decision set most Explore sessions reach: Auto mode, which in
 /// Explore applies the walkthrough's answers (the same decisions as a user who follows the walkthrough). It runs the real
-/// pipeline on a hidden session per sample (so the keys match real sessions) and deletes it.
+/// pipeline on a hidden session per sample (so the keys match real sessions), hands the session's world to the agents'
+/// sample worlds, and deletes it.
 /// Off when <c>KnowledgeGraph:WarmCache</c> is false; <c>KnowledgeGraph:WarmSamples</c> (comma-separated) limits it to some samples.
 /// </summary>
 internal sealed partial class KnowledgeGraphWarmup(IServiceScopeFactory scopes, IConfiguration configuration, ILogger<KnowledgeGraphWarmup> logger) : BackgroundService
 {
-    private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(500);
-    private static readonly TimeSpan MaxWait = TimeSpan.FromMinutes(3);
-
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         if (string.Equals(configuration["KnowledgeGraph:WarmCache"], bool.FalseString, StringComparison.OrdinalIgnoreCase))
@@ -46,50 +40,25 @@ internal sealed partial class KnowledgeGraphWarmup(IServiceScopeFactory scopes, 
 
     private async Task WarmAsync(IServiceProvider services, string sampleId, CancellationToken cancellationToken)
     {
-        var store = services.GetRequiredService<ISessionStore>();
-        var created = await services.GetRequiredService<CreateSessionFromSample>().ExecuteAsync(sampleId, cancellationToken);
-        if (created.SessionId is not { } sessionId)
+        var (sessionId, ready) = await HiddenSampleSession.CreateAsync(services, sampleId, cancellationToken);
+        if (sessionId is not { } id)
         {
             return;
         }
 
         try
         {
-            if (!await WaitAsync(() => PipelineDoneAsync(store, sessionId, cancellationToken), cancellationToken))
+            if (ready)
             {
-                return;
+                // The same session gives agents their sample world, so the first open_sample does not wait.
+                await services.GetRequiredService<SampleAgentWorlds>().CaptureAsync(services, sampleId, id, cancellationToken);
+                LogWarmed(sampleId);
             }
-
-            await services.GetRequiredService<GuidedSessionService>().AutoAsync(sessionId, cancellationToken);
-            await WaitAsync(() => KnowledgeGraphDoneAsync(store, sessionId, cancellationToken), cancellationToken);
-            LogWarmed(sampleId);
         }
         finally
         {
-            await store.DeleteAsync(sessionId, CancellationToken.None);
+            await services.GetRequiredService<ISessionStore>().DeleteAsync(id, CancellationToken.None);
         }
-    }
-
-    private static async Task<bool> PipelineDoneAsync(ISessionStore store, SessionId sessionId, CancellationToken cancellationToken) =>
-        (await store.FindAsync(sessionId, cancellationToken))?.Status is SessionStatus.Completed or SessionStatus.Failed;
-
-    private static async Task<bool> KnowledgeGraphDoneAsync(ISessionStore store, SessionId sessionId, CancellationToken cancellationToken) =>
-        (await store.ReadArtifactAsync<KnowledgeGraphState>(sessionId, SessionArtifact.KnowledgeGraph, cancellationToken))?.Status is KnowledgeGraphStatus.Completed or KnowledgeGraphStatus.Failed;
-
-    private static async Task<bool> WaitAsync(Func<Task<bool>> done, CancellationToken cancellationToken)
-    {
-        var deadline = DateTimeOffset.UtcNow + MaxWait;
-        while (DateTimeOffset.UtcNow < deadline)
-        {
-            if (await done())
-            {
-                return true;
-            }
-
-            await Task.Delay(PollInterval, cancellationToken);
-        }
-
-        return false;
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Knowledge graph cache warmed for {SampleId}.")]

@@ -49,5 +49,5 @@ Testler Microsoft.Testing.Platform ile çalışır (`global.json` → `test.runn
 
 ## Snapshot ve örnek veri kuralları
 
-- Verify snapshot'ları `tests/TablesToMeaning.Infrastructure.Tests/Snapshots/*.verified.*` altında commit'lenir. Yeni veya değişen snapshot'ı yalnızca `*.received.*` içeriğini inceledikten sonra, bilinçli olarak `.verified` adına taşıyarak kabul et; otomatik kabul yok.
+- Verify snapshot'ları `tests/TablesToMeaning.Infrastructure.Tests/Snapshots/*.verified.*` (RDF/Turtle/R2RML/SHACL) ve `tests/TablesToMeaning.Api.IntegrationTests/Snapshots/*.verified.*` (MCP araç şemaları) altında commit'lenir. Yeni veya değişen snapshot'ı yalnızca `*.received.*` içeriğini inceledikten sonra, bilinçli olarak `.verified` adına taşıyarak kabul et; otomatik kabul yok.
 - Örnek veritabanları (`samples/*/db.sqlite`) ve vendored kaynaklar checksum'la sabitlidir. Değiştirmek için SampleBuilder komutunu `--update-checksum` ile çalıştır ve nedenini özet mesajında belirt. `samples/**/source/**` dosyalarına elle dokunma.

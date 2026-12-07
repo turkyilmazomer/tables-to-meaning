@@ -30,7 +30,7 @@ Her iki yol da aynı altı adımdan geçer. Her adımda önce kullanıcı karar 
 Ayrıca **Auto mode**: adım 1–4'ü tek tıkla kurar (rehberli akışın kısayolu). Explore'da walkthrough'un cevaplarını, Build'de önerileri uygular (M6'da değişti: hazır cevaplar walkthrough ontolojisiyle hazırlandığı için Explore'da öneriler onları "stale" gösteriyordu).
 
 ### Kapsam dışı (MVP)
-SQL dump yükleme, canlı DB bağlantısı, kullanıcı hesapları, tam ontoloji editörü, OWL DL reasoning, AdventureWorks/WWI, NVIDIA Auto Ontology entegrasyonu (v0.2), Ossie export (v0.2), MCP export (v0.2), NL→SPARQL (v0.2).
+SQL dump yükleme, canlı DB bağlantısı, kullanıcı hesapları, tam ontoloji editörü, OWL DL reasoning, AdventureWorks/WWI, Ossie export (v0.2), NL→SPARQL (v0.2). (MCP M10'a, NVIDIA Auto Ontology karşılaştırması M11'e alındı.)
 
 ---
 
@@ -260,6 +260,29 @@ Sıra: yönlendirme → graf tasarımı → API anahtarı alanı → Türkçe �
 - **7.5 (düşük öncelik):** 30 eşzamanlı Chinook kullanıcısında cache geri yüklemesi ~15 sn (diske ~300 MB eşzamanlı kopya); dosya paylaşımıyla iyileştirme, önce ölçüm.
 - **Kabul:** ilk kez gelen biri her ekranda ne yapacağını sayfadan okuyabiliyor (her ekranın ekran görüntüsü); graf etiketleri üç örnekte çakışmıyor; arayüz Türkçe ve İngilizce eksiksiz; temiz kopyada build ve testler yeşil.
 - **Durum (7 Aralık 2026):** 7.1–7.4 yapıldı. 7.5 ertelendi: dosya paylaşımı (sembolik bağlantı) cache girdisi silindiğinde eski oturumları bozar; gerçekçi demo trafiğinde (birkaç eşzamanlı kullanıcı) geri yükleme 0,1–1 sn. Türkçe metinler kullanıcıyla birlikte gözden geçirilecek.
+
+### M8 — Mobil ve anlaşılırlık (tamamlandı, v1.0.0)
+- Telefon ve tablet düzeni (Adımlar / Graf / Ayrıntılar sekmeleri); masaüstünde katlanır araç bölümleri ve Otomatik mod kartı.
+- Graf görünümleri "Ontoloji / Veri" (açıklamalı; Veri görünümü önce 30 satır çizer); anahtar etiketi "Kendi soruların için gerekli; hazır sorular anahtarsız çalışır"; hazır sorular vurgulu.
+- Her adımda "Perde arkası" ve `docs/how-it-works(.tr).md`; Türkçe README; kurulum rehberi; sürüm etiketinde GHCR imajı (amd64 + arm64) ve GitHub Release. v1.0.0 yayımlandı.
+
+### M9 — Sade tasarım (tamamlandı)
+- Adımlar başlıkta yatay şerit; sol panelde yalnızca adımın görevi, ilerleme ve öğe kartları; sağda yalnızca karar ya da katlanmış yardım; soru çubuğu yalnızca 5. adımda.
+- Başlangıç ekranı tam genişlik; Chinook "İlk kez mi? Buradan başla" notuyla ilk sırada. (Planlanan basit "Kütüphane" örneği kullanıcı kararıyla yapılmadı.)
+
+### M10 — Claude'unla sor (MCP)
+Kullanıcı kendi MCP istemcisini (claude.ai, Claude Desktop, VS Code, Cursor, Claude Code) `/mcp` adresine bağlar; ajan ontolojiyi araçlarla okur, tek bir SELECT yazar, sorguyu sunucunun SQL koruması çalıştırır. Sunucuda model ve anahtar yok.
+- **Girişler:** `open_sample("chinook"|"northwind"|"aero")` oturum kodu istemez (walkthrough ontolojisi, sunucu açılışında bir kez kurulur, paylaşımlı ve salt okunur). `open_session(connectionCode)` yalnızca kullanıcının kendi ontolojisi/yüklemesi için; kod oturum kimliği değildir, 5. adımda üretilir, salt okunur, iptal edilebilir, oturumla biter, yalnızca SHA-256 özeti saklanır.
+- **Araçlar** (hepsi salt okunur; açıklamaları çağrı sırasını söyler: open → get_ontology → find_paths → run_query): `open_sample`, `open_session`, `get_ontology`, `find_paths`, `get_values`, `run_query` (≤50 satır, hücre ≤200 karakter, metrik yer tutucuları sunucuda açılır).
+- **Canlı görünüm:** oturumda 5. adımda "Claude'dan gelen sorular" (SSE); örneklerde salt okunur `/watch/{id}` sayfası.
+- **Oran sınırları:** MCP oturumu (`Mcp-Session-Id`) ve bağlam başına; genel üst sınırlar (toplam run_query/dk, toplam açık bağlam); IP başına sınır yalnızca çok yüksek bir güvenlik ağı (claude.ai bağlayıcıları aynı birkaç IP'den gelir).
+- **Origin:** başlık yoksa kabul (sunucudan sunucuya istekler); varsa ve izin listesinde değilse 403.
+- **Paket:** `ModelContextProtocol.AspNetCore` 2.4.1 (Apache-2.0), yalnızca Api'de.
+- **Kapsam dışı:** MCP ile ontolojisiz karşılaştırma, yazma araçları, OAuth, MCP resources/prompts.
+- **Kabul:** canlı adreste claude.ai'den kod girmeden bir Chinook sorusu doğru cevaplanır ve izleme sayfasında görünür (araç sırası raporlanır); bağlantı koduyla sorulan soru 5. adımda anında görünür, iptal edilen kod reddedilir; çıktılarda ve loglarda kod/oturum kimliği yok; aynı IP'den iki MCP oturumu birbirinin kotasını tüketmez; Origin kuralı testli; temiz kopyada build ve testler yeşil.
+
+### M11 — NVIDIA Auto Ontology karşılaştırması
+Aynı örneklerde Auto Ontology'nin anlam katmanını bizim OWL ontolojimizle yan yana göstermek ve sorgu sonuçlarını karşılaştırmak. Araştırma ve plan (API anahtarları, maliyet) M10'dan sonra.
 
 ---
 

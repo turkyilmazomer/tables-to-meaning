@@ -72,6 +72,13 @@ domain of your own is a one-line change in that class (and its snapshot tests).
 The IRIs do not have to resolve. If you later want them to (Linked Data style), serve the Turtle export at that address;
 the app does not do it.
 
+## MCP endpoint
+
+`/mcp` serves the tools for the user's own agent. Its settings (section `Mcp`: on/off, allowed origins, limits per MCP
+session, per context and server-wide, the per-address safety net, context lifetime, public base URL for watch links) and
+why the limits are not per address are in [mcp.md](mcp.md#limits). On Railway nothing needs to be set: the defaults
+apply, and watch links use the address the request came to.
+
 ## Releases
 
 A version tag publishes the Docker image to GitHub Container Registry and creates a GitHub release

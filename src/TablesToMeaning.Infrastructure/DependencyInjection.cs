@@ -50,6 +50,9 @@ public static class DependencyInjection
 
         services.AddHostedService<PipelineRunner>();
         services.AddHostedService<KnowledgeGraphRunner>();
+        services.AddSingleton<SampleAgentWorlds>();
+        services.AddSingleton<IAgentSampleWorlds>(provider => provider.GetRequiredService<SampleAgentWorlds>());
+        services.AddSingleton<IAgentConnectionStore, FileAgentConnectionStore>();
         services.AddHostedService<KnowledgeGraphWarmup>();
         services.AddSingleton<SessionCleanupService>();
         services.AddHostedService(provider => provider.GetRequiredService<SessionCleanupService>());

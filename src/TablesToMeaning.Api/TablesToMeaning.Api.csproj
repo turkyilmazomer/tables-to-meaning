@@ -9,4 +9,7 @@
     <ProjectReference Include="..\TablesToMeaning.Infrastructure\TablesToMeaning.Infrastructure.csproj" />
     <ProjectReference Include="..\TablesToMeaning.Infrastructure.Semantics\TablesToMeaning.Infrastructure.Semantics.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
+  </ItemGroup>
 </Project>

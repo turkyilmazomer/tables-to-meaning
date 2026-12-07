@@ -35,6 +35,14 @@
     <PackageVersion Include="OllamaSharp" Version="5.5.2" />
   </ItemGroup>
 
+  <ItemGroup Label="MCP server (M10)">
+    <!-- Official MCP C# SDK, Apache-2.0: Streamable HTTP transport and tool schemas for /mcp. Api only. -->
+    <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
+    <PackageVersion Include="ModelContextProtocol" Version="2.4.1" />
+    <PackageVersion Include="ModelContextProtocol.Core" Version="2.4.1" />
+    <PackageVersion Include="Microsoft.Extensions.Caching.Abstractions" Version="10.0.15" />
+  </ItemGroup>
+
   <ItemGroup Label="Microsoft.Extensions abstractions">
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15" />
     <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.15" />

@@ -53,6 +53,10 @@ use cases need from the outside world is a port in `Application/Ports` (`ISchema
    `{{metric:id}}` and the server expands the certified expression. Every query runs through the SQL guard. The same
    question is also answered with the schema only (ablation). Ready-made questions replay precomputed traces, so the
    samples need no model.
+5b. **Ask with your own agent (MCP).** `/mcp` serves read-only tools (`Application/Agent`, transport in `Api/Mcp`): the
+   agent opens a sample (its walkthrough ontology, built once and shared) or a session (with a connection code), reads the
+   ontology, plans paths and runs one SELECT through the same guard. Each query is recorded as an answer the app shows
+   live. No model is called on the server. See [mcp.md](mcp.md).
 6. **Break it (step 6).** A change is applied to a copy of the decisions; the same question runs before and after,
    and the affected decisions are marked.
 7. **Export.** Turtle, RDF/XML (OWL) or JSON-LD of the ontology, the R2RML mapping or the SHACL shapes, with any base

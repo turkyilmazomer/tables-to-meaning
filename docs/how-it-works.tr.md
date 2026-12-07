@@ -161,6 +161,11 @@ ele alır.
 **Ontolojisiz karşılaştırma.** Aynı soru yalnızca `CREATE TABLE` ifadeleriyle de cevaplanır (1–3. aşamalar atlanır).
 İki cevap arasındaki fark, ontolojinin kattığı şeydir.
 
+**Kendi ajanınla (MCP).** Ajanın (claude.ai, Claude Desktop, VS Code, Cursor, Claude Code) 1. ve 4. aşamaları uygulamanın
+araçlarıyla kendisi yapabilir: ontolojiyi okur (`get_ontology`), yolları ister (`find_paths`, 3. aşamadaki aynı planlayıcı)
+ve tek bir SELECT gönderir (`run_query`); sorgu aynı korumadan geçer. Sunucu hiç model çağırmaz. Bkz.
+[mcp.tr.md](mcp.tr.md).
+
 **Hazır sorular** rehberin ontolojisiyle bu şekilde bir kez cevaplandı ve izleri saklandı. Senin oturumunda saklanan
 SQL, veritabanının senin kopyasında yeniden çalışır; bu yüzden anahtar ve model gerekmez.
 

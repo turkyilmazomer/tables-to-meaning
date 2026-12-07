@@ -197,7 +197,11 @@ public static class QueryPromptBuilder
         return notes.Count == 0 ? text : $"{text} ({string.Join("; ", notes)})";
     }
 
-    private static string JoinText(QueryWorld world, OntObjectProperty property)
+    /// <summary>The SQL join of a relationship: its foreign key, or both keys of its link table.</summary>
+    /// <param name="world">The schema and ontology.</param>
+    /// <param name="property">The relationship.</param>
+    /// <returns>The join.</returns>
+    internal static string JoinText(QueryWorld world, OntObjectProperty property)
     {
         if (world.Schema.ForeignKeys.FirstOrDefault(foreignKey => foreignKey.Id == property.SourceForeignKeyId) is { } foreignKey)
         {

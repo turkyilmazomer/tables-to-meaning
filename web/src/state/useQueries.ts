@@ -113,6 +113,11 @@ export function useQueries(sessionId: string | null, available: boolean) {
     setApiKey,
     ask,
     showAnswer,
+    /** Shows an answer that arrived from elsewhere (the user's agent) and reloads the list it belongs to. */
+    showLive: (view: AnswerView) => {
+      setAnswer(view);
+      void reload();
+    },
     closeAnswer: () => {
       setAnswer(null);
     },

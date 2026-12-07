@@ -100,6 +100,35 @@ No API key is needed for the samples: their ready-made questions work without on
 [docs/llm-providers.md](docs/llm-providers.md) (Claude, a local model through Ollama, or any OpenAI-compatible
 endpoint). In the browser you can also bring your own key: it is sent with each request and never stored or logged.
 
+<a id="ask-with-your-own-agent"></a>
+
+## Ask with your own agent (MCP)
+
+Connect your own AI agent to the app as an MCP server, and ask your questions there: the agent reads the ontology through
+the app's tools, writes one SELECT, and the app's SQL guard runs it. No API key is entered anywhere; your agent's own
+account pays for its thinking. Every query appears live in the app.
+
+**Address:** `https://tables-to-meaning-production.up.railway.app/mcp` (your own Docker install: `http://localhost:8080/mcp`).
+
+| Client | How to add it |
+|---|---|
+| **claude.ai** and **Claude Desktop** | Settings → Connectors → **Add custom connector**, name *Tables to Meaning*, the address above, no authentication. Available on every plan (Free: one custom connector); on Team and Enterprise an Owner adds it to the organization first ([Anthropic's guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)). These connectors reach the server from Anthropic's cloud, so they need the public address, not `localhost`. |
+| **VS Code** | Command palette → *MCP: Add Server…* → HTTP, or add to your `mcp.json`: `{"servers": {"tables-to-meaning": {"type": "http", "url": "https://tables-to-meaning-production.up.railway.app/mcp"}}}`. Ask in Copilot Chat's agent mode; you can choose a Claude model there. |
+| **Cursor** | Settings → MCP → *Add new MCP server*, or add to `~/.cursor/mcp.json`: `{"mcpServers": {"tables-to-meaning": {"url": "https://tables-to-meaning-production.up.railway.app/mcp"}}}`. |
+| **Claude Code** | `claude mcp add --transport http tables-to-meaning https://tables-to-meaning-production.up.railway.app/mcp` |
+
+**Try it** with a sample (no code needed): *"With Tables to Meaning, open the chinook sample and tell me which three
+genres brought in the most revenue."* The agent calls `open_sample`, `get_ontology`, `find_paths` and `run_query`, and
+gives you a link where you can watch its queries live, with the path it used in the ontology graph.
+
+**Your own ontology or database:** finish steps 1 to 4 in the app, then in step 5 under *Ask with your own agent* create a
+connection code and tell your agent *"Open my Tables to Meaning session with this code: …"*. Its queries appear in step 5
+as they run. The code gives read access to that session only, is shown once, ends with the session and can be revoked.
+
+The tools only read: no tool changes your decisions, and every query runs read-only through the guard (one statement,
+2 seconds, 500 rows; the agent receives up to 50). Details, limits and what each tool returns:
+[docs/mcp.md](docs/mcp.md).
+
 ## What goes to an AI model, and what does not
 
 - The model never writes RDF, SQL DDL or code. It returns JSON proposals that are validated against a schema; the
@@ -139,6 +168,7 @@ This project starts from data instead:
 
 | Document | About |
 |---|---|
+| [docs/mcp.md](docs/mcp.md) | Ask with your own agent: the MCP tools, security and limits ([Türkçe](docs/mcp.tr.md)) |
 | [docs/how-it-works.md](docs/how-it-works.md) | What happens behind each step, with diagrams ([Türkçe](docs/how-it-works.tr.md)) |
 | [docs/architecture.md](docs/architecture.md) | How the code is organised and how a session flows through it |
 | [docs/operations.md](docs/operations.md) | Configuration, hosting (Docker, Railway), ontology IRIs, load and export checks |

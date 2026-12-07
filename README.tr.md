@@ -106,6 +106,35 @@ kendi sorularını sormak için [docs/llm-providers.md](docs/llm-providers.md) (
 üzerinden yerel bir model ya da OpenAI uyumlu herhangi bir uç nokta). Tarayıcıda kendi anahtarını da kullanabilirsin:
 her istekle gönderilir, hiç saklanmaz ve loglanmaz.
 
+<a id="claudeunla-sor"></a>
+
+## Claude'unla sor (MCP)
+
+Kendi AI ajanını uygulamaya bir MCP sunucusu olarak bağla ve sorularını orada sor: ajan ontolojiyi uygulamanın
+araçlarıyla okur, tek bir SELECT yazar, sorguyu uygulamanın SQL koruması çalıştırır. Hiçbir yere API anahtarı girilmez;
+düşünme maliyeti ajanının kendi hesabından gider. Her sorgu uygulamada canlı görünür.
+
+**Adres:** `https://tables-to-meaning-production.up.railway.app/mcp` (kendi Docker kurulumunda: `http://localhost:8080/mcp`).
+
+| İstemci | Nasıl eklenir |
+|---|---|
+| **claude.ai** ve **Claude Desktop** | Ayarlar → Connectors → **Add custom connector**, ad *Tables to Meaning*, yukarıdaki adres, kimlik doğrulama yok. Tüm planlarda var (Free: tek özel bağlayıcı); Team ve Enterprise'da önce bir Owner kuruluşa ekler ([Anthropic'in rehberi](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp), İngilizce). Bu bağlayıcılar sunucuya Anthropic'in bulutundan bağlanır; bu yüzden `localhost` değil, herkese açık adres gerekir. |
+| **VS Code** | Komut paleti → *MCP: Add Server…* → HTTP, ya da `mcp.json` dosyasına: `{"servers": {"tables-to-meaning": {"type": "http", "url": "https://tables-to-meaning-production.up.railway.app/mcp"}}}`. Copilot Chat'in agent modunda sor; orada bir Claude modeli seçebilirsin. |
+| **Cursor** | Settings → MCP → *Add new MCP server*, ya da `~/.cursor/mcp.json` dosyasına: `{"mcpServers": {"tables-to-meaning": {"url": "https://tables-to-meaning-production.up.railway.app/mcp"}}}`. |
+| **Claude Code** | `claude mcp add --transport http tables-to-meaning https://tables-to-meaning-production.up.railway.app/mcp` |
+
+**Bir örnekle dene** (kod gerekmez): *"Tables to Meaning ile chinook örneğini aç ve en çok gelir getiren üç türü söyle."*
+Ajan `open_sample`, `get_ontology`, `find_paths` ve `run_query` araçlarını çağırır ve sana sorgularını, ontoloji
+grafında kullandığı yolla birlikte canlı izleyebileceğin bir bağlantı verir.
+
+**Kendi ontolojin ya da veritabanın:** uygulamada 1–4. adımları tamamla, sonra 5. adımda *Kendi ajanınla sor* altında bir
+bağlantı kodu oluştur ve ajanına *"Tables to Meaning oturumumu bu kodla aç: …"* de. Sorguları çalıştıkça 5. adımda görünür.
+Kod yalnızca o oturuma okuma erişimi verir, bir kez gösterilir, oturumla biter ve iptal edilebilir.
+
+Araçlar yalnızca okur: kararlarını değiştiren araç yok ve her sorgu korumadan salt okunur geçer (tek ifade, 2 saniye,
+500 satır; ajana en fazla 50 satır gider). Ayrıntılar, sınırlar ve her aracın ne döndürdüğü:
+[docs/mcp.tr.md](docs/mcp.tr.md).
+
 ## Bir AI modeline ne gider, ne gitmez
 
 - Model asla RDF, SQL DDL ya da kod yazmaz. Bir şemaya göre doğrulanan JSON öneriler döner; her çıktıyı sunucu
@@ -145,6 +174,7 @@ Bu proje ise veriden başlar:
 
 | Doküman | Konu |
 |---|---|
+| [docs/mcp.tr.md](docs/mcp.tr.md) | Kendi ajanınla sor: MCP araçları, güvenlik ve sınırlar |
 | [docs/how-it-works.tr.md](docs/how-it-works.tr.md) | Her adımın arkasında ne olduğu, diyagramlarla |
 | [docs/architecture.md](docs/architecture.md) | Kodun nasıl düzenlendiği ve bir oturumun içinden nasıl aktığı (İngilizce) |
 | [docs/operations.md](docs/operations.md) | Ayarlar, barındırma (Docker, Railway), ontoloji IRI'leri, yük ve dışa aktarma denetimleri (İngilizce) |

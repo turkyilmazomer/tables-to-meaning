@@ -7,12 +7,12 @@ interface AutoModeCardProps {
   onAuto: () => void;
 }
 
-/** Auto mode, kept in view under the step: it completes steps 1–4 in one go. */
+/** Auto mode at the top of the step: one click fills steps 1–4, so nobody has to answer every item by hand. */
 export function AutoModeCard({ busy, walkthrough, onAuto }: AutoModeCardProps) {
   return (
     <div className="ai-panel__auto auto-card">
-      <button type="button" className="button" disabled={busy} onClick={onAuto}>
-        {t('ai.auto')}
+      <button type="button" className="button button--primary" disabled={busy} onClick={onAuto}>
+        {t('ai.autoAll')}
       </button>
       <span className="panel__hint">{t(walkthrough ? 'ai.autoHint.explore' : 'ai.autoHint.build')}</span>
     </div>

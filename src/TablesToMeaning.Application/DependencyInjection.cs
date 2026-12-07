@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using TablesToMeaning.Application.Agent;
 using TablesToMeaning.Application.Export;
 using TablesToMeaning.Application.Guided;
 using TablesToMeaning.Application.KnowledgeGraph;
@@ -80,6 +82,14 @@ public static class DependencyInjection
         services.AddScoped<ListQuestions>();
         services.AddScoped<AskQuestion>();
         services.AddScoped<RunBreakIt>();
+
+        services.TryAddSingleton(new AgentSettings());
+        services.AddSingleton<AgentContexts>();
+        services.AddSingleton<AgentRateLimiter>();
+        services.AddSingleton<AgentActivityFeed>();
+        services.AddSingleton<AgentRuntime>();
+        services.AddScoped<AgentData>();
+        services.AddScoped<AgentToolService>();
         return services;
     }
 }
