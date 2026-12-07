@@ -1,4 +1,4 @@
-/** DTOs returned by the API (see OntologyPlayground.Api/Contracts). */
+/** DTOs returned by the API (see TablesToMeaning.Api/Contracts). */
 
 export interface Sample {
   id: string;
@@ -15,6 +15,9 @@ export interface Evidence {
   kind: string;
   description: string;
   value: number | null;
+  /** Reason code worded from the resources (reason.{code}); absent for free text such as a model's. */
+  code?: string | null;
+  parameters?: Record<string, string> | null;
 }
 
 export interface Provenance {

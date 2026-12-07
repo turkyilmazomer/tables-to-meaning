@@ -14,7 +14,10 @@ guard.
    the ontology, no SQL is written and the answer names the missing concept.
 3. **Path planning (deterministic).** Shortest paths in the ontology graph from the first linked class (a metric's
    grain when a metric is linked) to the others. Relationships from foreign keys and link tables are edges in both
-   directions. The number of equally short paths is reported; more than one means the question is ambiguous.
+   directions. The number of equally short paths is reported; more than one means the question is ambiguous. Then
+   every equally short path is listed (up to four), in the prompt with the joins of each and the concepts on it, so the
+   model chooses the one the question means. After the query runs, the trace shows the path whose tables the query
+   reads; when its tables fit more than one, the trace lists them all.
 4. **SQL generation (model).** The prompt holds only the relevant part of the ontology: the involved concepts with
    their tables, their attributes with their columns, relationships with the joins that implement them (transitive
    ones marked), the planned paths, the linked metrics as macros, values of short lists and walkthrough notes on the
@@ -65,6 +68,12 @@ relationship's name, ends, source and characteristics; a metric's expression and
 | Only metric definitions differ | The precomputed query, expanded again with the session's metrics (no model) |
 | Anything else differs | The precomputed trace, marked "prepared with the walkthrough's ontology" with the differing elements, and an offer to ask again with the session's ontology (needs a model) |
 
+Fingerprints hold definitions, not IRIs (a value's IRI is written relative to the ontology's namespace), so another
+`Ontology:BaseIri` leaves the precomputed traces current. After a change to how fingerprints are computed, the stored
+ones are recomputed without a model: `dotnet run --project tools/TablesToMeaning.SampleBuilder -- refresh-fingerprints`.
+In Explore, Auto mode applies the walkthrough's answers, so after Auto mode every ready-made answer is current (a test
+checks all three samples).
+
 Ready-made questions also show whether the answer matches the gold query: every gold column must match a column of
 the result (extra columns are allowed), rows match as a multiset, numbers within 1e-4 relative or 0.005 absolute.
 
@@ -87,7 +96,9 @@ To turn the quota on (for example on Railway):
 3. Set `QueryQuota__Enabled=true` and, if needed, `QueryQuota__PerIpPerDay` and `QueryQuota__GlobalPerDay`.
 4. Tell the app which proxy it sits behind, so the client address comes from `X-Forwarded-For` only when that proxy
    sent it: `ForwardedHeaders__KnownNetworks__0=<proxy CIDR>` (or `ForwardedHeaders__KnownProxies__0=<address>`). By
-   default only loopback is trusted, so a client cannot choose its own address.
+   default only loopback is trusted, so a client cannot choose its own address. On Railway, whose edge addresses are
+   not fixed, see [operations.md](operations.md#hosting-on-railway) (`TrustAllProxies` with `X-Real-IP`, and the
+   spoofing check after deploying).
 
 Client addresses are never stored: the counters keep an HMAC of the address with a key made at random each day. The
 counters live in memory and start again when the process restarts (acceptable for a single-instance demo).
@@ -127,16 +138,16 @@ not change.
 
 ```bash
 # the estimate, without calling the model
-dotnet run --project tools/OntologyPlayground.SampleBuilder -- precompute-queries --sample aero --dry-run
+dotnet run --project tools/TablesToMeaning.SampleBuilder -- precompute-queries --sample aero --dry-run
 
 # record the SHA-256 of every questions.json (with its predictions) before the run; written once
-dotnet run --project tools/OntologyPlayground.SampleBuilder -- record-predictions
+dotnet run --project tools/TablesToMeaning.SampleBuilder -- record-predictions
 
 # the real runs (costs money; needs ANTHROPIC_API_KEY in the shell that runs it)
 scripts/precompute-queries.sh
 
 # the ablation table, from the stored traces (no model)
-dotnet run --project tools/OntologyPlayground.SampleBuilder -- evaluate-queries
+dotnet run --project tools/TablesToMeaning.SampleBuilder -- evaluate-queries
 ```
 
 `scripts/precompute-queries.sh` runs claude-sonnet-5-5 once per question and condition for each sample. It writes
@@ -166,4 +177,5 @@ so the difference shows the value of having those definitions available, not how
 | POST | `/api/sessions/{id}/steps/{step}/marks/{targetId}/dismiss` | Keep a marked decision as it is |
 
 Configuration: `QueryQuota:Enabled`, `QueryQuota:PerIpPerDay`, `QueryQuota:GlobalPerDay`,
-`ForwardedHeaders:KnownNetworks`, `ForwardedHeaders:KnownProxies` in `appsettings.json`.
+`ForwardedHeaders:TrustAllProxies`, `ForwardedHeaders:ForHeaderName`, `ForwardedHeaders:KnownNetworks`,
+`ForwardedHeaders:KnownProxies` in `appsettings.json`.

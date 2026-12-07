@@ -3,7 +3,7 @@ import type { Sample } from '../api/types';
 import { sessionIdFromHash, sessionReducer, type SessionState } from './useSession';
 
 const sample: Sample = { id: 'chinook', title: 'Chinook', description: '', license: 'MIT', attribution: '', synthetic: false };
-const empty: SessionState = { sample: null, sessionId: null, pipeline: null, schema: null, ontology: null, error: null, connectionLost: false, expired: false };
+const empty: SessionState = { sample: null, sessionId: null, pipeline: null, schema: null, ontology: null, error: null, connectionLost: false, expired: false, upload: null };
 
 describe('sessionReducer', () => {
   it('starts a fresh session for a sample', () => {

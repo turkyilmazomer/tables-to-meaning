@@ -5,6 +5,7 @@ import { useSession } from './useSession';
 
 const api = vi.hoisted(() => ({
   createSession: vi.fn<(sampleId: string) => Promise<string>>(),
+  uploadDatabase: vi.fn<(file: File) => Promise<{ sessionId: string; estimatedTriples: number; tripleLimit: number; willTruncate: boolean }>>(),
   fetchSchema: vi.fn<(sessionId: string) => Promise<Schema>>(),
   fetchOntology: vi.fn<(sessionId: string) => Promise<Ontology>>(),
   subscribe: vi.fn<(sessionId: string, onEvent: (event: PipelineEvent) => void, onError: () => void) => () => void>(),
@@ -12,6 +13,7 @@ const api = vi.hoisted(() => ({
 
 vi.mock('../api/client', () => ({
   createSession: api.createSession,
+  uploadDatabase: api.uploadDatabase,
   fetchSchema: api.fetchSchema,
   fetchOntology: api.fetchOntology,
 }));
@@ -75,6 +77,37 @@ describe('useSession', () => {
       expect(result.current.state.error).toBe('Unknown sample.');
     });
     expect(api.subscribe).not.toHaveBeenCalled();
+  });
+
+  it('uploads a database, keeps the truncation notice and follows the new session', async () => {
+    const upload = { sessionId: 'upload-1', estimatedTriples: 300_000, tripleLimit: 200_000, willTruncate: true };
+    api.uploadDatabase.mockResolvedValue(upload);
+    api.subscribe.mockReturnValue(() => undefined);
+    const { result } = renderHook(() => useSession());
+
+    act(() => {
+      result.current.startUpload(new File(['x'], 'shop.sqlite'));
+    });
+
+    expect(result.current.state.sample?.title).toBe('shop.sqlite');
+    await waitFor(() => {
+      expect(result.current.state.sessionId).toBe('upload-1');
+    });
+    expect(result.current.state.upload).toEqual(upload);
+    expect(api.subscribe).toHaveBeenCalledWith('upload-1', expect.any(Function), expect.any(Function));
+  });
+
+  it('shows why an upload was rejected', async () => {
+    api.uploadDatabase.mockRejectedValue(new Error('The file is not a SQLite database.'));
+    const { result } = renderHook(() => useSession());
+
+    act(() => {
+      result.current.startUpload(new File(['x'], 'notes.txt'));
+    });
+
+    await waitFor(() => {
+      expect(result.current.state.error).toBe('The file is not a SQLite database.');
+    });
   });
 
   it('resets to the empty state', async () => {

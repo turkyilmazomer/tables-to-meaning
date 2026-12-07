@@ -22,6 +22,8 @@ interface GraphPanelProps {
   /** Classes to highlight (the path of a query trace). */
   highlightedNodeIds?: string[];
   onSelectSample: (sample: Sample) => void;
+  /** The Build path: upload a database of your own. */
+  onUpload?: (file: File) => void;
   onSelectClass: (classId: string | null) => void;
   /** The knowledge graph is built, so individuals can be shown. */
   instancesAvailable?: boolean;
@@ -112,7 +114,7 @@ function InstancesContent({ ontology, instances, selectedClassId, onSelectClass,
 
 /** Center panel: sample picker before a session, then the ontology graph. */
 export function GraphPanel(props: GraphPanelProps) {
-  const { samples, samplesError, sessionActive, ontology, error, expired, selectedClassId, highlightedEdgeIds, highlightedNodeIds, onSelectSample, onSelectClass } = props;
+  const { samples, samplesError, sessionActive, ontology, error, expired, selectedClassId, highlightedEdgeIds, highlightedNodeIds, onSelectSample, onUpload, onSelectClass } = props;
   const { instancesAvailable = false, view = 'concepts', onViewChange, instances = null, onSelectInference } = props;
   const showInstances = instancesAvailable && view === 'instances';
 
@@ -125,7 +127,7 @@ export function GraphPanel(props: GraphPanelProps) {
               {t('session.expired')}
             </p>
           )}
-          <SamplePicker samples={samples} error={samplesError} onSelect={onSelectSample} />
+          <SamplePicker samples={samples} error={samplesError} onSelect={onSelectSample} onUpload={onUpload} />
         </div>
       );
     }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Ontology } from '../api/types';
-import { changeKey, decisionOf, formatValue, highlightPhrases, pathHighlights, pathText } from './queryFormat';
+import { changeKey, decisionOf, formatValue, highlightPhrases, pathCandidates, pathHighlights, pathText } from './queryFormat';
 
 const ontology = {
   baseIri: 'https://example.org/',
@@ -82,6 +82,20 @@ describe('queryFormat', () => {
       nodeIds: ['InvoiceLine', 'Track', 'Genre'],
       edgeIds: ['edge:InvoiceLine.forTrack', 'edge:Track.hasGenre'],
     });
+  });
+
+  it('highlights every equally short path until the query shows which one it used', () => {
+    const viaAlbum = [
+      { propertyId: 'Track.onAlbum', fromClassId: 'Track', toClassId: 'Album', forward: true },
+      { propertyId: 'Album.hasGenre', fromClassId: 'Album', toClassId: 'Genre', forward: true },
+    ];
+    const ambiguous = { ...path, count: 2, alternatives: [path.steps, viaAlbum], resolved: false };
+
+    expect(pathCandidates(ambiguous)).toEqual([path.steps, viaAlbum]);
+    expect(pathHighlights([ambiguous]).edgeIds).toEqual(['edge:InvoiceLine.forTrack', 'edge:Track.hasGenre', 'edge:Track.onAlbum', 'edge:Album.hasGenre']);
+    expect(pathCandidates({ ...ambiguous, steps: viaAlbum, resolved: true })).toEqual([viaAlbum]);
+    expect(pathCandidates(path)).toEqual([path.steps]);
+    expect(pathText(null, ambiguous, viaAlbum)).toBe('InvoiceLine → Track.onAlbum → Album → Album.hasGenre → Genre');
   });
 
   it('formats values and finds the decision behind an element', () => {

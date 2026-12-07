@@ -9,7 +9,7 @@
 ## Re-fetching
 
 ```bash
-dotnet run --project tools/OntologyPlayground.SampleBuilder -- fetch-chinook
+dotnet run --project tools/TablesToMeaning.SampleBuilder -- fetch-chinook
 ```
 
 The command downloads the pinned asset and fails unless its SHA-256 matches the committed checksum.

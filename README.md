@@ -1,0 +1,120 @@
+# Tables to Meaning
+
+**Build an ontology from your own database and see how an AI agent uses it.**
+
+Tables to Meaning teaches, step by step and by doing, how an ontology is built from a SQL database and how an AI agent
+uses it to answer questions with real SQL.
+
+Pick a sample database (or upload your own SQLite file) and go through six steps. At each step you decide first; then
+you see what the system suggests and why: the rule that fired, its evidence, and where an AI model was involved, its
+confidence and rationale. At the end you ask questions in plain English and see the same question answered with and
+without the ontology.
+
+**Live demo:** _coming soon, at a Railway `*.up.railway.app` address_
+
+![Step 5 on the synthetic airline sample: the question, the path the agent's query used in the ontology graph, the SQL and its result](docs/images/guided-flow.png)
+
+## The six steps
+
+| # | Step | You decide | You learn |
+|---|---|---|---|
+| 1 | Classify tables | Is this table a concept, a link between two concepts, or a list of values? | Classes vs relationships |
+| 2 | Name concepts | What is `InvoiceLine` really? Label, description, synonyms | Business vocabulary |
+| 3 | Define relationships | Name, direction, characteristics (transitive, inverse, functional) | Object properties, reasoning |
+| 4 | Define metrics | How exactly is "revenue" calculated? Certify the definition | Semantic layer, certified definitions |
+| 5 | Ask questions | The agent answers with the ontology; the same question is asked without it | What the ontology is worth |
+| 6 | Break it | Approve a wrong definition on purpose and watch the answer change | Why human approval matters |
+
+**Auto mode** completes steps 1–4 in one click: in Explore with the walkthrough's answers (so the ready-made answers match your ontology), in Build with the suggestions. After step 3 the app builds a knowledge graph from your data:
+an R2RML mapping, the materialized triples, rule-based inferences you can ask "Why?" about, and a SHACL quality report.
+
+## Two paths
+
+- **Explore** three bundled databases with an annotated walkthrough: Northwind, Chinook, and a synthetic airline
+  database with cryptic column names (`FLT_NO`, `DEP_STN`) and no declared foreign keys. Explore never calls a model:
+  AI suggestions and answers to the ready-made questions are precomputed and replayed against your session.
+- **Build** with your own SQLite file (up to 20 MB, 100 tables, 2 million rows). Same steps, with the rules' reasons
+  instead of walkthrough notes. Export the result as Turtle, RDF/XML (OWL) or JSON-LD, plus the R2RML mapping and the
+  SHACL shapes; choose the base IRI and whether to keep provenance annotations. The OWL exports pass ROBOT's OWL 2 DL
+  profile check and open in Protégé ([how it is checked](docs/operations.md#export-check)).
+
+## Quick start
+
+With Docker:
+
+```bash
+docker compose up --build
+# open http://localhost:8080
+```
+
+For development (.NET 10 SDK and Node 22):
+
+```bash
+dotnet run --project src/TablesToMeaning.AppHost     # API + Vite dev server, with the Aspire dashboard
+```
+
+No API key is needed for the samples. To get AI suggestions on your own database or to ask free-text questions, see
+[docs/llm-providers.md](docs/llm-providers.md) (Claude, a local model through Ollama, or any OpenAI-compatible
+endpoint). In the browser you can also bring your own key: it is sent with each request and never stored or logged.
+
+## What goes to an AI model, and what does not
+
+- The model never writes RDF, SQL DDL or code. It returns JSON proposals that are validated against a schema; the
+  server builds every artifact itself.
+- Before anything is sent, the app shows what will be sent. A schema-only mode sends no sample values.
+- Generated SQL runs on a read-only copy of your database through a guard: reads only, one statement, 2-second
+  timeout, 500 rows.
+- Uploaded databases stay in their session's folder and are deleted after 24 hours. Nothing is shared between
+  sessions.
+
+## Does the ontology help?
+
+Measured on the three samples with Claude Sonnet 5.5, each question answered once with the ontology and once with the
+schema only. On the clean schemas (Chinook, Northwind) both conditions gave the same result on all 20 questions. On
+the cryptic airline schema the ontology won three questions and lost none: all three are about punctuality, where
+"on time" is a business convention (less than 15 minutes late) that only the certified metric states. Outside the
+ontology, the ontology condition refused all three out-of-scope questions; schema-only wrote a query for each. The full, single-run results and
+the predictions written before the run are in [docs/query-evaluation.md](docs/query-evaluation.md).
+
+## How it differs from Microsoft's Ontology Playground
+
+[Microsoft's Ontology Playground](https://microsoft.github.io/Ontology-Playground/) is a static learning tool for
+ontologies and Microsoft Fabric IQ: you start from a catalogue of ready-made ontologies or templates, edit them in a
+visual designer, and see how natural-language questions map to the ontology's entities and relationships. It is a good
+place to learn ontology modelling itself, and the two tools complement each other.
+
+This project starts from data instead:
+
+- **It derives the ontology from your own database.** Tables, columns, foreign keys and profiled values become
+  concepts, attributes and relationships, with the evidence for every suggestion, and you decide each one.
+- **It shows an agent writing real SQL.** Questions are answered by queries that run on your database through a
+  read-only guard, and the trace shows which ontology elements and paths each query used.
+- **It measures when the ontology makes a difference.** Every question is also answered with the schema only, and the
+  results are compared with gold queries and with predictions written before the run.
+
+## Documentation
+
+| Document | About |
+|---|---|
+| [docs/architecture.md](docs/architecture.md) | How the code is organised and how a session flows through it |
+| [docs/operations.md](docs/operations.md) | Configuration, hosting (Docker, Railway), ontology IRIs, load and export checks |
+| [docs/llm-providers.md](docs/llm-providers.md) | Model providers, what is sent, precomputing sample suggestions |
+| [docs/knowledge-graph.md](docs/knowledge-graph.md) | Metrics, mapping, reasoning rules, SHACL |
+| [docs/querying.md](docs/querying.md) | Questions, ablation, Break it, quotas |
+| [docs/evaluation.md](docs/evaluation.md) | How the AI suggestions were evaluated |
+| [docs/query-evaluation.md](docs/query-evaluation.md) | Query ablation results |
+| [samples/README.md](samples/README.md) | Sample databases, their sources and licenses |
+
+## Built with
+
+.NET 10 and ASP.NET Core, [dotNetRdf](https://dotnetrdf.org/) (RDF, SPARQL, SHACL), Microsoft.Data.Sqlite, React,
+Vite, TypeScript and [Cytoscape.js](https://js.cytoscape.org/) with ELK layouts.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[Apache License 2.0](LICENSE). The bundled sample databases keep their own licenses (MIT for Northwind and Chinook);
+see [samples/README.md](samples/README.md).

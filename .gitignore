@@ -30,3 +30,6 @@ web/dist/
 .env
 .env.*
 appsettings.*.local.json
+
+# Python
+__pycache__/

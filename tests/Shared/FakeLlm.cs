@@ -2,9 +2,9 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using OntologyPlayground.Application.Ports;
+using TablesToMeaning.Application.Ports;
 
-namespace OntologyPlayground.Tests.Shared;
+namespace TablesToMeaning.Tests.Shared;
 
 /// <summary>
 /// A language model stand-in for tests: no network. By default it reads the table, its columns and its references from

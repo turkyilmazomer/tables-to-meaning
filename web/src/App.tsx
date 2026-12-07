@@ -9,6 +9,7 @@ import { BreakItPanel, type BreakTarget } from './components/BreakItPanel';
 import { ApiStatus } from './components/ApiStatus';
 import { DecisionCard, NewMetricCard } from './components/DecisionCard';
 import { DetailPanel } from './components/DetailPanel';
+import { ExportPanel } from './components/ExportPanel';
 import { GraphPanel, type GraphView } from './components/GraphPanel';
 import { KnowledgeGraphPanel } from './components/KnowledgeGraphPanel';
 import { PipelinePanel } from './components/PipelinePanel';
@@ -30,7 +31,7 @@ import { sessionIdFromHash, useSession } from './state/useSession';
 
 export function App() {
   const { samples, error: samplesError } = useSamples();
-  const { state, start, resume, reset, refreshOntology } = useSession();
+  const { state, start, startUpload, resume, reset, refreshOntology } = useSession();
   const guided = useGuided(state.sessionId, state.ontology !== null, refreshOntology);
   const { reload: reloadGuided } = guided;
   const llm = useLlm(
@@ -79,6 +80,12 @@ export function App() {
     setWhyTripleId(null);
     setGraphView('concepts');
     start(sample);
+  };
+  const uploadDatabase = (file: File) => {
+    setSelectedClassId(null);
+    setWhyTripleId(null);
+    setGraphView('concepts');
+    startUpload(file);
   };
   const changeSample = () => {
     setSelectedClassId(null);
@@ -183,6 +190,13 @@ export function App() {
         />
         )}
         {sessionId && <KnowledgeGraphPanel sessionId={sessionId} state={knowledgeGraph.state} quality={knowledgeGraph.quality} error={knowledgeGraph.error} />}
+        {sessionId && state.ontology && (
+          <ExportPanel
+            sessionId={sessionId}
+            baseIri={state.ontology.baseIri}
+            mappingAvailable={guided.overview.steps.some((candidate) => candidate.step === 'defineRelationships' && candidate.status === 'completed')}
+          />
+        )}
         {llm.status && (
           <AiPanel
             status={llm.status}
@@ -194,6 +208,7 @@ export function App() {
             onPreview={(dataPolicy, model) => void llm.openPreview(dataPolicy, model)}
             onClosePreview={llm.closePreview}
             onGenerate={(dataPolicy, model, apiKey) => void llm.generate(dataPolicy, model, apiKey)}
+            walkthrough={guided.overview.hasWalkthrough}
             onAuto={() => void llm.auto()}
           />
         )}
@@ -288,6 +303,11 @@ export function App() {
             {state.sample && <span className="app-title__sample"> · {state.sample.title}</span>}
           </h1>
           <p className="app-tagline">{t('app.tagline')}</p>
+          {state.upload?.willTruncate && (
+            <p className="synthetic-banner" role="note">
+              {t('upload.truncated', { estimated: state.upload.estimatedTriples.toLocaleString('en-US'), limit: state.upload.tripleLimit.toLocaleString('en-US') })}
+            </p>
+          )}
           {state.sample?.synthetic && (
             <p className="synthetic-banner" role="note">
               {t('samples.syntheticBanner')}
@@ -315,6 +335,7 @@ export function App() {
         highlightedEdgeIds={highlightedEdgeIds}
         highlightedNodeIds={traceHighlights?.nodeIds}
         onSelectSample={selectSample}
+        onUpload={uploadDatabase}
         onSelectClass={selectClass}
         instancesAvailable={instancesAvailable}
         view={graphView}

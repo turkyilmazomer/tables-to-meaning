@@ -46,3 +46,16 @@ describe('format', () => {
     );
   });
 });
+
+describe('evidenceText', () => {
+  it('words coded evidence from the resources and keeps free text as it is', async () => {
+    const { evidenceText } = await import('./format');
+
+    expect(evidenceText({ kind: 'C2', description: 'server text', value: null, code: 'classify.enumeration', parameters: { rows: '25', column: 'Name' } })).toBe(
+      '25 rows, one text column (Name), no outgoing foreign keys, and other tables refer to it.',
+    );
+    expect(evidenceText({ kind: 'llm', description: 'The model said so.', value: null })).toBe('The model said so.');
+    expect(evidenceText({ kind: 'x', description: 'fallback', value: null, code: 'unknown.code', parameters: null })).toBe('fallback');
+  });
+});
+

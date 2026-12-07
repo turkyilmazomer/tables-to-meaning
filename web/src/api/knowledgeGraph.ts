@@ -1,7 +1,7 @@
 import { ApiError } from './client';
 import type { GuidedStep } from './guided';
 
-/** Knowledge graph DTOs (see OntologyPlayground.Api/Contracts/KnowledgeGraphContracts.cs). */
+/** Knowledge graph DTOs (see TablesToMeaning.Api/Contracts/KnowledgeGraphContracts.cs). */
 
 export type KnowledgeGraphStatus = 'notStarted' | 'queued' | 'running' | 'completed' | 'failed';
 export type KnowledgeGraphStage = 'mapping' | 'shapes' | 'materialization' | 'reasoning' | 'validation';

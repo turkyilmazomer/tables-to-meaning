@@ -1266,6 +1266,11 @@ body {
   padding-left: 1.2rem;
 }
 
+.trace__alternatives {
+  margin: 2px 0 0;
+  padding-left: 1.4rem;
+}
+
 .sql-block {
   margin: 0;
   padding: 8px 10px;
@@ -1390,4 +1395,17 @@ body {
 
 .impact-badge--dropped {
   background: color-mix(in srgb, var(--bad) 20%, transparent);
+}
+
+/* Build path: upload card */
+.upload-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: default;
+  text-align: left;
+}
+
+.upload-card input[type='file'] {
+  font: inherit;
 }

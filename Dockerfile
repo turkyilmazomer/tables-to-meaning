@@ -13,27 +13,30 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0.301 AS api-build
 WORKDIR /src
 # Restore first (cached unless project files or build settings change).
 COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
-COPY src/OntologyPlayground.Domain/OntologyPlayground.Domain.csproj src/OntologyPlayground.Domain/
-COPY src/OntologyPlayground.Application/OntologyPlayground.Application.csproj src/OntologyPlayground.Application/
-COPY src/OntologyPlayground.Infrastructure/OntologyPlayground.Infrastructure.csproj src/OntologyPlayground.Infrastructure/
-COPY src/OntologyPlayground.Infrastructure.Semantics/OntologyPlayground.Infrastructure.Semantics.csproj src/OntologyPlayground.Infrastructure.Semantics/
-COPY src/OntologyPlayground.ServiceDefaults/OntologyPlayground.ServiceDefaults.csproj src/OntologyPlayground.ServiceDefaults/
-COPY src/OntologyPlayground.Api/OntologyPlayground.Api.csproj src/OntologyPlayground.Api/
-RUN dotnet restore src/OntologyPlayground.Api/OntologyPlayground.Api.csproj
+COPY src/TablesToMeaning.Domain/TablesToMeaning.Domain.csproj src/TablesToMeaning.Domain/
+COPY src/TablesToMeaning.Application/TablesToMeaning.Application.csproj src/TablesToMeaning.Application/
+COPY src/TablesToMeaning.Infrastructure/TablesToMeaning.Infrastructure.csproj src/TablesToMeaning.Infrastructure/
+COPY src/TablesToMeaning.Infrastructure.Semantics/TablesToMeaning.Infrastructure.Semantics.csproj src/TablesToMeaning.Infrastructure.Semantics/
+COPY src/TablesToMeaning.ServiceDefaults/TablesToMeaning.ServiceDefaults.csproj src/TablesToMeaning.ServiceDefaults/
+COPY src/TablesToMeaning.Api/TablesToMeaning.Api.csproj src/TablesToMeaning.Api/
+RUN dotnet restore src/TablesToMeaning.Api/TablesToMeaning.Api.csproj
 COPY src/ src/
-RUN dotnet publish src/OntologyPlayground.Api/OntologyPlayground.Api.csproj \
+RUN dotnet publish src/TablesToMeaning.Api/TablesToMeaning.Api.csproj \
     --configuration Release --no-restore --output /app/publish -p:UseAppHost=false
 
 # ---------- 3. Runtime ----------
 FROM mcr.microsoft.com/dotnet/aspnet:10.0.15 AS runtime
 WORKDIR /app
 ENV ASPNETCORE_HTTP_PORTS=8080 \
-    DOTNET_NOLOGO=true
+    DOTNET_NOLOGO=true \
+    Sessions__Root=/tmp/sessions
 COPY --from=api-build /app/publish ./
 COPY --from=web-build /web/dist ./wwwroot
 # Bundled sample databases with their licenses (read from /app/samples; sessions go to /tmp).
 COPY samples/ ./samples/
+# The sessions folder for a volume (docker-compose.yml mounts one at /data); the default without it is /tmp/sessions.
+RUN mkdir -p /data && chown $APP_UID /data
 EXPOSE 8080
-# Non-root user shipped with the .NET images (full hardening is planned for M6).
+# Non-root user shipped with the .NET images. docker-compose.yml also makes the filesystem read-only except /tmp.
 USER $APP_UID
-ENTRYPOINT ["dotnet", "OntologyPlayground.Api.dll"]
+ENTRYPOINT ["dotnet", "TablesToMeaning.Api.dll"]

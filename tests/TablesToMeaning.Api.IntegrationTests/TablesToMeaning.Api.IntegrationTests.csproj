@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>TablesToMeaning.Api.IntegrationTests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="coverlet.MTP" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Shouldly" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\TablesToMeaning.Api\TablesToMeaning.Api.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\RepositoryPaths.cs" Link="Shared\RepositoryPaths.cs" />
+    <Compile Include="..\Shared\TestTimeouts.cs" Link="Shared\TestTimeouts.cs" />
+    <Compile Include="..\Shared\ScriptedLlm.cs" Link="Shared\ScriptedLlm.cs" />
+    <Compile Include="..\Shared\FakeLlm.cs" Link="Shared\FakeLlm.cs" />
+  </ItemGroup>
+</Project>

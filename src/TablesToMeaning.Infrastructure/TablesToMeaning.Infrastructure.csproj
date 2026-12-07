@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>TablesToMeaning.Infrastructure</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Anthropic" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="SQLitePCLRaw.core" />
+    <PackageReference Include="Microsoft.Extensions.AI" />
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" />
+    <PackageReference Include="OllamaSharp" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="TablesToMeaning.Infrastructure.Tests" />
+    <!-- The sample tool reuses the SQLite adapters and LLM clients to precompute and evaluate suggestions. -->
+    <InternalsVisibleTo Include="TablesToMeaning.SampleBuilder" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TablesToMeaning.Application\TablesToMeaning.Application.csproj" />
+    <ProjectReference Include="..\TablesToMeaning.Domain\TablesToMeaning.Domain.csproj" />
+  </ItemGroup>
+</Project>

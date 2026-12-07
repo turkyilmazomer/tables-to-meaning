@@ -1,4 +1,5 @@
 import type { ForeignKey, OntClass, Table } from '../api/types';
+import { evidenceText } from '../guided/format';
 import { t } from '../i18n';
 import { ColumnProfileTable } from './ColumnProfileTable';
 
@@ -21,7 +22,7 @@ function RelationshipItem({ foreignKey }: { foreignKey: ForeignKey }) {
       {inferred && (
         <ul className="relationship__evidence">
           {foreignKey.provenance.evidence.map((evidence) => (
-            <li key={evidence.kind}>{evidence.description}</li>
+            <li key={evidence.kind}>{evidenceText(evidence)}</li>
           ))}
         </ul>
       )}

@@ -1,9 +1,9 @@
 {
-  "promptVersion": "m5-v2",
+  "promptVersion": "m5-v3",
   "model": "claude-sonnet-5-5",
   "databaseChecksum": "d93b5fd9d839ac3a4f36d4fbc6d54ee527c1f16aaf950297783d7006a5c198a5",
   "repeats": 1,
-  "generatedAt": "2026-12-06T21:00:48.1533+00:00",
+  "generatedAt": "2026-12-07T06:42:00.542376+00:00",
   "items": [
     {
       "questionId": "n1",
@@ -34,7 +34,7 @@
         "metricIds": [
           "revenue"
         ],
-        "explanation": "Joins each order line to its order to get the order date, keeps orders dated in 1997, and applies the certified net revenue metric. The Orders table and its OrderDate column are not in the ontology provided; I assumed them from the standard Northwind schema.",
+        "explanation": "Joins order lines to their orders to get the order date, filters to orders placed in 1997, and applies the certified Net Revenue metric. The ontology does not describe the Orders table, so the join on OrderID and the OrderDate column are assumed from the standard Northwind schema.",
         "result": {
           "columns": [
             "net_revenue_1997"
@@ -64,10 +64,10 @@
           "servedModels": [
             "claude-sonnet-5-5"
           ],
-          "inputTokens": 4095,
-          "outputTokens": 394,
+          "inputTokens": 4144,
+          "outputTokens": 428,
           "calls": 2,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     },
@@ -115,7 +115,7 @@
           "inputTokens": 2505,
           "outputTokens": 174,
           "calls": 1,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     },
@@ -159,7 +159,25 @@
                 "forward": true
               }
             ],
-            "count": 1
+            "count": 1,
+            "alternatives": null,
+            "resolved": false,
+            "candidates": [
+              [
+                {
+                  "propertyId": "OrderDetails.forProduct",
+                  "fromClassId": "OrderDetails",
+                  "toClassId": "Products",
+                  "forward": true
+                },
+                {
+                  "propertyId": "Products.inCategory",
+                  "fromClassId": "Products",
+                  "toClassId": "Categories",
+                  "forward": true
+                }
+              ]
+            ]
           }
         ],
         "attempts": [
@@ -230,10 +248,10 @@
           "servedModels": [
             "claude-sonnet-5-5"
           ],
-          "inputTokens": 4668,
+          "inputTokens": 4717,
           "outputTokens": 248,
           "calls": 2,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     },
@@ -257,7 +275,7 @@
         "sqlTemplate": "SELECT c.CategoryName AS category_name, ROUND(SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)), 2) AS net_revenue FROM \u0022Order Details\u0022 od JOIN Products p ON p.ProductID = od.ProductID JOIN Categories c ON c.CategoryID = p.CategoryID GROUP BY c.CategoryID, c.CategoryName ORDER BY SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) DESC LIMIT 3",
         "sql": "SELECT c.CategoryName AS category_name, ROUND(SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)), 2) AS net_revenue FROM \u0022Order Details\u0022 od JOIN Products p ON p.ProductID = od.ProductID JOIN Categories c ON c.CategoryID = p.CategoryID GROUP BY c.CategoryID, c.CategoryName ORDER BY SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) DESC LIMIT 3",
         "metricIds": [],
-        "explanation": "Net revenue per order line is UnitPrice * Quantity * (1 - Discount). The query sums it by category through Products and Categories, then keeps the top three by total.",
+        "explanation": "Joins order details to products and categories, computes net revenue as unit price times quantity after discount, sums it per category, and returns the top three by revenue.",
         "result": {
           "columns": [
             "category_name",
@@ -289,9 +307,9 @@
             "claude-sonnet-5-5"
           ],
           "inputTokens": 2508,
-          "outputTokens": 259,
+          "outputTokens": 251,
           "calls": 1,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     },
@@ -320,12 +338,6 @@
             "elementId": "Orders",
             "kind": "Concept",
             "label": "Order"
-          },
-          {
-            "text": "1997",
-            "elementId": "Orders.OrderDate",
-            "kind": "Attribute",
-            "label": "OrderDate"
           }
         ],
         "unlinked": [],
@@ -341,20 +353,32 @@
                 "forward": false
               }
             ],
-            "count": 1
+            "count": 1,
+            "alternatives": null,
+            "resolved": false,
+            "candidates": [
+              [
+                {
+                  "propertyId": "Orders.takenBy",
+                  "fromClassId": "Employees",
+                  "toClassId": "Orders",
+                  "forward": false
+                }
+              ]
+            ]
           }
         ],
         "attempts": [
           {
-            "sqlTemplate": "SELECT e.EmployeeID, e.FirstName || \u0027 \u0027 || e.LastName AS EmployeeName, COUNT(o.OrderID) AS OrderCount FROM Orders o JOIN Employees e ON o.EmployeeID = e.EmployeeID WHERE o.OrderDate \u003E= \u00271997-01-01\u0027 AND o.OrderDate \u003C \u00271998-01-01\u0027 GROUP BY e.EmployeeID, e.FirstName, e.LastName ORDER BY OrderCount DESC LIMIT 1",
-            "sql": "SELECT e.EmployeeID, e.FirstName || \u0027 \u0027 || e.LastName AS EmployeeName, COUNT(o.OrderID) AS OrderCount FROM Orders o JOIN Employees e ON o.EmployeeID = e.EmployeeID WHERE o.OrderDate \u003E= \u00271997-01-01\u0027 AND o.OrderDate \u003C \u00271998-01-01\u0027 GROUP BY e.EmployeeID, e.FirstName, e.LastName ORDER BY OrderCount DESC LIMIT 1",
+            "sqlTemplate": "SELECT e.EmployeeID, e.FirstName || \u0027 \u0027 || e.LastName AS EmployeeName, COUNT(o.OrderID) AS OrderCount FROM Employees e JOIN Orders o ON o.EmployeeID = e.EmployeeID WHERE o.OrderDate \u003E= \u00271997-01-01\u0027 AND o.OrderDate \u003C \u00271998-01-01\u0027 GROUP BY e.EmployeeID, e.FirstName, e.LastName ORDER BY OrderCount DESC LIMIT 1",
+            "sql": "SELECT e.EmployeeID, e.FirstName || \u0027 \u0027 || e.LastName AS EmployeeName, COUNT(o.OrderID) AS OrderCount FROM Employees e JOIN Orders o ON o.EmployeeID = e.EmployeeID WHERE o.OrderDate \u003E= \u00271997-01-01\u0027 AND o.OrderDate \u003C \u00271998-01-01\u0027 GROUP BY e.EmployeeID, e.FirstName, e.LastName ORDER BY OrderCount DESC LIMIT 1",
             "error": null
           }
         ],
-        "sqlTemplate": "SELECT e.EmployeeID, e.FirstName || \u0027 \u0027 || e.LastName AS EmployeeName, COUNT(o.OrderID) AS OrderCount FROM Orders o JOIN Employees e ON o.EmployeeID = e.EmployeeID WHERE o.OrderDate \u003E= \u00271997-01-01\u0027 AND o.OrderDate \u003C \u00271998-01-01\u0027 GROUP BY e.EmployeeID, e.FirstName, e.LastName ORDER BY OrderCount DESC LIMIT 1",
-        "sql": "SELECT e.EmployeeID, e.FirstName || \u0027 \u0027 || e.LastName AS EmployeeName, COUNT(o.OrderID) AS OrderCount FROM Orders o JOIN Employees e ON o.EmployeeID = e.EmployeeID WHERE o.OrderDate \u003E= \u00271997-01-01\u0027 AND o.OrderDate \u003C \u00271998-01-01\u0027 GROUP BY e.EmployeeID, e.FirstName, e.LastName ORDER BY OrderCount DESC LIMIT 1",
+        "sqlTemplate": "SELECT e.EmployeeID, e.FirstName || \u0027 \u0027 || e.LastName AS EmployeeName, COUNT(o.OrderID) AS OrderCount FROM Employees e JOIN Orders o ON o.EmployeeID = e.EmployeeID WHERE o.OrderDate \u003E= \u00271997-01-01\u0027 AND o.OrderDate \u003C \u00271998-01-01\u0027 GROUP BY e.EmployeeID, e.FirstName, e.LastName ORDER BY OrderCount DESC LIMIT 1",
+        "sql": "SELECT e.EmployeeID, e.FirstName || \u0027 \u0027 || e.LastName AS EmployeeName, COUNT(o.OrderID) AS OrderCount FROM Employees e JOIN Orders o ON o.EmployeeID = e.EmployeeID WHERE o.OrderDate \u003E= \u00271997-01-01\u0027 AND o.OrderDate \u003C \u00271998-01-01\u0027 GROUP BY e.EmployeeID, e.FirstName, e.LastName ORDER BY OrderCount DESC LIMIT 1",
         "metricIds": [],
-        "explanation": "Counts orders per employee whose order date falls in 1997, joining Orders to Employees through the takenBy relationship, and returns the employee with the highest count.",
+        "explanation": "Counts orders per employee with an order date in 1997, and returns the employee with the highest count.",
         "result": {
           "columns": [
             "EmployeeID",
@@ -382,10 +406,6 @@
             "hash": "514eb36a339e3900"
           },
           {
-            "id": "Orders.OrderDate",
-            "hash": "90892a42763af80f"
-          },
-          {
             "id": "Orders.takenBy",
             "hash": "33f6de17a67fbb23"
           }
@@ -396,10 +416,10 @@
           "servedModels": [
             "claude-sonnet-5-5"
           ],
-          "inputTokens": 4888,
-          "outputTokens": 343,
+          "inputTokens": 4937,
+          "outputTokens": 298,
           "calls": 2,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     },
@@ -423,7 +443,7 @@
         "sqlTemplate": "SELECT e.EmployeeID, e.FirstName || \u0027 \u0027 || e.LastName AS EmployeeName, COUNT(o.OrderID) AS OrderCount FROM Orders o JOIN Employees e ON e.EmployeeID = o.EmployeeID WHERE o.OrderDate \u003E= \u00271997-01-01\u0027 AND o.OrderDate \u003C \u00271998-01-01\u0027 GROUP BY e.EmployeeID, e.FirstName, e.LastName ORDER BY OrderCount DESC LIMIT 1",
         "sql": "SELECT e.EmployeeID, e.FirstName || \u0027 \u0027 || e.LastName AS EmployeeName, COUNT(o.OrderID) AS OrderCount FROM Orders o JOIN Employees e ON e.EmployeeID = o.EmployeeID WHERE o.OrderDate \u003E= \u00271997-01-01\u0027 AND o.OrderDate \u003C \u00271998-01-01\u0027 GROUP BY e.EmployeeID, e.FirstName, e.LastName ORDER BY OrderCount DESC LIMIT 1",
         "metricIds": [],
-        "explanation": "Counts orders per employee with an order date in 1997, joins to Employees for the name, and returns the employee with the highest count.",
+        "explanation": "Counts orders per employee with an order date in 1997, then returns the employee with the highest count using ORDER BY and LIMIT 1.",
         "result": {
           "columns": [
             "EmployeeID",
@@ -449,9 +469,9 @@
             "claude-sonnet-5-5"
           ],
           "inputTokens": 2507,
-          "outputTokens": 233,
+          "outputTokens": 238,
           "calls": 1,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     },
@@ -495,7 +515,25 @@
                 "forward": true
               }
             ],
-            "count": 1
+            "count": 1,
+            "alternatives": null,
+            "resolved": false,
+            "candidates": [
+              [
+                {
+                  "propertyId": "OrderDetails.partOfOrder",
+                  "fromClassId": "OrderDetails",
+                  "toClassId": "Orders",
+                  "forward": true
+                },
+                {
+                  "propertyId": "Orders.shippedVia",
+                  "fromClassId": "Orders",
+                  "toClassId": "Shippers",
+                  "forward": true
+                }
+              ]
+            ]
           }
         ],
         "attempts": [
@@ -510,7 +548,7 @@
         "metricIds": [
           "average-order-value"
         ],
-        "explanation": "Joins order lines to their orders and shippers, then groups by shipper and applies the certified Average Order Value metric to each group.",
+        "explanation": "Joins order lines to their orders and shippers, groups by shipper, and applies the certified Average Order Value metric to each group.",
         "result": {
           "columns": [
             "shipper",
@@ -566,10 +604,10 @@
           "servedModels": [
             "claude-sonnet-5-5"
           ],
-          "inputTokens": 4905,
+          "inputTokens": 4954,
           "outputTokens": 253,
           "calls": 2,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     },
@@ -585,15 +623,15 @@
         "paths": [],
         "attempts": [
           {
-            "sqlTemplate": "SELECT s.ShipperID AS shipper_id, s.CompanyName AS shipper_name, AVG(o.order_value) AS average_order_value FROM Shippers s LEFT JOIN (SELECT o.OrderID, o.ShipVia, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS order_value FROM Orders o JOIN \u0022Order Details\u0022 od ON od.OrderID = o.OrderID GROUP BY o.OrderID, o.ShipVia) o ON o.ShipVia = s.ShipperID GROUP BY s.ShipperID, s.CompanyName ORDER BY average_order_value DESC",
-            "sql": "SELECT s.ShipperID AS shipper_id, s.CompanyName AS shipper_name, AVG(o.order_value) AS average_order_value FROM Shippers s LEFT JOIN (SELECT o.OrderID, o.ShipVia, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS order_value FROM Orders o JOIN \u0022Order Details\u0022 od ON od.OrderID = o.OrderID GROUP BY o.OrderID, o.ShipVia) o ON o.ShipVia = s.ShipperID GROUP BY s.ShipperID, s.CompanyName ORDER BY average_order_value DESC",
+            "sqlTemplate": "SELECT s.ShipperID AS shipper_id, s.CompanyName AS shipper_name, AVG(o.order_value) AS average_order_value FROM Shippers s LEFT JOIN (SELECT o.OrderID, o.ShipVia, SUM(d.UnitPrice * d.Quantity * (1 - d.Discount)) AS order_value FROM Orders o JOIN \u0022Order Details\u0022 d ON d.OrderID = o.OrderID GROUP BY o.OrderID, o.ShipVia) o ON o.ShipVia = s.ShipperID GROUP BY s.ShipperID, s.CompanyName ORDER BY average_order_value DESC",
+            "sql": "SELECT s.ShipperID AS shipper_id, s.CompanyName AS shipper_name, AVG(o.order_value) AS average_order_value FROM Shippers s LEFT JOIN (SELECT o.OrderID, o.ShipVia, SUM(d.UnitPrice * d.Quantity * (1 - d.Discount)) AS order_value FROM Orders o JOIN \u0022Order Details\u0022 d ON d.OrderID = o.OrderID GROUP BY o.OrderID, o.ShipVia) o ON o.ShipVia = s.ShipperID GROUP BY s.ShipperID, s.CompanyName ORDER BY average_order_value DESC",
             "error": null
           }
         ],
-        "sqlTemplate": "SELECT s.ShipperID AS shipper_id, s.CompanyName AS shipper_name, AVG(o.order_value) AS average_order_value FROM Shippers s LEFT JOIN (SELECT o.OrderID, o.ShipVia, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS order_value FROM Orders o JOIN \u0022Order Details\u0022 od ON od.OrderID = o.OrderID GROUP BY o.OrderID, o.ShipVia) o ON o.ShipVia = s.ShipperID GROUP BY s.ShipperID, s.CompanyName ORDER BY average_order_value DESC",
-        "sql": "SELECT s.ShipperID AS shipper_id, s.CompanyName AS shipper_name, AVG(o.order_value) AS average_order_value FROM Shippers s LEFT JOIN (SELECT o.OrderID, o.ShipVia, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS order_value FROM Orders o JOIN \u0022Order Details\u0022 od ON od.OrderID = o.OrderID GROUP BY o.OrderID, o.ShipVia) o ON o.ShipVia = s.ShipperID GROUP BY s.ShipperID, s.CompanyName ORDER BY average_order_value DESC",
+        "sqlTemplate": "SELECT s.ShipperID AS shipper_id, s.CompanyName AS shipper_name, AVG(o.order_value) AS average_order_value FROM Shippers s LEFT JOIN (SELECT o.OrderID, o.ShipVia, SUM(d.UnitPrice * d.Quantity * (1 - d.Discount)) AS order_value FROM Orders o JOIN \u0022Order Details\u0022 d ON d.OrderID = o.OrderID GROUP BY o.OrderID, o.ShipVia) o ON o.ShipVia = s.ShipperID GROUP BY s.ShipperID, s.CompanyName ORDER BY average_order_value DESC",
+        "sql": "SELECT s.ShipperID AS shipper_id, s.CompanyName AS shipper_name, AVG(o.order_value) AS average_order_value FROM Shippers s LEFT JOIN (SELECT o.OrderID, o.ShipVia, SUM(d.UnitPrice * d.Quantity * (1 - d.Discount)) AS order_value FROM Orders o JOIN \u0022Order Details\u0022 d ON d.OrderID = o.OrderID GROUP BY o.OrderID, o.ShipVia) o ON o.ShipVia = s.ShipperID GROUP BY s.ShipperID, s.CompanyName ORDER BY average_order_value DESC",
         "metricIds": [],
-        "explanation": "First computes each order\u0027s total value (unit price x quantity x (1 - discount)) from the order details, then averages those order totals per shipper via Orders.ShipVia, showing the shipper name.",
+        "explanation": "Computes each order\u0027s value as the sum of UnitPrice*Quantity*(1-Discount) over its line items, then averages those order values per shipper via Orders.ShipVia.",
         "result": {
           "columns": [
             "shipper_id",
@@ -629,9 +667,9 @@
             "claude-sonnet-5-5"
           ],
           "inputTokens": 2505,
-          "outputTokens": 307,
+          "outputTokens": 304,
           "calls": 1,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     },
@@ -660,15 +698,15 @@
         "paths": [],
         "attempts": [
           {
-            "sqlTemplate": "SELECT COUNT(*) AS open_orders FROM Orders WHERE ShippedDate IS NULL OR TRIM(ShippedDate) = \u0027\u0027",
-            "sql": "SELECT COUNT(*) AS open_orders FROM Orders WHERE ShippedDate IS NULL OR TRIM(ShippedDate) = \u0027\u0027",
+            "sqlTemplate": "SELECT COUNT(*) AS open_orders FROM Orders WHERE ShippedDate IS NULL",
+            "sql": "SELECT COUNT(*) AS open_orders FROM Orders WHERE ShippedDate IS NULL",
             "error": null
           }
         ],
-        "sqlTemplate": "SELECT COUNT(*) AS open_orders FROM Orders WHERE ShippedDate IS NULL OR TRIM(ShippedDate) = \u0027\u0027",
-        "sql": "SELECT COUNT(*) AS open_orders FROM Orders WHERE ShippedDate IS NULL OR TRIM(ShippedDate) = \u0027\u0027",
+        "sqlTemplate": "SELECT COUNT(*) AS open_orders FROM Orders WHERE ShippedDate IS NULL",
+        "sql": "SELECT COUNT(*) AS open_orders FROM Orders WHERE ShippedDate IS NULL",
         "metricIds": [],
-        "explanation": "Counts orders with no shipped date, which the notes define as orders that are still open.",
+        "explanation": "Counts orders with no shipped date, which the notes define as orders still open (not yet shipped).",
         "result": {
           "columns": [
             "open_orders"
@@ -698,10 +736,10 @@
           "servedModels": [
             "claude-sonnet-5-5"
           ],
-          "inputTokens": 4258,
-          "outputTokens": 155,
+          "inputTokens": 4307,
+          "outputTokens": 144,
           "calls": 2,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     },
@@ -717,15 +755,15 @@
         "paths": [],
         "attempts": [
           {
-            "sqlTemplate": "SELECT COUNT(*) AS open_orders FROM Orders WHERE ShippedDate IS NULL",
-            "sql": "SELECT COUNT(*) AS open_orders FROM Orders WHERE ShippedDate IS NULL",
+            "sqlTemplate": "SELECT COUNT(*) AS open_orders FROM Orders WHERE ShippedDate IS NULL OR TRIM(ShippedDate) = \u0027\u0027",
+            "sql": "SELECT COUNT(*) AS open_orders FROM Orders WHERE ShippedDate IS NULL OR TRIM(ShippedDate) = \u0027\u0027",
             "error": null
           }
         ],
-        "sqlTemplate": "SELECT COUNT(*) AS open_orders FROM Orders WHERE ShippedDate IS NULL",
-        "sql": "SELECT COUNT(*) AS open_orders FROM Orders WHERE ShippedDate IS NULL",
+        "sqlTemplate": "SELECT COUNT(*) AS open_orders FROM Orders WHERE ShippedDate IS NULL OR TRIM(ShippedDate) = \u0027\u0027",
+        "sql": "SELECT COUNT(*) AS open_orders FROM Orders WHERE ShippedDate IS NULL OR TRIM(ShippedDate) = \u0027\u0027",
         "metricIds": [],
-        "explanation": "The schema has no explicit status column, so an order is treated as open when it has not been shipped yet (ShippedDate is NULL); the query counts those orders.",
+        "explanation": "Counts orders that have no shipped date, treating them as still open because they have not yet been shipped.",
         "result": {
           "columns": [
             "open_orders"
@@ -747,9 +785,9 @@
             "claude-sonnet-5-5"
           ],
           "inputTokens": 2501,
-          "outputTokens": 102,
+          "outputTokens": 100,
           "calls": 1,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     },
@@ -799,7 +837,19 @@
                 "forward": false
               }
             ],
-            "count": 1
+            "count": 1,
+            "alternatives": null,
+            "resolved": false,
+            "candidates": [
+              [
+                {
+                  "propertyId": "Products.suppliedBy",
+                  "fromClassId": "Suppliers",
+                  "toClassId": "Products",
+                  "forward": false
+                }
+              ]
+            ]
           },
           {
             "fromClassId": "Suppliers",
@@ -818,7 +868,25 @@
                 "forward": true
               }
             ],
-            "count": 1
+            "count": 1,
+            "alternatives": null,
+            "resolved": false,
+            "candidates": [
+              [
+                {
+                  "propertyId": "Products.suppliedBy",
+                  "fromClassId": "Suppliers",
+                  "toClassId": "Products",
+                  "forward": false
+                },
+                {
+                  "propertyId": "Products.inCategory",
+                  "fromClassId": "Products",
+                  "toClassId": "Categories",
+                  "forward": true
+                }
+              ]
+            ]
           }
         ],
         "attempts": [
@@ -831,7 +899,7 @@
         "sqlTemplate": "SELECT DISTINCT s.SupplierID, s.CompanyName AS SupplierName FROM Suppliers s JOIN Products p ON p.SupplierID = s.SupplierID JOIN Categories c ON p.CategoryID = c.CategoryID WHERE c.CategoryName = \u0027Seafood\u0027 ORDER BY s.CompanyName",
         "sql": "SELECT DISTINCT s.SupplierID, s.CompanyName AS SupplierName FROM Suppliers s JOIN Products p ON p.SupplierID = s.SupplierID JOIN Categories c ON p.CategoryID = c.CategoryID WHERE c.CategoryName = \u0027Seafood\u0027 ORDER BY s.CompanyName",
         "metricIds": [],
-        "explanation": "Joins suppliers to their products and to the product categories, filters to the Seafood category, and returns each distinct supplier once.",
+        "explanation": "Joins suppliers to their products and the products\u0027 categories, keeps only the Seafood category, and returns each distinct supplier once.",
         "result": {
           "columns": [
             "SupplierID",
@@ -903,10 +971,10 @@
           "servedModels": [
             "claude-sonnet-5-5"
           ],
-          "inputTokens": 4690,
-          "outputTokens": 272,
+          "inputTokens": 4739,
+          "outputTokens": 273,
           "calls": 2,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     },
@@ -930,7 +998,7 @@
         "sqlTemplate": "SELECT DISTINCT s.SupplierID, s.CompanyName AS SupplierName FROM Suppliers s JOIN Products p ON p.SupplierID = s.SupplierID JOIN Categories c ON c.CategoryID = p.CategoryID WHERE c.CategoryName = \u0027Seafood\u0027 ORDER BY s.CompanyName",
         "sql": "SELECT DISTINCT s.SupplierID, s.CompanyName AS SupplierName FROM Suppliers s JOIN Products p ON p.SupplierID = s.SupplierID JOIN Categories c ON c.CategoryID = p.CategoryID WHERE c.CategoryName = \u0027Seafood\u0027 ORDER BY s.CompanyName",
         "metricIds": [],
-        "explanation": "Joins Suppliers to Products and Categories, keeps only products in the Seafood category, and returns each distinct supplier with its name.",
+        "explanation": "Joins Suppliers to Products and Categories, filters to the Seafood category, and returns each distinct supplier once with its name.",
         "result": {
           "columns": [
             "SupplierID",
@@ -982,9 +1050,9 @@
             "claude-sonnet-5-5"
           ],
           "inputTokens": 2510,
-          "outputTokens": 180,
+          "outputTokens": 178,
           "calls": 1,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     },
@@ -1028,7 +1096,19 @@
                 "forward": false
               }
             ],
-            "count": 1
+            "count": 1,
+            "alternatives": null,
+            "resolved": false,
+            "candidates": [
+              [
+                {
+                  "propertyId": "Territories.inRegion",
+                  "fromClassId": "Regions",
+                  "toClassId": "Territories",
+                  "forward": false
+                }
+              ]
+            ]
           },
           {
             "fromClassId": "Regions",
@@ -1047,24 +1127,42 @@
                 "forward": false
               }
             ],
-            "count": 1
+            "count": 1,
+            "alternatives": null,
+            "resolved": false,
+            "candidates": [
+              [
+                {
+                  "propertyId": "Territories.inRegion",
+                  "fromClassId": "Regions",
+                  "toClassId": "Territories",
+                  "forward": false
+                },
+                {
+                  "propertyId": "Employees.covers",
+                  "fromClassId": "Territories",
+                  "toClassId": "Employees",
+                  "forward": false
+                }
+              ]
+            ]
           }
         ],
         "attempts": [
           {
-            "sqlTemplate": "SELECT DISTINCT r.RegionID, r.RegionDescription FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027",
-            "sql": "SELECT DISTINCT r.RegionID, r.RegionDescription FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027",
+            "sqlTemplate": "SELECT DISTINCT r.RegionID, r.RegionDescription AS Region FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027",
+            "sql": "SELECT DISTINCT r.RegionID, r.RegionDescription AS Region FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027",
             "error": null
           }
         ],
-        "sqlTemplate": "SELECT DISTINCT r.RegionID, r.RegionDescription FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027",
-        "sql": "SELECT DISTINCT r.RegionID, r.RegionDescription FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027",
+        "sqlTemplate": "SELECT DISTINCT r.RegionID, r.RegionDescription AS Region FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027",
+        "sql": "SELECT DISTINCT r.RegionID, r.RegionDescription AS Region FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027",
         "metricIds": [],
-        "explanation": "Finds the employee Robert King, follows the territories he covers via EmployeeTerritories, and returns the distinct regions of those territories.",
+        "explanation": "Finds the employee Robert King, follows EmployeeTerritories to the territories he covers, then joins to Regions and returns the distinct regions.",
         "result": {
           "columns": [
             "RegionID",
-            "RegionDescription"
+            "Region"
           ],
           "rows": [
             [
@@ -1104,10 +1202,10 @@
           "servedModels": [
             "claude-sonnet-5-5"
           ],
-          "inputTokens": 4690,
-          "outputTokens": 277,
+          "inputTokens": 4739,
+          "outputTokens": 284,
           "calls": 2,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     },
@@ -1123,15 +1221,15 @@
         "paths": [],
         "attempts": [
           {
-            "sqlTemplate": "SELECT DISTINCT r.RegionID, r.RegionDescription AS RegionName FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027 ORDER BY r.RegionID",
-            "sql": "SELECT DISTINCT r.RegionID, r.RegionDescription AS RegionName FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027 ORDER BY r.RegionID",
+            "sqlTemplate": "SELECT DISTINCT r.RegionID, r.RegionDescription AS RegionName FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027 ORDER BY r.RegionDescription",
+            "sql": "SELECT DISTINCT r.RegionID, r.RegionDescription AS RegionName FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027 ORDER BY r.RegionDescription",
             "error": null
           }
         ],
-        "sqlTemplate": "SELECT DISTINCT r.RegionID, r.RegionDescription AS RegionName FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027 ORDER BY r.RegionID",
-        "sql": "SELECT DISTINCT r.RegionID, r.RegionDescription AS RegionName FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027 ORDER BY r.RegionID",
+        "sqlTemplate": "SELECT DISTINCT r.RegionID, r.RegionDescription AS RegionName FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027 ORDER BY r.RegionDescription",
+        "sql": "SELECT DISTINCT r.RegionID, r.RegionDescription AS RegionName FROM Employees e JOIN EmployeeTerritories et ON et.EmployeeID = e.EmployeeID JOIN Territories t ON t.TerritoryID = et.TerritoryID JOIN Regions r ON r.RegionID = t.RegionID WHERE e.FirstName = \u0027Robert\u0027 AND e.LastName = \u0027King\u0027 ORDER BY r.RegionDescription",
         "metricIds": [],
-        "explanation": "Finds employee Robert King, follows his territory assignments to the territories and then to their regions, returning each distinct region once.",
+        "explanation": "Finds employee Robert King, joins to his territories and then to their regions, returning the distinct regions.",
         "result": {
           "columns": [
             "RegionID",
@@ -1155,9 +1253,9 @@
             "claude-sonnet-5-5"
           ],
           "inputTokens": 2508,
-          "outputTokens": 215,
+          "outputTokens": 211,
           "calls": 1,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     },
@@ -1180,17 +1278,17 @@
         "paths": [],
         "attempts": [
           {
-            "sqlTemplate": "SELECT {{metric:revenue}} AS revenue_1997 FROM \u0022Order Details\u0022 JOIN Orders o ON o.OrderID = \u0022Order Details\u0022.OrderID WHERE substr(o.OrderDate,1,4) = \u00271997\u0027",
-            "sql": "SELECT (SUM(\u0022Order Details\u0022.UnitPrice * \u0022Order Details\u0022.Quantity * (1 - \u0022Order Details\u0022.Discount))) AS revenue_1997 FROM \u0022Order Details\u0022 JOIN Orders o ON o.OrderID = \u0022Order Details\u0022.OrderID WHERE substr(o.OrderDate,1,4) = \u00271997\u0027",
+            "sqlTemplate": "SELECT {{metric:revenue}} AS revenue_1997 FROM \u0022Order Details\u0022 JOIN Orders ON Orders.OrderID = \u0022Order Details\u0022.OrderID WHERE strftime(\u0027%Y\u0027, Orders.OrderDate) = \u00271997\u0027",
+            "sql": "SELECT (SUM(\u0022Order Details\u0022.UnitPrice * \u0022Order Details\u0022.Quantity * (1 - \u0022Order Details\u0022.Discount))) AS revenue_1997 FROM \u0022Order Details\u0022 JOIN Orders ON Orders.OrderID = \u0022Order Details\u0022.OrderID WHERE strftime(\u0027%Y\u0027, Orders.OrderDate) = \u00271997\u0027",
             "error": null
           }
         ],
-        "sqlTemplate": "SELECT {{metric:revenue}} AS revenue_1997 FROM \u0022Order Details\u0022 JOIN Orders o ON o.OrderID = \u0022Order Details\u0022.OrderID WHERE substr(o.OrderDate,1,4) = \u00271997\u0027",
-        "sql": "SELECT (SUM(\u0022Order Details\u0022.UnitPrice * \u0022Order Details\u0022.Quantity * (1 - \u0022Order Details\u0022.Discount))) AS revenue_1997 FROM \u0022Order Details\u0022 JOIN Orders o ON o.OrderID = \u0022Order Details\u0022.OrderID WHERE substr(o.OrderDate,1,4) = \u00271997\u0027",
+        "sqlTemplate": "SELECT {{metric:revenue}} AS revenue_1997 FROM \u0022Order Details\u0022 JOIN Orders ON Orders.OrderID = \u0022Order Details\u0022.OrderID WHERE strftime(\u0027%Y\u0027, Orders.OrderDate) = \u00271997\u0027",
+        "sql": "SELECT (SUM(\u0022Order Details\u0022.UnitPrice * \u0022Order Details\u0022.Quantity * (1 - \u0022Order Details\u0022.Discount))) AS revenue_1997 FROM \u0022Order Details\u0022 JOIN Orders ON Orders.OrderID = \u0022Order Details\u0022.OrderID WHERE strftime(\u0027%Y\u0027, Orders.OrderDate) = \u00271997\u0027",
         "metricIds": [
           "revenue"
         ],
-        "explanation": "Joins order lines to their orders (one order per line, so no rows are repeated), keeps orders dated in 1997, and applies the certified Net Revenue metric. The ontology doesn\u0027t describe the Orders table, so the join on Orders.OrderID and the Orders.OrderDate column are assumed from the standard Northwind schema.",
+        "explanation": "Joins each order line to its order to get the order date, keeps orders dated in 1997, and applies the certified Net Revenue metric. The ontology doesn\u0027t describe the Orders table, so the join and the OrderDate column are assumed from the standard Northwind schema.",
         "result": {
           "columns": [
             "revenue_1997"
@@ -1220,10 +1318,10 @@
           "servedModels": [
             "claude-sonnet-5-5"
           ],
-          "inputTokens": 4093,
-          "outputTokens": 474,
+          "inputTokens": 4142,
+          "outputTokens": 391,
           "calls": 2,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     },
@@ -1271,7 +1369,7 @@
           "inputTokens": 2504,
           "outputTokens": 169,
           "calls": 1,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     },
@@ -1315,22 +1413,40 @@
                 "forward": true
               }
             ],
-            "count": 1
+            "count": 1,
+            "alternatives": null,
+            "resolved": false,
+            "candidates": [
+              [
+                {
+                  "propertyId": "OrderDetails.partOfOrder",
+                  "fromClassId": "OrderDetails",
+                  "toClassId": "Orders",
+                  "forward": true
+                },
+                {
+                  "propertyId": "Orders.placedBy",
+                  "fromClassId": "Orders",
+                  "toClassId": "Customers",
+                  "forward": true
+                }
+              ]
+            ]
           }
         ],
         "attempts": [
           {
-            "sqlTemplate": "SELECT c.CustomerID AS CustomerID, c.CompanyName AS CompanyName, {{metric:revenue}} AS net_revenue FROM \u0022Order Details\u0022 JOIN Orders o ON \u0022Order Details\u0022.OrderID = o.OrderID JOIN Customers c ON o.CustomerID = c.CustomerID GROUP BY c.CustomerID, c.CompanyName ORDER BY net_revenue DESC LIMIT 2",
-            "sql": "SELECT c.CustomerID AS CustomerID, c.CompanyName AS CompanyName, (SUM(\u0022Order Details\u0022.UnitPrice * \u0022Order Details\u0022.Quantity * (1 - \u0022Order Details\u0022.Discount))) AS net_revenue FROM \u0022Order Details\u0022 JOIN Orders o ON \u0022Order Details\u0022.OrderID = o.OrderID JOIN Customers c ON o.CustomerID = c.CustomerID GROUP BY c.CustomerID, c.CompanyName ORDER BY net_revenue DESC LIMIT 2",
+            "sqlTemplate": "SELECT c.CustomerID AS CustomerID, c.CompanyName AS CompanyName, {{metric:revenue}} AS net_revenue FROM \u0022Order Details\u0022 od JOIN Orders o ON od.OrderID = o.OrderID JOIN Customers c ON o.CustomerID = c.CustomerID GROUP BY c.CustomerID, c.CompanyName ORDER BY net_revenue DESC LIMIT 2",
+            "sql": "SELECT c.CustomerID AS CustomerID, c.CompanyName AS CompanyName, (SUM(od.UnitPrice * od.Quantity * (1 - od.Discount))) AS net_revenue FROM \u0022Order Details\u0022 od JOIN Orders o ON od.OrderID = o.OrderID JOIN Customers c ON o.CustomerID = c.CustomerID GROUP BY c.CustomerID, c.CompanyName ORDER BY net_revenue DESC LIMIT 2",
             "error": null
           }
         ],
-        "sqlTemplate": "SELECT c.CustomerID AS CustomerID, c.CompanyName AS CompanyName, {{metric:revenue}} AS net_revenue FROM \u0022Order Details\u0022 JOIN Orders o ON \u0022Order Details\u0022.OrderID = o.OrderID JOIN Customers c ON o.CustomerID = c.CustomerID GROUP BY c.CustomerID, c.CompanyName ORDER BY net_revenue DESC LIMIT 2",
-        "sql": "SELECT c.CustomerID AS CustomerID, c.CompanyName AS CompanyName, (SUM(\u0022Order Details\u0022.UnitPrice * \u0022Order Details\u0022.Quantity * (1 - \u0022Order Details\u0022.Discount))) AS net_revenue FROM \u0022Order Details\u0022 JOIN Orders o ON \u0022Order Details\u0022.OrderID = o.OrderID JOIN Customers c ON o.CustomerID = c.CustomerID GROUP BY c.CustomerID, c.CompanyName ORDER BY net_revenue DESC LIMIT 2",
+        "sqlTemplate": "SELECT c.CustomerID AS CustomerID, c.CompanyName AS CompanyName, {{metric:revenue}} AS net_revenue FROM \u0022Order Details\u0022 od JOIN Orders o ON od.OrderID = o.OrderID JOIN Customers c ON o.CustomerID = c.CustomerID GROUP BY c.CustomerID, c.CompanyName ORDER BY net_revenue DESC LIMIT 2",
+        "sql": "SELECT c.CustomerID AS CustomerID, c.CompanyName AS CompanyName, (SUM(od.UnitPrice * od.Quantity * (1 - od.Discount))) AS net_revenue FROM \u0022Order Details\u0022 od JOIN Orders o ON od.OrderID = o.OrderID JOIN Customers c ON o.CustomerID = c.CustomerID GROUP BY c.CustomerID, c.CompanyName ORDER BY net_revenue DESC LIMIT 2",
         "metricIds": [
           "revenue"
         ],
-        "explanation": "Joins order lines to orders and customers, sums the certified net revenue per customer, and returns the top two by revenue.",
+        "explanation": "Joins order lines to orders and customers, computes the certified Net Revenue metric per customer, and returns the top two by revenue.",
         "result": {
           "columns": [
             "CustomerID",
@@ -1385,10 +1501,10 @@
           "servedModels": [
             "claude-sonnet-5-5"
           ],
-          "inputTokens": 5037,
-          "outputTokens": 267,
+          "inputTokens": 5086,
+          "outputTokens": 266,
           "calls": 2,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     },
@@ -1404,15 +1520,15 @@
         "paths": [],
         "attempts": [
           {
-            "sqlTemplate": "SELECT c.CustomerID, c.CompanyName, ROUND(SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)), 2) AS TotalRevenue FROM Customers c JOIN Orders o ON o.CustomerID = c.CustomerID JOIN \u0022Order Details\u0022 od ON od.OrderID = o.OrderID GROUP BY c.CustomerID, c.CompanyName ORDER BY SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) DESC LIMIT 2",
-            "sql": "SELECT c.CustomerID, c.CompanyName, ROUND(SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)), 2) AS TotalRevenue FROM Customers c JOIN Orders o ON o.CustomerID = c.CustomerID JOIN \u0022Order Details\u0022 od ON od.OrderID = o.OrderID GROUP BY c.CustomerID, c.CompanyName ORDER BY SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) DESC LIMIT 2",
+            "sqlTemplate": "SELECT c.CustomerID, c.CompanyName, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS TotalRevenue FROM Customers c JOIN Orders o ON o.CustomerID = c.CustomerID JOIN \u0022Order Details\u0022 od ON od.OrderID = o.OrderID GROUP BY c.CustomerID, c.CompanyName ORDER BY TotalRevenue DESC LIMIT 2",
+            "sql": "SELECT c.CustomerID, c.CompanyName, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS TotalRevenue FROM Customers c JOIN Orders o ON o.CustomerID = c.CustomerID JOIN \u0022Order Details\u0022 od ON od.OrderID = o.OrderID GROUP BY c.CustomerID, c.CompanyName ORDER BY TotalRevenue DESC LIMIT 2",
             "error": null
           }
         ],
-        "sqlTemplate": "SELECT c.CustomerID, c.CompanyName, ROUND(SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)), 2) AS TotalRevenue FROM Customers c JOIN Orders o ON o.CustomerID = c.CustomerID JOIN \u0022Order Details\u0022 od ON od.OrderID = o.OrderID GROUP BY c.CustomerID, c.CompanyName ORDER BY SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) DESC LIMIT 2",
-        "sql": "SELECT c.CustomerID, c.CompanyName, ROUND(SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)), 2) AS TotalRevenue FROM Customers c JOIN Orders o ON o.CustomerID = c.CustomerID JOIN \u0022Order Details\u0022 od ON od.OrderID = o.OrderID GROUP BY c.CustomerID, c.CompanyName ORDER BY SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) DESC LIMIT 2",
+        "sqlTemplate": "SELECT c.CustomerID, c.CompanyName, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS TotalRevenue FROM Customers c JOIN Orders o ON o.CustomerID = c.CustomerID JOIN \u0022Order Details\u0022 od ON od.OrderID = o.OrderID GROUP BY c.CustomerID, c.CompanyName ORDER BY TotalRevenue DESC LIMIT 2",
+        "sql": "SELECT c.CustomerID, c.CompanyName, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS TotalRevenue FROM Customers c JOIN Orders o ON o.CustomerID = c.CustomerID JOIN \u0022Order Details\u0022 od ON od.OrderID = o.OrderID GROUP BY c.CustomerID, c.CompanyName ORDER BY TotalRevenue DESC LIMIT 2",
         "metricIds": [],
-        "explanation": "Joins customers to their orders and order details, computes revenue as unit price times quantity less discount, sums it per customer, and returns the top two by total revenue.",
+        "explanation": "Joins customers to their orders and order lines, sums revenue as unit price times quantity less discount per customer, and returns the top two by total.",
         "result": {
           "columns": [
             "CustomerID",
@@ -1423,12 +1539,12 @@
             [
               "QUICK",
               "QUICK-Stop",
-              110277.3
+              110277.305
             ],
             [
               "ERNSH",
               "Ernst Handel",
-              104874.98
+              104874.9785
             ]
           ],
           "truncated": false
@@ -1443,9 +1559,9 @@
             "claude-sonnet-5-5"
           ],
           "inputTokens": 2507,
-          "outputTokens": 260,
+          "outputTokens": 222,
           "calls": 1,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     },
@@ -1478,7 +1594,7 @@
         "metricIds": [
           "average-order-value"
         ],
-        "explanation": "Uses the certified Average Order Value metric over the Order Details table, giving average net revenue per order.",
+        "explanation": "Uses the certified Average Order Value metric over the Order Details table, giving the average net revenue per order.",
         "result": {
           "columns": [
             "average_order_value"
@@ -1508,10 +1624,10 @@
           "servedModels": [
             "claude-sonnet-5-5"
           ],
-          "inputTokens": 4119,
-          "outputTokens": 123,
+          "inputTokens": 4168,
+          "outputTokens": 124,
           "calls": 2,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     },
@@ -1535,7 +1651,7 @@
         "sqlTemplate": "SELECT AVG(order_total) AS average_order_value FROM (SELECT OrderID, SUM(UnitPrice * Quantity * (1 - Discount)) AS order_total FROM \u0022Order Details\u0022 GROUP BY OrderID)",
         "sql": "SELECT AVG(order_total) AS average_order_value FROM (SELECT OrderID, SUM(UnitPrice * Quantity * (1 - Discount)) AS order_total FROM \u0022Order Details\u0022 GROUP BY OrderID)",
         "metricIds": [],
-        "explanation": "Computes each order\u0027s total as the sum of unit price times quantity after discount, then averages those totals across all orders.",
+        "explanation": "Computes each order\u0027s total value (unit price times quantity after discount) from the order details, then averages those totals across all orders.",
         "result": {
           "columns": [
             "average_order_value"
@@ -1557,9 +1673,9 @@
             "claude-sonnet-5-5"
           ],
           "inputTokens": 2502,
-          "outputTokens": 133,
+          "outputTokens": 135,
           "calls": 1,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     },
@@ -1608,7 +1724,7 @@
           "inputTokens": 2980,
           "outputTokens": 48,
           "calls": 1,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     },
@@ -1624,562 +1740,484 @@
         "paths": [],
         "attempts": [
           {
-            "sqlTemplate": "SELECT p.ProductID, p.ProductName, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS total_revenue, SUM(od.Quantity * p.UnitPrice) AS total_cost_estimate, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) - SUM(od.Quantity * p.UnitPrice) AS profit FROM Products p JOIN \u0022Order Details\u0022 od ON od.ProductID = p.ProductID GROUP BY p.ProductID, p.ProductName ORDER BY p.ProductName",
-            "sql": "SELECT p.ProductID, p.ProductName, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS total_revenue, SUM(od.Quantity * p.UnitPrice) AS total_cost_estimate, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) - SUM(od.Quantity * p.UnitPrice) AS profit FROM Products p JOIN \u0022Order Details\u0022 od ON od.ProductID = p.ProductID GROUP BY p.ProductID, p.ProductName ORDER BY p.ProductName",
+            "sqlTemplate": "SELECT p.ProductID AS product_id, p.ProductName AS product_name, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS total_revenue, SUM(p.UnitPrice * od.Quantity) AS dummy_unused FROM Products p JOIN \u0022Order Details\u0022 od ON od.ProductID = p.ProductID GROUP BY p.ProductID, p.ProductName ORDER BY p.ProductID",
+            "sql": "SELECT p.ProductID AS product_id, p.ProductName AS product_name, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS total_revenue, SUM(p.UnitPrice * od.Quantity) AS dummy_unused FROM Products p JOIN \u0022Order Details\u0022 od ON od.ProductID = p.ProductID GROUP BY p.ProductID, p.ProductName ORDER BY p.ProductID",
             "error": null
           }
         ],
-        "sqlTemplate": "SELECT p.ProductID, p.ProductName, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS total_revenue, SUM(od.Quantity * p.UnitPrice) AS total_cost_estimate, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) - SUM(od.Quantity * p.UnitPrice) AS profit FROM Products p JOIN \u0022Order Details\u0022 od ON od.ProductID = p.ProductID GROUP BY p.ProductID, p.ProductName ORDER BY p.ProductName",
-        "sql": "SELECT p.ProductID, p.ProductName, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS total_revenue, SUM(od.Quantity * p.UnitPrice) AS total_cost_estimate, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) - SUM(od.Quantity * p.UnitPrice) AS profit FROM Products p JOIN \u0022Order Details\u0022 od ON od.ProductID = p.ProductID GROUP BY p.ProductID, p.ProductName ORDER BY p.ProductName",
+        "sqlTemplate": "SELECT p.ProductID AS product_id, p.ProductName AS product_name, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS total_revenue, SUM(p.UnitPrice * od.Quantity) AS dummy_unused FROM Products p JOIN \u0022Order Details\u0022 od ON od.ProductID = p.ProductID GROUP BY p.ProductID, p.ProductName ORDER BY p.ProductID",
+        "sql": "SELECT p.ProductID AS product_id, p.ProductName AS product_name, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS total_revenue, SUM(p.UnitPrice * od.Quantity) AS dummy_unused FROM Products p JOIN \u0022Order Details\u0022 od ON od.ProductID = p.ProductID GROUP BY p.ProductID, p.ProductName ORDER BY p.ProductID",
         "metricIds": [],
-        "explanation": "The schema has no cost column, so this is a rough proxy: revenue is the discounted order-line total, cost is estimated at the product\u0027s current list UnitPrice times quantity sold, and profit is revenue minus that cost, per product. The result is not a true profit margin, because the real cost data is not in the database.",
+        "explanation": "placeholder",
         "result": {
           "columns": [
-            "ProductID",
-            "ProductName",
+            "product_id",
+            "product_name",
             "total_revenue",
-            "total_cost_estimate",
-            "profit"
+            "dummy_unused"
           ],
           "rows": [
-            [
-              17,
-              "Alice Mutton",
-              32698.38,
-              38142,
-              -5443.619999999999
-            ],
-            [
-              3,
-              "Aniseed Syrup",
-              3044,
-              3280,
-              -236
-            ],
-            [
-              40,
-              "Boston Crab Meat",
-              17910.63,
-              20295.2,
-              -2384.5699999999997
-            ],
-            [
-              60,
-              "Camembert Pierrot",
-              46825.48,
-              53618,
-              -6792.519999999997
-            ],
-            [
-              18,
-              "Carnarvon Tigers",
-              29171.875,
-              33687.5,
-              -4515.625
-            ],
             [
               1,
               "Chai",
               12788.1,
-              14904,
-              -2115.8999999999996
+              14904
             ],
             [
               2,
               "Chang",
               16355.96,
-              20083,
-              -3727.040000000001
+              20083
             ],
             [
-              39,
-              "Chartreuse verte",
-              12294.54,
-              14274,
-              -1979.4599999999991
+              3,
+              "Aniseed Syrup",
+              3044,
+              3280
             ],
             [
               4,
               "Chef Anton\u0027s Cajun Seasoning",
               8567.9,
-              9966,
-              -1398.1000000000004
+              9966
             ],
             [
               5,
               "Chef Anton\u0027s Gumbo Mix",
               5347.2,
-              6362.3,
-              -1015.1000000000004
-            ],
-            [
-              48,
-              "Chocolade",
-              1368.7125,
-              1759.5,
-              -390.7874999999999
-            ],
-            [
-              38,
-              "C\u00F4te de Blaye",
-              141396.735,
-              164160.5,
-              -22763.765000000014
-            ],
-            [
-              58,
-              "Escargots de Bourgogne",
-              5881.675,
-              7075.5,
-              -1193.8249999999998
-            ],
-            [
-              52,
-              "Filo Mix",
-              3232.95,
-              3500,
-              -267.0500000000002
-            ],
-            [
-              71,
-              "Flotemysost",
-              19551.025,
-              22725.5,
-              -3174.4749999999985
-            ],
-            [
-              33,
-              "Geitost",
-              1648.125,
-              1887.5,
-              -239.375
-            ],
-            [
-              15,
-              "Genen Shouyu",
-              1784.825,
-              1891,
-              -106.17499999999995
-            ],
-            [
-              56,
-              "Gnocchi di nonna Alice",
-              42593.06,
-              47994,
-              -5400.940000000002
-            ],
-            [
-              31,
-              "Gorgonzola Telino",
-              14920.875,
-              17462.5,
-              -2541.625
+              6362.3
             ],
             [
               6,
               "Grandma\u0027s Boysenberry Spread",
               7137,
-              7525,
-              -388
-            ],
-            [
-              37,
-              "Gravad lax",
-              2688.4,
-              3250,
-              -561.5999999999999
-            ],
-            [
-              24,
-              "Guaran\u00E1 Fant\u00E1stica",
-              4504.365,
-              5062.5,
-              -558.1350000000002
-            ],
-            [
-              69,
-              "Gudbrandsdalsost",
-              21942.36,
-              25704,
-              -3761.6399999999994
-            ],
-            [
-              44,
-              "Gula Malacca",
-              9915.945,
-              11689.449999999999,
-              -1773.5049999999992
-            ],
-            [
-              26,
-              "Gumb\u00E4r Gummib\u00E4rchen",
-              19849.1445,
-              23516.19,
-              -3667.0455
-            ],
-            [
-              22,
-              "Gustaf\u0027s Kn\u00E4ckebr\u00F6d",
-              7122.36,
-              7308,
-              -185.64000000000033
-            ],
-            [
-              10,
-              "Ikura",
-              20867.34,
-              23002,
-              -2134.66
-            ],
-            [
-              36,
-              "Inlagd Sill",
-              13458.46,
-              15295,
-              -1836.5400000000009
-            ],
-            [
-              43,
-              "Ipoh Coffee",
-              23526.7,
-              26680,
-              -3153.2999999999993
-            ],
-            [
-              41,
-              "Jack\u0027s New England Clam Chowder",
-              8680.345,
-              9466.65,
-              -786.3050000000003
-            ],
-            [
-              13,
-              "Konbu",
-              4960.44,
-              5346,
-              -385.5600000000004
-            ],
-            [
-              76,
-              "Lakkalik\u00F6\u00F6ri",
-              15760.44,
-              17658,
-              -1897.5599999999995
-            ],
-            [
-              67,
-              "Laughing Lumberjack Lager",
-              2396.8,
-              2576,
-              -179.19999999999982
-            ],
-            [
-              74,
-              "Longlife Tofu",
-              2432.5,
-              2970,
-              -537.5
-            ],
-            [
-              65,
-              "Louisiana Fiery Hot Pepper Sauce",
-              13869.89,
-              15682.25,
-              -1812.3600000000006
-            ],
-            [
-              66,
-              "Louisiana Hot Spiced Okra",
-              3383,
-              4063,
-              -680
-            ],
-            [
-              51,
-              "Manjimup Dried Apples",
-              41819.65,
-              46958,
-              -5138.3499999999985
-            ],
-            [
-              32,
-              "Mascarpone Fabioli",
-              8404.16,
-              9504,
-              -1099.8400000000001
-            ],
-            [
-              49,
-              "Maxilaku",
-              9244.6,
-              10400,
-              -1155.3999999999996
-            ],
-            [
-              9,
-              "Mishi Kobe Niku",
-              7226.5,
-              9215,
-              -1988.5
-            ],
-            [
-              72,
-              "Mozzarella di Giovanni",
-              24900.13,
-              28048.8,
-              -3148.6699999999983
-            ],
-            [
-              30,
-              "Nord-Ost Matjeshering",
-              13424.1975,
-              15844.68,
-              -2420.4825
-            ],
-            [
-              8,
-              "Northwoods Cranberry Sauce",
-              12772,
-              14880,
-              -2108
-            ],
-            [
-              25,
-              "NuNuCa Nu\u00DF-Nougat-Creme",
-              3704.4,
-              4452,
-              -747.5999999999999
-            ],
-            [
-              77,
-              "Original Frankfurter gr\u00FCne So\u00DFe",
-              9171.63,
-              10283,
-              -1111.3700000000008
-            ],
-            [
-              70,
-              "Outback Lager",
-              10672.65,
-              12255,
-              -1582.3500000000004
-            ],
-            [
-              16,
-              "Pavlova",
-              17215.7755,
-              20207.1,
-              -2991.324499999999
-            ],
-            [
-              53,
-              "Perth Pasties",
-              20574.17,
-              23681.6,
-              -3107.4300000000003
-            ],
-            [
-              55,
-              "P\u00E2t\u00E9 chinois",
-              17426.4,
-              21672,
-              -4245.5999999999985
-            ],
-            [
-              11,
-              "Queso Cabrales",
-              12901.77,
-              14826,
-              -1924.2299999999996
-            ],
-            [
-              12,
-              "Queso Manchego La Pastora",
-              12257.66,
-              13072,
-              -814.3400000000001
-            ],
-            [
-              59,
-              "Raclette Courdavault",
-              71155.7,
-              82280,
-              -11124.300000000003
-            ],
-            [
-              57,
-              "Ravioli Angelo",
-              7661.55,
-              8463,
-              -801.4499999999998
-            ],
-            [
-              75,
-              "Rh\u00F6nbr\u00E4u Klosterbier",
-              8177.49,
-              8951.25,
-              -773.7600000000002
-            ],
-            [
-              45,
-              "Rogede sild",
-              4338.175,
-              4826,
-              -487.8249999999998
-            ],
-            [
-              73,
-              "R\u00F6d Kaviar",
-              3997.2,
-              4395,
-              -397.8000000000002
-            ],
-            [
-              28,
-              "R\u00F6ssle Sauerkraut",
-              25696.64,
-              29184,
-              -3487.3600000000006
-            ],
-            [
-              34,
-              "Sasquatch Ale",
-              6350.4,
-              7084,
-              -733.6000000000004
-            ],
-            [
-              27,
-              "Schoggi Schokolade",
-              15099.875,
-              16023.5,
-              -923.625
-            ],
-            [
-              68,
-              "Scottish Longbreads",
-              8714,
-              9987.5,
-              -1273.5
-            ],
-            [
-              42,
-              "Singaporean Hokkien Fried Mee",
-              8575,
-              9758,
-              -1183
-            ],
-            [
-              20,
-              "Sir Rodney\u0027s Marmalade",
-              22563.36,
-              25353,
-              -2789.6399999999994
-            ],
-            [
-              21,
-              "Sir Rodney\u0027s Scones",
-              9104,
-              10160,
-              -1056
-            ],
-            [
-              61,
-              "Sirop d\u0027\u00E9rable",
-              14352.6,
-              17185.5,
-              -2832.8999999999996
-            ],
-            [
-              46,
-              "Spegesild",
-              5883,
-              6576,
-              -693
-            ],
-            [
-              35,
-              "Steeleye Stout",
-              13644,
-              15894,
-              -2250
-            ],
-            [
-              62,
-              "Tarte au sucre",
-              47234.97,
-              53391.9,
-              -6156.93
-            ],
-            [
-              19,
-              "Teatime Chocolate Biscuits",
-              5862.62,
-              6651.599999999999,
-              -788.9799999999996
-            ],
-            [
-              29,
-              "Th\u00FCringer Rostbratwurst",
-              80368.672,
-              92347.34000000001,
-              -11978.668000000005
-            ],
-            [
-              14,
-              "Tofu",
-              7991.49,
-              9393,
-              -1401.5100000000002
-            ],
-            [
-              54,
-              "Tourti\u00E8re",
-              4728.2375,
-              5624.75,
-              -896.5124999999998
-            ],
-            [
-              23,
-              "Tunnbr\u00F6d",
-              4601.7,
-              5220,
-              -618.3000000000002
+              7525
             ],
             [
               7,
               "Uncle Bob\u0027s Organic Dried Pears",
               22044.3,
-              22890,
-              -845.7000000000007
+              22890
             ],
             [
-              50,
-              "Valkoinen suklaa",
-              3437.6875,
-              3818.75,
-              -381.0625
+              8,
+              "Northwoods Cranberry Sauce",
+              12772,
+              14880
             ],
             [
-              63,
-              "Vegie-spread",
-              16701.095,
-              19535.5,
-              -2834.404999999999
+              9,
+              "Mishi Kobe Niku",
+              7226.5,
+              9215
             ],
             [
-              64,
-              "Wimmers gute Semmelkn\u00F6del",
-              21957.9675,
-              24605,
-              -2647.032500000001
+              10,
+              "Ikura",
+              20867.34,
+              23002
+            ],
+            [
+              11,
+              "Queso Cabrales",
+              12901.77,
+              14826
+            ],
+            [
+              12,
+              "Queso Manchego La Pastora",
+              12257.66,
+              13072
+            ],
+            [
+              13,
+              "Konbu",
+              4960.44,
+              5346
+            ],
+            [
+              14,
+              "Tofu",
+              7991.49,
+              9393
+            ],
+            [
+              15,
+              "Genen Shouyu",
+              1784.825,
+              1891
+            ],
+            [
+              16,
+              "Pavlova",
+              17215.7755,
+              20207.1
+            ],
+            [
+              17,
+              "Alice Mutton",
+              32698.38,
+              38142
+            ],
+            [
+              18,
+              "Carnarvon Tigers",
+              29171.875,
+              33687.5
+            ],
+            [
+              19,
+              "Teatime Chocolate Biscuits",
+              5862.62,
+              6651.599999999999
+            ],
+            [
+              20,
+              "Sir Rodney\u0027s Marmalade",
+              22563.36,
+              25353
+            ],
+            [
+              21,
+              "Sir Rodney\u0027s Scones",
+              9104,
+              10160
+            ],
+            [
+              22,
+              "Gustaf\u0027s Kn\u00E4ckebr\u00F6d",
+              7122.36,
+              7308
+            ],
+            [
+              23,
+              "Tunnbr\u00F6d",
+              4601.7,
+              5220
+            ],
+            [
+              24,
+              "Guaran\u00E1 Fant\u00E1stica",
+              4504.365,
+              5062.5
+            ],
+            [
+              25,
+              "NuNuCa Nu\u00DF-Nougat-Creme",
+              3704.4,
+              4452
+            ],
+            [
+              26,
+              "Gumb\u00E4r Gummib\u00E4rchen",
+              19849.1445,
+              23516.19
+            ],
+            [
+              27,
+              "Schoggi Schokolade",
+              15099.875,
+              16023.5
+            ],
+            [
+              28,
+              "R\u00F6ssle Sauerkraut",
+              25696.64,
+              29184
+            ],
+            [
+              29,
+              "Th\u00FCringer Rostbratwurst",
+              80368.672,
+              92347.34000000001
+            ],
+            [
+              30,
+              "Nord-Ost Matjeshering",
+              13424.1975,
+              15844.68
+            ],
+            [
+              31,
+              "Gorgonzola Telino",
+              14920.875,
+              17462.5
+            ],
+            [
+              32,
+              "Mascarpone Fabioli",
+              8404.16,
+              9504
+            ],
+            [
+              33,
+              "Geitost",
+              1648.125,
+              1887.5
+            ],
+            [
+              34,
+              "Sasquatch Ale",
+              6350.4,
+              7084
+            ],
+            [
+              35,
+              "Steeleye Stout",
+              13644,
+              15894
+            ],
+            [
+              36,
+              "Inlagd Sill",
+              13458.46,
+              15295
+            ],
+            [
+              37,
+              "Gravad lax",
+              2688.4,
+              3250
+            ],
+            [
+              38,
+              "C\u00F4te de Blaye",
+              141396.735,
+              164160.5
+            ],
+            [
+              39,
+              "Chartreuse verte",
+              12294.54,
+              14274
+            ],
+            [
+              40,
+              "Boston Crab Meat",
+              17910.63,
+              20295.2
+            ],
+            [
+              41,
+              "Jack\u0027s New England Clam Chowder",
+              8680.345,
+              9466.65
+            ],
+            [
+              42,
+              "Singaporean Hokkien Fried Mee",
+              8575,
+              9758
+            ],
+            [
+              43,
+              "Ipoh Coffee",
+              23526.7,
+              26680
+            ],
+            [
+              44,
+              "Gula Malacca",
+              9915.945,
+              11689.449999999999
+            ],
+            [
+              45,
+              "Rogede sild",
+              4338.175,
+              4826
+            ],
+            [
+              46,
+              "Spegesild",
+              5883,
+              6576
             ],
             [
               47,
               "Zaanse koeken",
               3958.08,
-              4607.5,
-              -649.4200000000001
+              4607.5
+            ],
+            [
+              48,
+              "Chocolade",
+              1368.7125,
+              1759.5
+            ],
+            [
+              49,
+              "Maxilaku",
+              9244.6,
+              10400
+            ],
+            [
+              50,
+              "Valkoinen suklaa",
+              3437.6875,
+              3818.75
+            ],
+            [
+              51,
+              "Manjimup Dried Apples",
+              41819.65,
+              46958
+            ],
+            [
+              52,
+              "Filo Mix",
+              3232.95,
+              3500
+            ],
+            [
+              53,
+              "Perth Pasties",
+              20574.17,
+              23681.6
+            ],
+            [
+              54,
+              "Tourti\u00E8re",
+              4728.2375,
+              5624.75
+            ],
+            [
+              55,
+              "P\u00E2t\u00E9 chinois",
+              17426.4,
+              21672
+            ],
+            [
+              56,
+              "Gnocchi di nonna Alice",
+              42593.06,
+              47994
+            ],
+            [
+              57,
+              "Ravioli Angelo",
+              7661.55,
+              8463
+            ],
+            [
+              58,
+              "Escargots de Bourgogne",
+              5881.675,
+              7075.5
+            ],
+            [
+              59,
+              "Raclette Courdavault",
+              71155.7,
+              82280
+            ],
+            [
+              60,
+              "Camembert Pierrot",
+              46825.48,
+              53618
+            ],
+            [
+              61,
+              "Sirop d\u0027\u00E9rable",
+              14352.6,
+              17185.5
+            ],
+            [
+              62,
+              "Tarte au sucre",
+              47234.97,
+              53391.9
+            ],
+            [
+              63,
+              "Vegie-spread",
+              16701.095,
+              19535.5
+            ],
+            [
+              64,
+              "Wimmers gute Semmelkn\u00F6del",
+              21957.9675,
+              24605
+            ],
+            [
+              65,
+              "Louisiana Fiery Hot Pepper Sauce",
+              13869.89,
+              15682.25
+            ],
+            [
+              66,
+              "Louisiana Hot Spiced Okra",
+              3383,
+              4063
+            ],
+            [
+              67,
+              "Laughing Lumberjack Lager",
+              2396.8,
+              2576
+            ],
+            [
+              68,
+              "Scottish Longbreads",
+              8714,
+              9987.5
+            ],
+            [
+              69,
+              "Gudbrandsdalsost",
+              21942.36,
+              25704
+            ],
+            [
+              70,
+              "Outback Lager",
+              10672.65,
+              12255
+            ],
+            [
+              71,
+              "Flotemysost",
+              19551.025,
+              22725.5
+            ],
+            [
+              72,
+              "Mozzarella di Giovanni",
+              24900.13,
+              28048.8
+            ],
+            [
+              73,
+              "R\u00F6d Kaviar",
+              3997.2,
+              4395
+            ],
+            [
+              74,
+              "Longlife Tofu",
+              2432.5,
+              2970
+            ],
+            [
+              75,
+              "Rh\u00F6nbr\u00E4u Klosterbier",
+              8177.49,
+              8951.25
+            ],
+            [
+              76,
+              "Lakkalik\u00F6\u00F6ri",
+              15760.44,
+              17658
+            ],
+            [
+              77,
+              "Original Frankfurter gr\u00FCne So\u00DFe",
+              9171.63,
+              10283
             ]
           ],
           "truncated": false
@@ -2194,9 +2232,9 @@
             "claude-sonnet-5-5"
           ],
           "inputTokens": 2503,
-          "outputTokens": 320,
+          "outputTokens": 180,
           "calls": 1,
-          "promptVersion": "m5-v2"
+          "promptVersion": "m5-v3"
         }
       }
     }

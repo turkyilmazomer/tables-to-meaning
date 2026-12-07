@@ -57,17 +57,17 @@ jobs:
           global-json-file: global.json
 
       - name: Restore
-        run: dotnet restore OntologyPlayground.slnx
+        run: dotnet restore TablesToMeaning.slnx
 
       - name: Build (warnings are errors)
-        run: dotnet build OntologyPlayground.slnx --no-restore --configuration "$CONFIGURATION"
+        run: dotnet build TablesToMeaning.slnx --no-restore --configuration "$CONFIGURATION"
 
       - name: Verify sample database checksums
-        run: dotnet run --project tools/OntologyPlayground.SampleBuilder --no-build --configuration "$CONFIGURATION" -- verify-samples
+        run: dotnet run --project tools/TablesToMeaning.SampleBuilder --no-build --configuration "$CONFIGURATION" -- verify-samples
 
       - name: Test with coverage
         run: >
-          dotnet test --solution OntologyPlayground.slnx --no-build --configuration "$CONFIGURATION"
+          dotnet test --solution TablesToMeaning.slnx --no-build --configuration "$CONFIGURATION"
           --results-directory TestResults
           --coverlet --coverlet-output-format cobertura
 
@@ -114,4 +114,4 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build image
-        run: docker build --tag ontology-playground:ci .
+        run: docker build --tag tables-to-meaning:ci .

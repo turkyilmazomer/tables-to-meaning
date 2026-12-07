@@ -10,6 +10,8 @@ interface AiPanelProps {
   busy: boolean;
   error: string | null;
   autoAvailable: boolean;
+  /** The sample has a walkthrough (Explore): Auto mode applies its answers instead of the suggestions. */
+  walkthrough: boolean;
   onPreview: (dataPolicy: DataPolicy, model: string | null) => void;
   onClosePreview: () => void;
   onGenerate: (dataPolicy: DataPolicy, model: string | null, apiKey: string | null) => void;
@@ -71,7 +73,7 @@ function PreviewDialog({ preview, onClose }: { preview: LlmPreview; onClose: () 
 }
 
 /** Who produced the AI suggestions, what is sent, generation with an optional own key, and Auto mode. */
-export function AiPanel({ status, preview, progress, busy, error, autoAvailable, onPreview, onClosePreview, onGenerate, onAuto }: AiPanelProps) {
+export function AiPanel({ status, preview, progress, busy, error, autoAvailable, walkthrough, onPreview, onClosePreview, onGenerate, onAuto }: AiPanelProps) {
   const [dataPolicy, setDataPolicy] = useState<DataPolicy>('full');
   const [apiKey, setApiKey] = useState('');
   const [model, setModel] = useState<string | null>(null);
@@ -172,7 +174,7 @@ export function AiPanel({ status, preview, progress, busy, error, autoAvailable,
           <button type="button" className="button" disabled={busy} onClick={onAuto}>
             {t('ai.auto')}
           </button>
-          <span className="panel__hint">{t('ai.autoHint')}</span>
+          <span className="panel__hint">{t(walkthrough ? 'ai.autoHint.explore' : 'ai.autoHint.build')}</span>
         </div>
       )}
       {error && (

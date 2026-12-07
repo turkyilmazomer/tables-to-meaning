@@ -24,8 +24,8 @@ aggregate SQL **expression** and a display format (`Number`, `Currency`, `Percen
   offers the rule's definition to confirm or edit.
 - **Add metric** adds a metric of the user's own (`custom-1`, `custom-2`, …, at most ten). It is certified and added to
   the ontology like the others but not scored. When no rule applies, the step says so and suggests Add metric.
-- Certified metrics become `opg:Metric` individuals in the ontology with their expression, grain, format, value and the
-  attributes they use (`opg:usesProperty`).
+- Certified metrics become `ttm:Metric` individuals in the ontology with their expression, grain, format, value and the
+  attributes they use (`ttm:usesProperty`).
 
 Rules (deterministic; there are no AI suggestions for step 4):
 
@@ -77,7 +77,7 @@ a test reads the Turtle back to check that both describe the same triples maps.
 
 One node shape per class (enumerations are targeted through the subjects of their key property, because all their
 members are `skos:Concept`). Every constraint is its own property shape with its severity and its source
-(`opg:constraintSource`), so each finding says where its rule comes from.
+(`ttm:constraintSource`), so each finding says where its rule comes from.
 
 | Source | Constraint | Severity |
 |---|---|---|
@@ -119,7 +119,7 @@ for each value" (aero: Aircraft (Active), Aircraft (In maintenance), …). Their
 without brackets or spaces (`:AircraftActive`, `:AircraftInMaintenance`); the readable label keeps the brackets.
 
 The rules run as C# over an indexed in-memory triple set. Each rule's readable definition is a SPARQL query in
-`src/OntologyPlayground.Infrastructure.Semantics/Rules/{id}.rq`; "Why?" shows it, and an equivalence test runs every
+`src/TablesToMeaning.Infrastructure.Semantics/Rules/{id}.rq`; "Why?" shows it, and an equivalence test runs every
 rule both ways on small graphs and requires the same conclusions. The SPARQL queries are not the engine: dotNetRdf's
 in-memory SPARQL engine needed more than ten minutes for Chinook, while the C# rules build the whole Chinook graph
 (materialization, reasoning and validation) in about ten seconds.

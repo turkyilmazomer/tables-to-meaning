@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
-using OntologyPlayground.Application.Ports;
-using OntologyPlayground.Application.Querying;
+using TablesToMeaning.Application.Ports;
+using TablesToMeaning.Application.Querying;
 
-namespace OntologyPlayground.Tests.Shared;
+namespace TablesToMeaning.Tests.Shared;
 
 /// <summary>One call to <see cref="ScriptedLlm"/>.</summary>
 /// <param name="IsLinking">The call links phrases (otherwise it asks for SQL).</param>

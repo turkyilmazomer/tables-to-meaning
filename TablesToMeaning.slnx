@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TablesToMeaning.Api/TablesToMeaning.Api.csproj" />
+    <Project Path="src/TablesToMeaning.AppHost/TablesToMeaning.AppHost.csproj" />
+    <Project Path="src/TablesToMeaning.Application/TablesToMeaning.Application.csproj" />
+    <Project Path="src/TablesToMeaning.Domain/TablesToMeaning.Domain.csproj" />
+    <Project Path="src/TablesToMeaning.Infrastructure.Semantics/TablesToMeaning.Infrastructure.Semantics.csproj" />
+    <Project Path="src/TablesToMeaning.Infrastructure/TablesToMeaning.Infrastructure.csproj" />
+    <Project Path="src/TablesToMeaning.ServiceDefaults/TablesToMeaning.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TablesToMeaning.Api.IntegrationTests/TablesToMeaning.Api.IntegrationTests.csproj" />
+    <Project Path="tests/TablesToMeaning.Application.Tests/TablesToMeaning.Application.Tests.csproj" />
+    <Project Path="tests/TablesToMeaning.Domain.Tests/TablesToMeaning.Domain.Tests.csproj" />
+    <Project Path="tests/TablesToMeaning.Infrastructure.Tests/TablesToMeaning.Infrastructure.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/TablesToMeaning.SampleBuilder/TablesToMeaning.SampleBuilder.csproj" />
+  </Folder>
+</Solution>

@@ -1,14 +1,17 @@
 import type { Sample } from '../api/types';
 import { t } from '../i18n';
+import { UploadCard } from './UploadCard';
 
 interface SamplePickerProps {
   samples: Sample[] | null;
   error: string | null;
   onSelect: (sample: Sample) => void;
+  /** The Build path: upload a database of your own. */
+  onUpload?: (file: File) => void;
 }
 
 /** Cards for the bundled sample databases (Explore path). */
-export function SamplePicker({ samples, error, onSelect }: SamplePickerProps) {
+export function SamplePicker({ samples, error, onSelect, onUpload }: SamplePickerProps) {
   if (error) {
     return <p role="alert">{t('samples.error', { message: error })}</p>;
   }
@@ -44,6 +47,11 @@ export function SamplePicker({ samples, error, onSelect }: SamplePickerProps) {
             </button>
           </li>
         ))}
+        {onUpload && (
+          <li>
+            <UploadCard onUpload={onUpload} />
+          </li>
+        )}
       </ul>
     </section>
   );

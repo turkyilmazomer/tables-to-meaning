@@ -42,6 +42,21 @@ export async function createSession(sampleId: string, signal?: AbortSignal): Pro
   return body.sessionId;
 }
 
+/** What the server says about an uploaded database: its session and whether the knowledge graph will be cut off. */
+export interface UploadedSession {
+  sessionId: string;
+  estimatedTriples: number;
+  tripleLimit: number;
+  willTruncate: boolean;
+}
+
+/** Uploads a SQLite database (Build path); the server checks it before the session starts. */
+export function uploadDatabase(file: File, signal?: AbortSignal): Promise<UploadedSession> {
+  const form = new FormData();
+  form.append('file', file);
+  return request<UploadedSession>('/api/sessions/upload', { method: 'POST', body: form, signal });
+}
+
 export function fetchSchema(sessionId: string, signal?: AbortSignal): Promise<Schema> {
   return request<Schema>(`/api/sessions/${encodeURIComponent(sessionId)}/schema`, { signal });
 }

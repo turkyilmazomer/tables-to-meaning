@@ -1,6 +1,6 @@
 import type { ItemReveal, MatchResult, Suggestion } from '../api/guided';
 import { t } from '../i18n';
-import { describeAssumption, describeField, formatAnswer, sameProposal, servedModel } from '../guided/format';
+import { describeAssumption, describeField, evidenceText, formatAnswer, sameProposal, servedModel } from '../guided/format';
 
 function FieldList({ match }: { match: MatchResult }) {
   return (
@@ -35,7 +35,7 @@ function AiSuggestion({ suggestion, match, applied }: { suggestion: Suggestion; 
           <ul className="reveal__evidence">
             {evidence.map((item) => (
               <li key={`${item.kind}:${item.description}`}>
-                <code>{item.kind}</code> {item.description}
+                <code>{item.kind}</code> {evidenceText(item)}
               </li>
             ))}
           </ul>
@@ -65,7 +65,7 @@ export function RevealPanel({ reveal }: { reveal: ItemReveal }) {
         </h4>
         <p className="reveal__answer">{formatAnswer(reveal.suggestion.proposedValue)}</p>
         <p className="reveal__reason">
-          <span className="badge badge--muted">{reveal.suggestion.rule}</span> {reveal.suggestion.provenance.evidence[0]?.description}
+          <span className="badge badge--muted">{reveal.suggestion.rule}</span> {reveal.suggestion.provenance.evidence.map(evidenceText).join(' ')}
         </p>
         <FieldList match={reveal.suggestionMatch} />
       </section>

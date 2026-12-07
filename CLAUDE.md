@@ -33,11 +33,11 @@
 ## Komutlar
 
 ```bash
-dotnet build OntologyPlayground.slnx                     # uyarılar hata sayılır
-dotnet test --solution OntologyPlayground.slnx --coverlet --coverlet-output-format cobertura
-dotnet run --project src/OntologyPlayground.AppHost      # Aspire: Api + Vite dev server
-dotnet run --project tools/OntologyPlayground.SampleBuilder -- verify-samples   # örnek DB checksum'ları
-dotnet run --project tools/OntologyPlayground.SampleBuilder -- evaluate-queries # ablation tablosu (yalnızca dosya okur)
+dotnet build TablesToMeaning.slnx                     # uyarılar hata sayılır
+dotnet test --solution TablesToMeaning.slnx --coverlet --coverlet-output-format cobertura
+dotnet run --project src/TablesToMeaning.AppHost      # Aspire: Api + Vite dev server
+dotnet run --project tools/TablesToMeaning.SampleBuilder -- verify-samples   # örnek DB checksum'ları
+dotnet run --project tools/TablesToMeaning.SampleBuilder -- evaluate-queries # ablation tablosu (yalnızca dosya okur)
 scripts/precompute-queries.sh                            # gerçek LLM, ücretli: yalnızca kullanıcı çalıştırır
 python3 tools/ci/coverage-gate.py --min 92.8 TestResults/coverage.cobertura*.xml # .NET coverage alt sınırı (CI ile aynı)
 cd web && npm ci && npm run lint && npm test && npm run build
@@ -48,5 +48,5 @@ Testler Microsoft.Testing.Platform ile çalışır (`global.json` → `test.runn
 
 ## Snapshot ve örnek veri kuralları
 
-- Verify snapshot'ları `tests/OntologyPlayground.Infrastructure.Tests/Snapshots/*.verified.*` altında commit'lenir. Yeni veya değişen snapshot'ı yalnızca `*.received.*` içeriğini inceledikten sonra, bilinçli olarak `.verified` adına taşıyarak kabul et; otomatik kabul yok.
+- Verify snapshot'ları `tests/TablesToMeaning.Infrastructure.Tests/Snapshots/*.verified.*` altında commit'lenir. Yeni veya değişen snapshot'ı yalnızca `*.received.*` içeriğini inceledikten sonra, bilinçli olarak `.verified` adına taşıyarak kabul et; otomatik kabul yok.
 - Örnek veritabanları (`samples/*/db.sqlite`) ve vendored kaynaklar checksum'la sabitlidir. Değiştirmek için SampleBuilder komutunu `--update-checksum` ile çalıştır ve nedenini özet mesajında belirt. `samples/**/source/**` dosyalarına elle dokunma.

@@ -9,7 +9,7 @@
 Every database (and the vendored Northwind script) has a `.sha256` file in `shasum -a 256` format. Verify all of them with:
 
 ```bash
-dotnet run --project tools/OntologyPlayground.SampleBuilder -- verify-samples
+dotnet run --project tools/TablesToMeaning.SampleBuilder -- verify-samples
 ```
 
 CI runs this command on every build. Each sample folder also contains `sample.json`, which the API reads to list the samples.

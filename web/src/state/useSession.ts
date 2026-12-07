@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
-import { ApiError, createSession, fetchOntology, fetchSchema } from '../api/client';
+import { ApiError, createSession, fetchOntology, fetchSchema, uploadDatabase, type UploadedSession } from '../api/client';
+import { t } from '../i18n';
 import { fetchOverview } from '../api/guided';
 import { subscribeToPipelineEvents } from '../api/events';
 import type { Ontology, PipelineEvent, Sample, Schema } from '../api/types';
@@ -14,12 +15,15 @@ export interface SessionState {
   error: string | null;
   connectionLost: boolean;
   expired: boolean;
+  /** For an uploaded database: the triple estimate and whether the knowledge graph will be truncated. */
+  upload: UploadedSession | null;
 }
 
 type Action =
   | { type: 'start'; sample: Sample }
   | { type: 'resumed'; sample: Sample; sessionId: string; completed: boolean }
   | { type: 'created'; sessionId: string }
+  | { type: 'uploaded'; upload: UploadedSession }
   | { type: 'event'; event: PipelineEvent }
   | { type: 'loaded'; schema: Schema; ontology: Ontology }
   | { type: 'error'; message: string }
@@ -37,7 +41,13 @@ const emptyState: SessionState = {
   error: null,
   connectionLost: false,
   expired: false,
+  upload: null,
 };
+
+/** The sample-like card an uploaded database is shown with. */
+export function uploadedSample(id: string, title: string): Sample {
+  return { id, title, description: '', license: '', attribution: '', synthetic: false };
+}
 
 export function sessionReducer(state: SessionState, action: Action): SessionState {
   switch (action.type) {
@@ -52,6 +62,8 @@ export function sessionReducer(state: SessionState, action: Action): SessionStat
       };
     case 'created':
       return { ...state, sessionId: action.sessionId };
+    case 'uploaded':
+      return { ...state, sessionId: action.upload.sessionId, upload: action.upload };
     case 'event':
       return state.pipeline ? { ...state, pipeline: pipelineReducer(state.pipeline, action.event) } : state;
     case 'loaded':
@@ -148,14 +160,31 @@ export function useSession() {
     [begin],
   );
 
+  /** Uploads a database (Build path) and follows its pipeline; a rejected file is reported as an error. */
+  const startUpload = useCallback(
+    (file: File) => {
+      const run = begin();
+      dispatch({ type: 'start', sample: uploadedSample('upload', file.name) });
+      uploadDatabase(file, run.controller.signal)
+        .then((upload) => {
+          dispatch({ type: 'uploaded', upload });
+          writeSessionHash(upload.sessionId);
+          run.follow(upload.sessionId);
+        })
+        .catch(run.fail);
+    },
+    [begin],
+  );
+
   /** Resumes a session after a page reload; expired sessions clear the URL and report an error. */
   const resume = useCallback(
     (sessionId: string, findSample: (sampleId: string) => Sample | undefined) => {
       const run = begin();
       fetchOverview(sessionId, run.controller.signal)
         .then(async (overview) => {
-          const sampleId = overview.sampleId ?? sessionId;
-          const sample = findSample(sampleId) ?? { id: sampleId, title: sampleId, description: '', license: '', attribution: '', synthetic: false };
+          const sample = overview.sampleId === null
+            ? uploadedSample(sessionId, t('upload.yourDatabase'))
+            : (findSample(overview.sampleId) ?? uploadedSample(overview.sampleId, overview.sampleId));
           const completed = overview.pipelineStatus === 'completed';
           dispatch({ type: 'resumed', sample, sessionId, completed });
           if (completed) await run.loadResults(sessionId);
@@ -195,5 +224,5 @@ export function useSession() {
 
   useEffect(() => stop, [stop]);
 
-  return { state, start, resume, reset, refreshOntology };
+  return { state, start, startUpload, resume, reset, refreshOntology };
 }

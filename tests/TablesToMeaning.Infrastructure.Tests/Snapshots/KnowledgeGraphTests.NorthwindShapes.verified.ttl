@@ -1,0 +1,879 @@
+﻿@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>.
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>.
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.
+@prefix sh: <http://www.w3.org/ns/shacl#>.
+@prefix skos: <http://www.w3.org/2004/02/skos/core#>.
+@prefix ttm: <https://example.org/tables-to-meaning/vocab#>.
+@prefix shape: <https://example.org/tables-to-meaning/northwind/shapes#>.
+
+shape:Categories a sh:NodeShape;
+                 sh:property shape:Categories.01,
+                             shape:Categories.02,
+                             shape:Categories.03,
+                             shape:Categories.04;
+                 sh:targetClass <https://example.org/tables-to-meaning/northwind/Categories>.
+shape:Categories.01 sh:minCount 1 ;
+                    sh:path <https://example.org/tables-to-meaning/northwind/Categories.CategoryID>;
+                    sh:severity sh:Violation;
+                    ttm:constraintId "Categories.01";
+                    ttm:constraintSource "NotNull".
+shape:Categories.02 sh:datatype xsd:integer;
+                    sh:path <https://example.org/tables-to-meaning/northwind/Categories.CategoryID>;
+                    sh:severity sh:Violation;
+                    ttm:constraintId "Categories.02";
+                    ttm:constraintSource "DeclaredType".
+shape:Categories.03 sh:datatype xsd:string;
+                    sh:path <https://example.org/tables-to-meaning/northwind/Categories.CategoryName>;
+                    sh:severity sh:Violation;
+                    ttm:constraintId "Categories.03";
+                    ttm:constraintSource "DeclaredType".
+shape:Categories.04 sh:datatype xsd:string;
+                    sh:path <https://example.org/tables-to-meaning/northwind/Categories.Description>;
+                    sh:severity sh:Violation;
+                    ttm:constraintId "Categories.04";
+                    ttm:constraintSource "DeclaredType".
+shape:CustomerDemographics a sh:NodeShape;
+                           sh:property shape:CustomerDemographics.01,
+                                       shape:CustomerDemographics.02,
+                                       shape:CustomerDemographics.03;
+                           sh:targetSubjectsOf <https://example.org/tables-to-meaning/northwind/CustomerDemographics.CustomerTypeID>.
+shape:CustomerDemographics.01 sh:minCount 1 ;
+                              sh:path <https://example.org/tables-to-meaning/northwind/CustomerDemographics.CustomerTypeID>;
+                              sh:severity sh:Violation;
+                              ttm:constraintId "CustomerDemographics.01";
+                              ttm:constraintSource "NotNull".
+shape:CustomerDemographics.02 sh:datatype xsd:string;
+                              sh:path <https://example.org/tables-to-meaning/northwind/CustomerDemographics.CustomerTypeID>;
+                              sh:severity sh:Violation;
+                              ttm:constraintId "CustomerDemographics.02";
+                              ttm:constraintSource "DeclaredType".
+shape:CustomerDemographics.03 sh:datatype xsd:string;
+                              sh:path <https://example.org/tables-to-meaning/northwind/CustomerDemographics.CustomerDesc>;
+                              sh:severity sh:Violation;
+                              ttm:constraintId "CustomerDemographics.03";
+                              ttm:constraintSource "DeclaredType".
+shape:Customers a sh:NodeShape;
+                sh:property shape:Customers.01,
+                            shape:Customers.02,
+                            shape:Customers.03,
+                            shape:Customers.04,
+                            shape:Customers.05,
+                            shape:Customers.06,
+                            shape:Customers.07,
+                            shape:Customers.08,
+                            shape:Customers.09,
+                            shape:Customers.10,
+                            shape:Customers.11,
+                            shape:Customers.12,
+                            shape:Customers.13,
+                            shape:Customers.14,
+                            shape:Customers.15,
+                            shape:Customers.16,
+                            shape:Customers.17,
+                            shape:Customers.18;
+                sh:targetClass <https://example.org/tables-to-meaning/northwind/Customers>.
+shape:Customers.01 sh:minCount 1 ;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Customers.CustomerID>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Customers.01";
+                   ttm:constraintSource "NotNull".
+shape:Customers.02 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Customers.CustomerID>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Customers.02";
+                   ttm:constraintSource "DeclaredType".
+shape:Customers.03 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Customers.CompanyName>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Customers.03";
+                   ttm:constraintSource "DeclaredType".
+shape:Customers.04 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Customers.ContactName>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Customers.04";
+                   ttm:constraintSource "DeclaredType".
+shape:Customers.05 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Customers.ContactTitle>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Customers.05";
+                   ttm:constraintSource "DeclaredType".
+shape:Customers.06 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Customers.Address>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Customers.06";
+                   ttm:constraintSource "DeclaredType".
+shape:Customers.07 sh:minCount 1 ;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Customers.Address>;
+                   sh:severity sh:Warning;
+                   ttm:constraintId "Customers.07";
+                   ttm:constraintSource "ProfileUsuallyFilled";
+                   ttm:inferredFromData true.
+shape:Customers.08 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Customers.City>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Customers.08";
+                   ttm:constraintSource "DeclaredType".
+shape:Customers.09 sh:minCount 1 ;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Customers.City>;
+                   sh:severity sh:Warning;
+                   ttm:constraintId "Customers.09";
+                   ttm:constraintSource "ProfileUsuallyFilled";
+                   ttm:inferredFromData true.
+shape:Customers.10 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Customers.Region>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Customers.10";
+                   ttm:constraintSource "DeclaredType".
+shape:Customers.11 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Customers.PostalCode>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Customers.11";
+                   ttm:constraintSource "DeclaredType".
+shape:Customers.12 sh:minCount 1 ;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Customers.PostalCode>;
+                   sh:severity sh:Warning;
+                   ttm:constraintId "Customers.12";
+                   ttm:constraintSource "ProfileUsuallyFilled";
+                   ttm:inferredFromData true.
+shape:Customers.13 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Customers.Country>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Customers.13";
+                   ttm:constraintSource "DeclaredType".
+shape:Customers.14 sh:minCount 1 ;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Customers.Country>;
+                   sh:severity sh:Warning;
+                   ttm:constraintId "Customers.14";
+                   ttm:constraintSource "ProfileUsuallyFilled";
+                   ttm:inferredFromData true.
+shape:Customers.15 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Customers.Phone>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Customers.15";
+                   ttm:constraintSource "DeclaredType".
+shape:Customers.16 sh:minCount 1 ;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Customers.Phone>;
+                   sh:severity sh:Warning;
+                   ttm:constraintId "Customers.16";
+                   ttm:constraintSource "ProfileUsuallyFilled";
+                   ttm:inferredFromData true.
+shape:Customers.17 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Customers.Fax>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Customers.17";
+                   ttm:constraintSource "DeclaredType".
+shape:Customers.18 sh:class skos:Concept;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Customers.hasCustomerType>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Customers.18";
+                   ttm:constraintSource "ForeignKey".
+shape:Employees a sh:NodeShape;
+                sh:property shape:Employees.01,
+                            shape:Employees.02,
+                            shape:Employees.03,
+                            shape:Employees.04,
+                            shape:Employees.05,
+                            shape:Employees.06,
+                            shape:Employees.07,
+                            shape:Employees.08,
+                            shape:Employees.09,
+                            shape:Employees.10,
+                            shape:Employees.11,
+                            shape:Employees.12,
+                            shape:Employees.13,
+                            shape:Employees.14,
+                            shape:Employees.15,
+                            shape:Employees.16,
+                            shape:Employees.17,
+                            shape:Employees.18,
+                            shape:Employees.19,
+                            shape:Employees.20,
+                            shape:Employees.21;
+                sh:targetClass <https://example.org/tables-to-meaning/northwind/Employees>.
+shape:Employees.01 sh:minCount 1 ;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Employees.EmployeeID>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Employees.01";
+                   ttm:constraintSource "NotNull".
+shape:Employees.02 sh:datatype xsd:integer;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Employees.EmployeeID>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Employees.02";
+                   ttm:constraintSource "DeclaredType".
+shape:Employees.03 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Employees.LastName>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Employees.03";
+                   ttm:constraintSource "DeclaredType".
+shape:Employees.04 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Employees.FirstName>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Employees.04";
+                   ttm:constraintSource "DeclaredType".
+shape:Employees.05 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Employees.Title>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Employees.05";
+                   ttm:constraintSource "DeclaredType".
+shape:Employees.06 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Employees.TitleOfCourtesy>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Employees.06";
+                   ttm:constraintSource "DeclaredType".
+shape:Employees.07 sh:datatype xsd:date;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Employees.BirthDate>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Employees.07";
+                   ttm:constraintSource "DeclaredType".
+shape:Employees.08 sh:datatype xsd:date;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Employees.HireDate>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Employees.08";
+                   ttm:constraintSource "DeclaredType".
+shape:Employees.09 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Employees.Address>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Employees.09";
+                   ttm:constraintSource "DeclaredType".
+shape:Employees.10 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Employees.City>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Employees.10";
+                   ttm:constraintSource "DeclaredType".
+shape:Employees.11 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Employees.Region>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Employees.11";
+                   ttm:constraintSource "DeclaredType".
+shape:Employees.12 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Employees.PostalCode>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Employees.12";
+                   ttm:constraintSource "DeclaredType".
+shape:Employees.13 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Employees.Country>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Employees.13";
+                   ttm:constraintSource "DeclaredType".
+shape:Employees.14 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Employees.HomePhone>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Employees.14";
+                   ttm:constraintSource "DeclaredType".
+shape:Employees.15 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Employees.Extension>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Employees.15";
+                   ttm:constraintSource "DeclaredType".
+shape:Employees.16 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Employees.Notes>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Employees.16";
+                   ttm:constraintSource "DeclaredType".
+shape:Employees.17 sh:datatype xsd:integer;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Employees.ReportsTo>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Employees.17";
+                   ttm:constraintSource "DeclaredType".
+shape:Employees.18 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Employees.PhotoPath>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Employees.18";
+                   ttm:constraintSource "DeclaredType".
+shape:Employees.19 sh:class <https://example.org/tables-to-meaning/northwind/Employees>;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Employees.reportsTo>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Employees.19";
+                   ttm:constraintSource "ForeignKey".
+shape:Employees.20 sh:maxCount 1 ;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Employees.reportsTo>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Employees.20";
+                   ttm:constraintSource "Functional".
+shape:Employees.21 sh:class <https://example.org/tables-to-meaning/northwind/Territories>;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Employees.covers>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Employees.21";
+                   ttm:constraintSource "ForeignKey".
+shape:OrderDetails a sh:NodeShape;
+                   sh:property shape:OrderDetails.01,
+                               shape:OrderDetails.02,
+                               shape:OrderDetails.03,
+                               shape:OrderDetails.04,
+                               shape:OrderDetails.05,
+                               shape:OrderDetails.06,
+                               shape:OrderDetails.07,
+                               shape:OrderDetails.08,
+                               shape:OrderDetails.09,
+                               shape:OrderDetails.10,
+                               shape:OrderDetails.11,
+                               shape:OrderDetails.12,
+                               shape:OrderDetails.13,
+                               shape:OrderDetails.14,
+                               shape:OrderDetails.15,
+                               shape:OrderDetails.16,
+                               shape:OrderDetails.17;
+                   sh:targetClass <https://example.org/tables-to-meaning/northwind/OrderDetails>.
+shape:OrderDetails.01 sh:minCount 1 ;
+                      sh:path <https://example.org/tables-to-meaning/northwind/OrderDetails.OrderID>;
+                      sh:severity sh:Violation;
+                      ttm:constraintId "OrderDetails.01";
+                      ttm:constraintSource "NotNull".
+shape:OrderDetails.02 sh:datatype xsd:integer;
+                      sh:path <https://example.org/tables-to-meaning/northwind/OrderDetails.OrderID>;
+                      sh:severity sh:Violation;
+                      ttm:constraintId "OrderDetails.02";
+                      ttm:constraintSource "DeclaredType".
+shape:OrderDetails.03 sh:minCount 1 ;
+                      sh:path <https://example.org/tables-to-meaning/northwind/OrderDetails.ProductID>;
+                      sh:severity sh:Violation;
+                      ttm:constraintId "OrderDetails.03";
+                      ttm:constraintSource "NotNull".
+shape:OrderDetails.04 sh:datatype xsd:integer;
+                      sh:path <https://example.org/tables-to-meaning/northwind/OrderDetails.ProductID>;
+                      sh:severity sh:Violation;
+                      ttm:constraintId "OrderDetails.04";
+                      ttm:constraintSource "DeclaredType".
+shape:OrderDetails.05 sh:minCount 1 ;
+                      sh:path <https://example.org/tables-to-meaning/northwind/OrderDetails.UnitPrice>;
+                      sh:severity sh:Violation;
+                      ttm:constraintId "OrderDetails.05";
+                      ttm:constraintSource "NotNull".
+shape:OrderDetails.06 sh:datatype xsd:decimal;
+                      sh:path <https://example.org/tables-to-meaning/northwind/OrderDetails.UnitPrice>;
+                      sh:severity sh:Violation;
+                      ttm:constraintId "OrderDetails.06";
+                      ttm:constraintSource "DeclaredType".
+shape:OrderDetails.07 sh:minInclusive 0 ;
+                      sh:path <https://example.org/tables-to-meaning/northwind/OrderDetails.UnitPrice>;
+                      sh:severity sh:Info;
+                      ttm:constraintId "OrderDetails.07";
+                      ttm:constraintSource "ProfileNonNegative";
+                      ttm:inferredFromData true.
+shape:OrderDetails.08 sh:minCount 1 ;
+                      sh:path <https://example.org/tables-to-meaning/northwind/OrderDetails.Quantity>;
+                      sh:severity sh:Violation;
+                      ttm:constraintId "OrderDetails.08";
+                      ttm:constraintSource "NotNull".
+shape:OrderDetails.09 sh:datatype xsd:integer;
+                      sh:path <https://example.org/tables-to-meaning/northwind/OrderDetails.Quantity>;
+                      sh:severity sh:Violation;
+                      ttm:constraintId "OrderDetails.09";
+                      ttm:constraintSource "DeclaredType".
+shape:OrderDetails.10 sh:minInclusive 0 ;
+                      sh:path <https://example.org/tables-to-meaning/northwind/OrderDetails.Quantity>;
+                      sh:severity sh:Info;
+                      ttm:constraintId "OrderDetails.10";
+                      ttm:constraintSource "ProfileNonNegative";
+                      ttm:inferredFromData true.
+shape:OrderDetails.11 sh:minCount 1 ;
+                      sh:path <https://example.org/tables-to-meaning/northwind/OrderDetails.Discount>;
+                      sh:severity sh:Violation;
+                      ttm:constraintId "OrderDetails.11";
+                      ttm:constraintSource "NotNull".
+shape:OrderDetails.12 sh:datatype xsd:double;
+                      sh:path <https://example.org/tables-to-meaning/northwind/OrderDetails.Discount>;
+                      sh:severity sh:Violation;
+                      ttm:constraintId "OrderDetails.12";
+                      ttm:constraintSource "DeclaredType".
+shape:OrderDetails.13 sh:minInclusive 0 ;
+                      sh:path <https://example.org/tables-to-meaning/northwind/OrderDetails.Discount>;
+                      sh:severity sh:Info;
+                      ttm:constraintId "OrderDetails.13";
+                      ttm:constraintSource "ProfileNonNegative";
+                      ttm:inferredFromData true.
+shape:OrderDetails.14 sh:class <https://example.org/tables-to-meaning/northwind/Orders>;
+                      sh:path <https://example.org/tables-to-meaning/northwind/OrderDetails.partOfOrder>;
+                      sh:severity sh:Violation;
+                      ttm:constraintId "OrderDetails.14";
+                      ttm:constraintSource "ForeignKey".
+shape:OrderDetails.15 sh:maxCount 1 ;
+                      sh:path <https://example.org/tables-to-meaning/northwind/OrderDetails.partOfOrder>;
+                      sh:severity sh:Violation;
+                      ttm:constraintId "OrderDetails.15";
+                      ttm:constraintSource "Functional".
+shape:OrderDetails.16 sh:class <https://example.org/tables-to-meaning/northwind/Products>;
+                      sh:path <https://example.org/tables-to-meaning/northwind/OrderDetails.forProduct>;
+                      sh:severity sh:Violation;
+                      ttm:constraintId "OrderDetails.16";
+                      ttm:constraintSource "ForeignKey".
+shape:OrderDetails.17 sh:maxCount 1 ;
+                      sh:path <https://example.org/tables-to-meaning/northwind/OrderDetails.forProduct>;
+                      sh:severity sh:Violation;
+                      ttm:constraintId "OrderDetails.17";
+                      ttm:constraintSource "Functional".
+shape:Orders a sh:NodeShape;
+             sh:property shape:Orders.01,
+                         shape:Orders.02,
+                         shape:Orders.03,
+                         shape:Orders.04,
+                         shape:Orders.05,
+                         shape:Orders.06,
+                         shape:Orders.07,
+                         shape:Orders.08,
+                         shape:Orders.09,
+                         shape:Orders.10,
+                         shape:Orders.11,
+                         shape:Orders.12,
+                         shape:Orders.13,
+                         shape:Orders.14,
+                         shape:Orders.15,
+                         shape:Orders.16,
+                         shape:Orders.17,
+                         shape:Orders.18,
+                         shape:Orders.19,
+                         shape:Orders.20,
+                         shape:Orders.21,
+                         shape:Orders.22,
+                         shape:Orders.23,
+                         shape:Orders.24;
+             sh:targetClass <https://example.org/tables-to-meaning/northwind/Orders>.
+shape:Orders.01 sh:minCount 1 ;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.OrderID>;
+                sh:severity sh:Violation;
+                ttm:constraintId "Orders.01";
+                ttm:constraintSource "NotNull".
+shape:Orders.02 sh:datatype xsd:integer;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.OrderID>;
+                sh:severity sh:Violation;
+                ttm:constraintId "Orders.02";
+                ttm:constraintSource "DeclaredType".
+shape:Orders.03 sh:datatype xsd:string;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.CustomerID>;
+                sh:severity sh:Violation;
+                ttm:constraintId "Orders.03";
+                ttm:constraintSource "DeclaredType".
+shape:Orders.04 sh:datatype xsd:integer;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.EmployeeID>;
+                sh:severity sh:Violation;
+                ttm:constraintId "Orders.04";
+                ttm:constraintSource "DeclaredType".
+shape:Orders.05 sh:datatype xsd:dateTime;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.OrderDate>;
+                sh:severity sh:Violation;
+                ttm:constraintId "Orders.05";
+                ttm:constraintSource "DeclaredType".
+shape:Orders.06 sh:datatype xsd:dateTime;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.RequiredDate>;
+                sh:severity sh:Violation;
+                ttm:constraintId "Orders.06";
+                ttm:constraintSource "DeclaredType".
+shape:Orders.07 sh:datatype xsd:dateTime;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.ShippedDate>;
+                sh:severity sh:Violation;
+                ttm:constraintId "Orders.07";
+                ttm:constraintSource "DeclaredType".
+shape:Orders.08 sh:minCount 1 ;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.ShippedDate>;
+                sh:severity sh:Warning;
+                ttm:constraintId "Orders.08";
+                ttm:constraintSource "ProfileUsuallyFilled";
+                ttm:inferredFromData true.
+shape:Orders.09 sh:datatype xsd:integer;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.ShipVia>;
+                sh:severity sh:Violation;
+                ttm:constraintId "Orders.09";
+                ttm:constraintSource "DeclaredType".
+shape:Orders.10 sh:datatype xsd:decimal;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.Freight>;
+                sh:severity sh:Violation;
+                ttm:constraintId "Orders.10";
+                ttm:constraintSource "DeclaredType".
+shape:Orders.11 sh:minInclusive 0 ;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.Freight>;
+                sh:severity sh:Info;
+                ttm:constraintId "Orders.11";
+                ttm:constraintSource "ProfileNonNegative";
+                ttm:inferredFromData true.
+shape:Orders.12 sh:datatype xsd:string;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.ShipName>;
+                sh:severity sh:Violation;
+                ttm:constraintId "Orders.12";
+                ttm:constraintSource "DeclaredType".
+shape:Orders.13 sh:datatype xsd:string;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.ShipAddress>;
+                sh:severity sh:Violation;
+                ttm:constraintId "Orders.13";
+                ttm:constraintSource "DeclaredType".
+shape:Orders.14 sh:datatype xsd:string;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.ShipCity>;
+                sh:severity sh:Violation;
+                ttm:constraintId "Orders.14";
+                ttm:constraintSource "DeclaredType".
+shape:Orders.15 sh:datatype xsd:string;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.ShipRegion>;
+                sh:severity sh:Violation;
+                ttm:constraintId "Orders.15";
+                ttm:constraintSource "DeclaredType".
+shape:Orders.16 sh:datatype xsd:string;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.ShipPostalCode>;
+                sh:severity sh:Violation;
+                ttm:constraintId "Orders.16";
+                ttm:constraintSource "DeclaredType".
+shape:Orders.17 sh:minCount 1 ;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.ShipPostalCode>;
+                sh:severity sh:Warning;
+                ttm:constraintId "Orders.17";
+                ttm:constraintSource "ProfileUsuallyFilled";
+                ttm:inferredFromData true.
+shape:Orders.18 sh:datatype xsd:string;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.ShipCountry>;
+                sh:severity sh:Violation;
+                ttm:constraintId "Orders.18";
+                ttm:constraintSource "DeclaredType".
+shape:Orders.19 sh:class <https://example.org/tables-to-meaning/northwind/Customers>;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.placedBy>;
+                sh:severity sh:Violation;
+                ttm:constraintId "Orders.19";
+                ttm:constraintSource "ForeignKey".
+shape:Orders.20 sh:maxCount 1 ;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.placedBy>;
+                sh:severity sh:Violation;
+                ttm:constraintId "Orders.20";
+                ttm:constraintSource "Functional".
+shape:Orders.21 sh:class <https://example.org/tables-to-meaning/northwind/Employees>;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.takenBy>;
+                sh:severity sh:Violation;
+                ttm:constraintId "Orders.21";
+                ttm:constraintSource "ForeignKey".
+shape:Orders.22 sh:maxCount 1 ;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.takenBy>;
+                sh:severity sh:Violation;
+                ttm:constraintId "Orders.22";
+                ttm:constraintSource "Functional".
+shape:Orders.23 sh:class <https://example.org/tables-to-meaning/northwind/Shippers>;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.shippedVia>;
+                sh:severity sh:Violation;
+                ttm:constraintId "Orders.23";
+                ttm:constraintSource "ForeignKey".
+shape:Orders.24 sh:maxCount 1 ;
+                sh:path <https://example.org/tables-to-meaning/northwind/Orders.shippedVia>;
+                sh:severity sh:Violation;
+                ttm:constraintId "Orders.24";
+                ttm:constraintSource "Functional".
+shape:Products a sh:NodeShape;
+               sh:property shape:Products.01,
+                           shape:Products.02,
+                           shape:Products.03,
+                           shape:Products.04,
+                           shape:Products.05,
+                           shape:Products.06,
+                           shape:Products.07,
+                           shape:Products.08,
+                           shape:Products.09,
+                           shape:Products.10,
+                           shape:Products.11,
+                           shape:Products.12,
+                           shape:Products.13,
+                           shape:Products.14,
+                           shape:Products.15,
+                           shape:Products.16,
+                           shape:Products.17,
+                           shape:Products.18,
+                           shape:Products.19,
+                           shape:Products.20,
+                           shape:Products.21;
+               sh:targetClass <https://example.org/tables-to-meaning/northwind/Products>.
+shape:Products.01 sh:minCount 1 ;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Products.ProductID>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Products.01";
+                  ttm:constraintSource "NotNull".
+shape:Products.02 sh:datatype xsd:integer;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Products.ProductID>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Products.02";
+                  ttm:constraintSource "DeclaredType".
+shape:Products.03 sh:minCount 1 ;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Products.ProductName>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Products.03";
+                  ttm:constraintSource "NotNull".
+shape:Products.04 sh:datatype xsd:string;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Products.ProductName>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Products.04";
+                  ttm:constraintSource "DeclaredType".
+shape:Products.05 sh:datatype xsd:integer;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Products.SupplierID>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Products.05";
+                  ttm:constraintSource "DeclaredType".
+shape:Products.06 sh:datatype xsd:integer;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Products.CategoryID>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Products.06";
+                  ttm:constraintSource "DeclaredType".
+shape:Products.07 sh:datatype xsd:string;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Products.QuantityPerUnit>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Products.07";
+                  ttm:constraintSource "DeclaredType".
+shape:Products.08 sh:datatype xsd:decimal;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Products.UnitPrice>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Products.08";
+                  ttm:constraintSource "DeclaredType".
+shape:Products.09 sh:minInclusive 0 ;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Products.UnitPrice>;
+                  sh:severity sh:Info;
+                  ttm:constraintId "Products.09";
+                  ttm:constraintSource "ProfileNonNegative";
+                  ttm:inferredFromData true.
+shape:Products.10 sh:datatype xsd:integer;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Products.UnitsInStock>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Products.10";
+                  ttm:constraintSource "DeclaredType".
+shape:Products.11 sh:minInclusive 0 ;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Products.UnitsInStock>;
+                  sh:severity sh:Info;
+                  ttm:constraintId "Products.11";
+                  ttm:constraintSource "ProfileNonNegative";
+                  ttm:inferredFromData true.
+shape:Products.12 sh:datatype xsd:integer;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Products.UnitsOnOrder>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Products.12";
+                  ttm:constraintSource "DeclaredType".
+shape:Products.13 sh:minInclusive 0 ;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Products.UnitsOnOrder>;
+                  sh:severity sh:Info;
+                  ttm:constraintId "Products.13";
+                  ttm:constraintSource "ProfileNonNegative";
+                  ttm:inferredFromData true.
+shape:Products.14 sh:datatype xsd:integer;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Products.ReorderLevel>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Products.14";
+                  ttm:constraintSource "DeclaredType".
+shape:Products.15 sh:minInclusive 0 ;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Products.ReorderLevel>;
+                  sh:severity sh:Info;
+                  ttm:constraintId "Products.15";
+                  ttm:constraintSource "ProfileNonNegative";
+                  ttm:inferredFromData true.
+shape:Products.16 sh:minCount 1 ;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Products.Discontinued>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Products.16";
+                  ttm:constraintSource "NotNull".
+shape:Products.17 sh:datatype xsd:string;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Products.Discontinued>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Products.17";
+                  ttm:constraintSource "DeclaredType".
+shape:Products.18 sh:class <https://example.org/tables-to-meaning/northwind/Categories>;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Products.inCategory>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Products.18";
+                  ttm:constraintSource "ForeignKey".
+shape:Products.19 sh:maxCount 1 ;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Products.inCategory>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Products.19";
+                  ttm:constraintSource "Functional".
+shape:Products.20 sh:class <https://example.org/tables-to-meaning/northwind/Suppliers>;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Products.suppliedBy>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Products.20";
+                  ttm:constraintSource "ForeignKey".
+shape:Products.21 sh:maxCount 1 ;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Products.suppliedBy>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Products.21";
+                  ttm:constraintSource "Functional".
+shape:Regions a sh:NodeShape;
+              sh:property shape:Regions.01,
+                          shape:Regions.02,
+                          shape:Regions.03,
+                          shape:Regions.04;
+              sh:targetSubjectsOf <https://example.org/tables-to-meaning/northwind/Regions.RegionID>.
+shape:Regions.01 sh:minCount 1 ;
+                 sh:path <https://example.org/tables-to-meaning/northwind/Regions.RegionID>;
+                 sh:severity sh:Violation;
+                 ttm:constraintId "Regions.01";
+                 ttm:constraintSource "NotNull".
+shape:Regions.02 sh:datatype xsd:integer;
+                 sh:path <https://example.org/tables-to-meaning/northwind/Regions.RegionID>;
+                 sh:severity sh:Violation;
+                 ttm:constraintId "Regions.02";
+                 ttm:constraintSource "DeclaredType".
+shape:Regions.03 sh:minCount 1 ;
+                 sh:path <https://example.org/tables-to-meaning/northwind/Regions.RegionDescription>;
+                 sh:severity sh:Violation;
+                 ttm:constraintId "Regions.03";
+                 ttm:constraintSource "NotNull".
+shape:Regions.04 sh:datatype xsd:string;
+                 sh:path <https://example.org/tables-to-meaning/northwind/Regions.RegionDescription>;
+                 sh:severity sh:Violation;
+                 ttm:constraintId "Regions.04";
+                 ttm:constraintSource "DeclaredType".
+shape:Shippers a sh:NodeShape;
+               sh:property shape:Shippers.01,
+                           shape:Shippers.02,
+                           shape:Shippers.03,
+                           shape:Shippers.04,
+                           shape:Shippers.05;
+               sh:targetClass <https://example.org/tables-to-meaning/northwind/Shippers>.
+shape:Shippers.01 sh:minCount 1 ;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Shippers.ShipperID>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Shippers.01";
+                  ttm:constraintSource "NotNull".
+shape:Shippers.02 sh:datatype xsd:integer;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Shippers.ShipperID>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Shippers.02";
+                  ttm:constraintSource "DeclaredType".
+shape:Shippers.03 sh:minCount 1 ;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Shippers.CompanyName>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Shippers.03";
+                  ttm:constraintSource "NotNull".
+shape:Shippers.04 sh:datatype xsd:string;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Shippers.CompanyName>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Shippers.04";
+                  ttm:constraintSource "DeclaredType".
+shape:Shippers.05 sh:datatype xsd:string;
+                  sh:path <https://example.org/tables-to-meaning/northwind/Shippers.Phone>;
+                  sh:severity sh:Violation;
+                  ttm:constraintId "Shippers.05";
+                  ttm:constraintSource "DeclaredType".
+shape:Suppliers a sh:NodeShape;
+                sh:property shape:Suppliers.01,
+                            shape:Suppliers.02,
+                            shape:Suppliers.03,
+                            shape:Suppliers.04,
+                            shape:Suppliers.05,
+                            shape:Suppliers.06,
+                            shape:Suppliers.07,
+                            shape:Suppliers.08,
+                            shape:Suppliers.09,
+                            shape:Suppliers.10,
+                            shape:Suppliers.11,
+                            shape:Suppliers.12,
+                            shape:Suppliers.13,
+                            shape:Suppliers.14;
+                sh:targetClass <https://example.org/tables-to-meaning/northwind/Suppliers>.
+shape:Suppliers.01 sh:minCount 1 ;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Suppliers.SupplierID>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Suppliers.01";
+                   ttm:constraintSource "NotNull".
+shape:Suppliers.02 sh:datatype xsd:integer;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Suppliers.SupplierID>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Suppliers.02";
+                   ttm:constraintSource "DeclaredType".
+shape:Suppliers.03 sh:minCount 1 ;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Suppliers.CompanyName>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Suppliers.03";
+                   ttm:constraintSource "NotNull".
+shape:Suppliers.04 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Suppliers.CompanyName>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Suppliers.04";
+                   ttm:constraintSource "DeclaredType".
+shape:Suppliers.05 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Suppliers.ContactName>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Suppliers.05";
+                   ttm:constraintSource "DeclaredType".
+shape:Suppliers.06 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Suppliers.ContactTitle>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Suppliers.06";
+                   ttm:constraintSource "DeclaredType".
+shape:Suppliers.07 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Suppliers.Address>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Suppliers.07";
+                   ttm:constraintSource "DeclaredType".
+shape:Suppliers.08 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Suppliers.City>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Suppliers.08";
+                   ttm:constraintSource "DeclaredType".
+shape:Suppliers.09 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Suppliers.Region>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Suppliers.09";
+                   ttm:constraintSource "DeclaredType".
+shape:Suppliers.10 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Suppliers.PostalCode>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Suppliers.10";
+                   ttm:constraintSource "DeclaredType".
+shape:Suppliers.11 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Suppliers.Country>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Suppliers.11";
+                   ttm:constraintSource "DeclaredType".
+shape:Suppliers.12 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Suppliers.Phone>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Suppliers.12";
+                   ttm:constraintSource "DeclaredType".
+shape:Suppliers.13 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Suppliers.Fax>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Suppliers.13";
+                   ttm:constraintSource "DeclaredType".
+shape:Suppliers.14 sh:datatype xsd:string;
+                   sh:path <https://example.org/tables-to-meaning/northwind/Suppliers.HomePage>;
+                   sh:severity sh:Violation;
+                   ttm:constraintId "Suppliers.14";
+                   ttm:constraintSource "DeclaredType".
+shape:Territories a sh:NodeShape;
+                  sh:property shape:Territories.01,
+                              shape:Territories.02,
+                              shape:Territories.03,
+                              shape:Territories.04,
+                              shape:Territories.05,
+                              shape:Territories.06,
+                              shape:Territories.07,
+                              shape:Territories.08;
+                  sh:targetClass <https://example.org/tables-to-meaning/northwind/Territories>.
+shape:Territories.01 sh:minCount 1 ;
+                     sh:path <https://example.org/tables-to-meaning/northwind/Territories.TerritoryID>;
+                     sh:severity sh:Violation;
+                     ttm:constraintId "Territories.01";
+                     ttm:constraintSource "NotNull".
+shape:Territories.02 sh:datatype xsd:string;
+                     sh:path <https://example.org/tables-to-meaning/northwind/Territories.TerritoryID>;
+                     sh:severity sh:Violation;
+                     ttm:constraintId "Territories.02";
+                     ttm:constraintSource "DeclaredType".
+shape:Territories.03 sh:minCount 1 ;
+                     sh:path <https://example.org/tables-to-meaning/northwind/Territories.TerritoryDescription>;
+                     sh:severity sh:Violation;
+                     ttm:constraintId "Territories.03";
+                     ttm:constraintSource "NotNull".
+shape:Territories.04 sh:datatype xsd:string;
+                     sh:path <https://example.org/tables-to-meaning/northwind/Territories.TerritoryDescription>;
+                     sh:severity sh:Violation;
+                     ttm:constraintId "Territories.04";
+                     ttm:constraintSource "DeclaredType".
+shape:Territories.05 sh:minCount 1 ;
+                     sh:path <https://example.org/tables-to-meaning/northwind/Territories.RegionID>;
+                     sh:severity sh:Violation;
+                     ttm:constraintId "Territories.05";
+                     ttm:constraintSource "NotNull".
+shape:Territories.06 sh:datatype xsd:integer;
+                     sh:path <https://example.org/tables-to-meaning/northwind/Territories.RegionID>;
+                     sh:severity sh:Violation;
+                     ttm:constraintId "Territories.06";
+                     ttm:constraintSource "DeclaredType".
+shape:Territories.07 sh:class skos:Concept;
+                     sh:path <https://example.org/tables-to-meaning/northwind/Territories.inRegion>;
+                     sh:severity sh:Violation;
+                     ttm:constraintId "Territories.07";
+                     ttm:constraintSource "ForeignKey".
+shape:Territories.08 sh:maxCount 1 ;
+                     sh:path <https://example.org/tables-to-meaning/northwind/Territories.inRegion>;
+                     sh:severity sh:Violation;
+                     ttm:constraintId "Territories.08";
+                     ttm:constraintSource "Functional".

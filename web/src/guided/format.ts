@@ -1,6 +1,6 @@
 import type { AssumptionNote, Characteristic, DecisionValue, FieldMatch, GuidedStep, MetricFormat } from '../api/guided';
-import type { TableRole } from '../api/types';
-import { t } from '../i18n';
+import type { Evidence, TableRole } from '../api/types';
+import { isMessageKey, t } from '../i18n';
 
 const roleKeys = {
   concept: 'role.concept',
@@ -116,4 +116,10 @@ export function sameProposal(left: DecisionValue, right: DecisionValue): boolean
 /** The model that produced an AI suggestion (recorded as the first evidence item). */
 export function servedModel(evidence: readonly { kind: string; description: string }[]): string {
   return evidence.find((item) => item.kind === 'llm-model')?.description ?? '';
+}
+
+/** The text of a piece of evidence: from the resources when it carries a reason code, else the server's text. */
+export function evidenceText(evidence: Evidence): string {
+  const key = evidence.code ? `reason.${evidence.code}` : null;
+  return key && isMessageKey(key) ? t(key, evidence.parameters ?? {}) : evidence.description;
 }

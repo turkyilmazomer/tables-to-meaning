@@ -1,4 +1,4 @@
-import type { DecisionChange, ConceptLink, QueryPath, ResultValue } from '../api/query';
+import type { DecisionChange, ConceptLink, PathStep, QueryPath, ResultValue } from '../api/query';
 import type { GuidedStep } from '../api/guided';
 import type { Ontology } from '../api/types';
 
@@ -30,17 +30,22 @@ export function highlightPhrases(question: string, links: ConceptLink[]): { text
   return parts;
 }
 
-/** A path as words: "Invoice Line → forTrack → Track → hasGenre → Genre" (backwards steps marked). */
-export function pathText(ontology: Ontology | null, path: QueryPath): string {
+/** A path as words: "Invoice Line → forTrack → Track → hasGenre → Genre" (backwards steps marked); another of its alternatives with steps. */
+export function pathText(ontology: Ontology | null, path: QueryPath, steps: PathStep[] = path.steps): string {
   const label = (classId: string) => ontology?.classes.find((candidate) => candidate.id === classId)?.label ?? classId;
   const property = (propertyId: string) => ontology?.objectProperties.find((candidate) => candidate.id === propertyId)?.label ?? propertyId;
-  return path.steps.reduce(
+  return steps.reduce(
     (text, step) => `${text} → ${step.forward ? '' : '↩ '}${property(step.propertyId)} → ${label(step.toClassId)}`,
     label(path.fromClassId),
   );
 }
 
-/** Classes and graph edge ids on the paths of a trace (for highlighting the ontology graph). */
+/** The paths to show for one planned path: the one the query used when known, otherwise every listed alternative. */
+export function pathCandidates(path: QueryPath): PathStep[][] {
+  return path.resolved || !path.alternatives?.length ? [path.steps] : path.alternatives;
+}
+
+/** Classes and graph edge ids on the paths of a trace (for highlighting the ontology graph); every alternative while the used one is unknown. */
 export function pathHighlights(paths: QueryPath[]): {
   nodeIds: string[];
   edgeIds: string[];
@@ -49,7 +54,7 @@ export function pathHighlights(paths: QueryPath[]): {
   const edges = new Set<string>();
   for (const path of paths) {
     nodes.add(path.fromClassId);
-    for (const step of path.steps) {
+    for (const step of pathCandidates(path).flat()) {
       nodes.add(step.toClassId);
       edges.add(`edge:${step.propertyId}`);
     }

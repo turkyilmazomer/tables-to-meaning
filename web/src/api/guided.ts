@@ -1,7 +1,7 @@
 import { ApiError } from './client';
 import type { Provenance, TableRole } from './types';
 
-/** Guided flow DTOs (see OntologyPlayground.Application/Guided/GuidedViews.cs). */
+/** Guided flow DTOs (see TablesToMeaning.Application/Guided/GuidedViews.cs). */
 
 export const guidedSteps = [
   'classifyTables',

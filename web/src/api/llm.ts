@@ -1,6 +1,6 @@
 import { ApiError } from './client';
 
-/** AI suggestion DTOs (see OntologyPlayground.Api/Contracts/LlmContracts.cs). */
+/** AI suggestion DTOs (see TablesToMeaning.Api/Contracts/LlmContracts.cs). */
 
 export type DataPolicy = 'full' | 'schemaOnly';
 

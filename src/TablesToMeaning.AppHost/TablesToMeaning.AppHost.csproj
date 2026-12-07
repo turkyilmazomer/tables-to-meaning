@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>TablesToMeaning.AppHost</RootNamespace>
+    <UserSecretsId>4f0d6c3e-8f1b-4a52-9b8e-2b6f3e1c7a10</UserSecretsId>
+    <!-- Dev-only orchestrator: no public API surface, XML doc comments not required. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" />
+    <PackageReference Include="Aspire.Hosting.JavaScript" />
+  </ItemGroup>
+</Project>

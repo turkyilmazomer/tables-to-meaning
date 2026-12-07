@@ -18,7 +18,7 @@ Only `src/create.sql` (original data size: 830 orders, 2,155 order lines). The u
 ## Rebuilding
 
 ```bash
-dotnet run --project tools/OntologyPlayground.SampleBuilder -- build-northwind
+dotnet run --project tools/TablesToMeaning.SampleBuilder -- build-northwind
 ```
 
 The builder verifies the pinned checksum of `create.sql` before executing it, splits it into statements with SQLite's `sqlite3_complete`, loads it with foreign-key enforcement off (the script's own `PRAGMA foreign_keys=off` has no effect inside a transaction), asserts the expected table and row counts, runs `VACUUM`, and verifies the output checksum. The build is byte-for-byte reproducible.

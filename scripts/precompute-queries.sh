@@ -2,7 +2,7 @@
 # Runs the M5 query precompute for the bundled samples (aero, chinook, northwind) with claude-sonnet-5-5, once per
 # question and condition. Each run answers every question of questions.json with the ontology and schema-only and
 # writes precomputed/queries.json (shown by the Explore path) and precomputed/evaluation/queries.claude-sonnet-5-5.json.
-# Estimated cost: about $0.70-0.76 per sample, about $2.20 in total (the estimate errs high).
+# Estimated cost (prompt m5-v3, rounds 1 and 2): about $0.94-0.99 per sample, about $2.90 in total (the estimate errs high).
 #
 # Usage (from any directory, in a shell where ANTHROPIC_API_KEY is exported):
 #   scripts/precompute-queries.sh
@@ -16,9 +16,9 @@
 #
 # Each run passes --max-cost: precompute-queries estimates the cost first and refuses to start above it, and stops
 # when the actual cost passes it. The estimate without calling the model:
-#   dotnet run --project tools/OntologyPlayground.SampleBuilder -- precompute-queries --sample aero --dry-run
+#   dotnet run --project tools/TablesToMeaning.SampleBuilder -- precompute-queries --sample aero --dry-run
 # Afterwards, write the ablation table (reads files only):
-#   dotnet run --project tools/OntologyPlayground.SampleBuilder -- evaluate-queries
+#   dotnet run --project tools/TablesToMeaning.SampleBuilder -- evaluate-queries
 
 set -euo pipefail
 export LC_ALL=C   # decimal points in printf/awk, whatever the shell's locale
@@ -31,7 +31,7 @@ fi
 budget="${BUDGET_USD:-5}"
 force="${FORCE:-0}"
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-project="$repo/tools/OntologyPlayground.SampleBuilder"
+project="$repo/tools/TablesToMeaning.SampleBuilder"
 sonnet="claude-sonnet-5-5"
 
 # sample  model  repeats  max-cost-usd

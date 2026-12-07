@@ -1,9 +1,9 @@
-namespace OntologyPlayground.Tests.Shared;
+namespace TablesToMeaning.Tests.Shared;
 
-/// <summary>Locates the repository root (the folder containing OntologyPlayground.slnx) from the test output folder.</summary>
+/// <summary>Locates the repository root (the folder containing TablesToMeaning.slnx) from the test output folder.</summary>
 internal static class RepositoryPaths
 {
-    private const string SolutionFileName = "OntologyPlayground.slnx";
+    private const string SolutionFileName = "TablesToMeaning.slnx";
 
     public static string Root { get; } = FindRoot();
 

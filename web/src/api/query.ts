@@ -1,6 +1,6 @@
 import { base, send, type DecisionValue, type GuidedStep, type ImpactMark } from './guided';
 
-/** Step 5 and 6 DTOs (see OntologyPlayground.Application/Querying). */
+/** Step 5 and 6 DTOs (see TablesToMeaning.Application/Querying). */
 
 export type QueryCondition = 'ontology' | 'schemaOnly';
 export type LinkKind = 'concept' | 'attribute' | 'relationship' | 'metric' | 'valueClass' | 'value';
@@ -25,8 +25,13 @@ export interface PathStep {
 export interface QueryPath {
   fromClassId: string;
   toClassId: string;
+  /** The path the query used when known (resolved), otherwise the first of the equally short ones. */
   steps: PathStep[];
   count: number;
+  /** Every equally short path (at most four) when count is more than 1; absent in traces made before they were listed. */
+  alternatives?: PathStep[][] | null;
+  /** The query's tables showed which alternative it used. */
+  resolved?: boolean;
 }
 
 export interface QueryAttempt {

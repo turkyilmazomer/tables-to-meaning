@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import type { QueryRows, QueryTrace, TraceView } from '../api/query';
+import type { QueryPath, QueryRows, QueryTrace, TraceView } from '../api/query';
 import type { Ontology } from '../api/types';
 import { t } from '../i18n';
 import { diffSql, type DiffToken } from '../guided/sqlDiff';
-import { formatValue, highlightPhrases, pathText } from '../guided/queryFormat';
+import { formatValue, highlightPhrases, pathCandidates, pathText } from '../guided/queryFormat';
 
 /** The four stages of a trace: concepts, path, query, result. */
 export const traceStages = 4;
@@ -186,8 +186,7 @@ export function TraceStages({ view, ontology, stage }: TraceStagesProps) {
           <ul className="trace__paths">
             {trace.paths.map((path) => (
               <li key={`${path.fromClassId}->${path.toClassId}`}>
-                {path.count === 0 ? `${path.fromClassId} · ${path.toClassId}: ${t('query.unreachable')}` : pathText(ontology, path)}
-                {path.count > 1 && <span className="facts__meta"> ({t('query.ambiguous', { count: path.count })})</span>}
+                <PathLine path={path} ontology={ontology} />
               </li>
             ))}
           </ul>
@@ -269,5 +268,39 @@ export function Comparison({ left, right, leftTitle, rightTitle }: ComparisonPro
         ))}
       </div>
     </section>
+  );
+}
+
+/** One planned path: the path the query used, or every equally short alternative when the query does not show which. */
+function PathLine({ path, ontology }: { path: QueryPath; ontology: Ontology | null }) {
+  if (path.count === 0) return <>{`${path.fromClassId} · ${path.toClassId}: ${t('query.unreachable')}`}</>;
+  if (path.count === 1) return <>{pathText(ontology, path)}</>;
+  if (!path.alternatives?.length) {
+    return (
+      <>
+        {pathText(ontology, path)}
+        <span className="facts__meta"> ({t('query.ambiguous', { count: path.count })})</span>
+      </>
+    );
+  }
+
+  if (path.resolved) {
+    return (
+      <>
+        {pathText(ontology, path)}
+        <span className="facts__meta"> ({t('query.ambiguousUsed', { count: path.count })})</span>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <span className="facts__meta">{t('query.ambiguousUnknown', { count: path.count })}</span>
+      <ol className="trace__alternatives">
+        {pathCandidates(path).map((steps) => (
+          <li key={steps.map((step) => step.propertyId).join('/')}>{pathText(ontology, path, steps)}</li>
+        ))}
+      </ol>
+    </>
   );
 }

@@ -1,6 +1,6 @@
 # AI providers
 
-Ontology Playground works without any AI provider. The bundled samples ship with precomputed suggestions
+Tables to Meaning works without any AI provider. The bundled samples ship with precomputed suggestions
 (`samples/<id>/precomputed/`), so the Explore path never calls a model. A provider is only needed to generate
 suggestions for a session yourself (the "Generate AI suggestions" button) or to precompute sample suggestions.
 
@@ -20,7 +20,7 @@ references, the tables that reference it, connected tables, and the names and ke
 
 ## Configuration
 
-Settings live in the `Llm` section of `src/OntologyPlayground.Api/appsettings.json` and can be overridden with
+Settings live in the `Llm` section of `src/TablesToMeaning.Api/appsettings.json` and can be overridden with
 environment variables (`Llm__Provider`, `Llm__Model`, and so on).
 
 | Setting | Default | Meaning |
@@ -40,7 +40,7 @@ With `Provider: None`, users can still paste their own Claude API key in the app
 ```bash
 ant auth login            # or: export ANTHROPIC_API_KEY=...
 export Llm__Provider=Anthropic
-dotnet run --project src/OntologyPlayground.AppHost
+dotnet run --project src/TablesToMeaning.AppHost
 ```
 
 Requests use structured JSON output, the configured effort and server-side fallback. If the requested model is
@@ -63,7 +63,7 @@ ollama pull qwen3:8b
 export Llm__Provider=Ollama
 export Llm__Model=qwen3:8b
 # export Llm__Endpoint=http://localhost:11434   # the default
-dotnet run --project src/OntologyPlayground.AppHost
+dotnet run --project src/TablesToMeaning.AppHost
 ```
 
 With Docker Compose the API runs in a container, so point it at the host:
@@ -93,7 +93,7 @@ changes; the app ignores stale files.
 ```bash
 export ANTHROPIC_API_KEY=...      # in your own terminal
 scripts/precompute-all.sh         # all nine runs: Opus full and schema-only, Sonnet full, for every sample
-dotnet run --project tools/OntologyPlayground.SampleBuilder -- evaluate
+dotnet run --project tools/TablesToMeaning.SampleBuilder -- evaluate
 ```
 
 `scripts/precompute-all.sh` stops at once when `ANTHROPIC_API_KEY` is not set, passes `--max-cost` to every run,
@@ -102,9 +102,9 @@ prints the actual cost after each run, refuses to start a run that could take th
 
 ```bash
 ant auth login            # or: export ANTHROPIC_API_KEY=...
-dotnet run --project tools/OntologyPlayground.SampleBuilder -- precompute --sample aero --data-policy full
-dotnet run --project tools/OntologyPlayground.SampleBuilder -- precompute --sample aero --data-policy schema-only
-dotnet run --project tools/OntologyPlayground.SampleBuilder -- precompute --sample aero --model claude-sonnet-5-5   # evaluation only
+dotnet run --project tools/TablesToMeaning.SampleBuilder -- precompute --sample aero --data-policy full
+dotnet run --project tools/TablesToMeaning.SampleBuilder -- precompute --sample aero --data-policy schema-only
+dotnet run --project tools/TablesToMeaning.SampleBuilder -- precompute --sample aero --model claude-sonnet-5-5   # evaluation only
 ```
 
 `precompute` prints a cost estimate first and stops if it is above `--max-cost` (default 5 USD).
@@ -112,7 +112,7 @@ dotnet run --project tools/OntologyPlayground.SampleBuilder -- precompute --samp
 The local-model functional check in `docs/evaluation.md` comes from Ollama and costs nothing:
 
 ```bash
-dotnet run --project tools/OntologyPlayground.SampleBuilder -- precompute --sample aero --provider ollama --model qwen3:8b
+dotnet run --project tools/TablesToMeaning.SampleBuilder -- precompute --sample aero --provider ollama --model qwen3:8b
 ```
 
 It is stored as `precomputed/evaluation/llm-full.local.json`; the model that answered is recorded inside the file.

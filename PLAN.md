@@ -1,4 +1,4 @@
-# Ontology Playground — Uygulama Planı (Claude Code için)
+# Tables to Meaning — Uygulama Planı (Claude Code için)
 
 > Bu dosyayı repo köküne koy. Claude Code'a ilk mesaj olarak şunu ver:
 > **"PLAN.md'yi baştan sona oku. 'Çalışma kuralları' bölümüne uy. M0 ile başla; M0 bitince dur ve onayımı bekle."**
@@ -7,7 +7,7 @@
 
 ## 1. Ürün özeti
 
-Ontology Playground, bir SQL veritabanından **ontolojinin nasıl kurulduğunu ve bir AI ajanı tarafından nasıl kullanıldığını** adım adım, yaparak öğreten açık kaynak bir web uygulamasıdır.
+Tables to Meaning, bir SQL veritabanından **ontolojinin nasıl kurulduğunu ve bir AI ajanı tarafından nasıl kullanıldığını** adım adım, yaparak öğreten açık kaynak bir web uygulamasıdır.
 
 Kullanıcı iki yoldan birini seçer:
 
@@ -27,7 +27,7 @@ Her iki yol da aynı altı adımdan geçer. Her adımda önce kullanıcı karar 
 | 5 | Ask questions | Ajan soruyu ontolojiyle cevaplar; aynı soru ontolojisiz de sorulur (ablation) | Ontolojinin değeri |
 | 6 | Break it | Kullanıcı bilerek yanlış bir tanım onaylar, cevabın bozulduğunu görür | Neden insan onayı gerekir |
 
-Ayrıca **Auto mode**: tüm adımları önerilerle tek tıkla kurar (rehberli akışın kısayolu).
+Ayrıca **Auto mode**: adım 1–4'ü tek tıkla kurar (rehberli akışın kısayolu). Explore'da walkthrough'un cevaplarını, Build'de önerileri uygular (M6'da değişti: hazır cevaplar walkthrough ontolojisiyle hazırlandığı için Explore'da öneriler onları "stale" gösteriyordu).
 
 ### Kapsam dışı (MVP)
 SQL dump yükleme, canlı DB bağlantısı, kullanıcı hesapları, tam ontoloji editörü, OWL DL reasoning, AdventureWorks/WWI, NVIDIA Auto Ontology entegrasyonu (v0.2), Ossie export (v0.2), MCP export (v0.2), NL→SPARQL (v0.2).
@@ -74,27 +74,27 @@ SQL dump yükleme, canlı DB bağlantısı, kullanıcı hesapları, tam ontoloji
 ## 4. Çözüm yapısı
 
 ```text
-ontology-playground/
+tables-to-meaning/
 ├─ src/
-│  ├─ OntologyPlayground.Domain/                # Saf model, iş kuralları
-│  ├─ OntologyPlayground.Application/           # Use case'ler, pipeline, rehberli akış, port arayüzleri
-│  ├─ OntologyPlayground.Infrastructure/        # SQLite, LLM, session dosya deposu, SQL guard
-│  ├─ OntologyPlayground.Infrastructure.Semantics/  # dotNetRDF: mapping, R2RML, SHACL, reasoner, export
-│  ├─ OntologyPlayground.Api/                   # Endpoint'ler, SSE, rate limit, statik web
-│  ├─ OntologyPlayground.AppHost/               # Aspire
-│  └─ OntologyPlayground.ServiceDefaults/
+│  ├─ TablesToMeaning.Domain/                # Saf model, iş kuralları
+│  ├─ TablesToMeaning.Application/           # Use case'ler, pipeline, rehberli akış, port arayüzleri
+│  ├─ TablesToMeaning.Infrastructure/        # SQLite, LLM, session dosya deposu, SQL guard
+│  ├─ TablesToMeaning.Infrastructure.Semantics/  # dotNetRDF: mapping, R2RML, SHACL, reasoner, export
+│  ├─ TablesToMeaning.Api/                   # Endpoint'ler, SSE, rate limit, statik web
+│  ├─ TablesToMeaning.AppHost/               # Aspire
+│  └─ TablesToMeaning.ServiceDefaults/
 ├─ web/                                         # React + Vite + TS
 ├─ samples/
 │  ├─ northwind/  (db.sqlite, walkthrough.json, questions.json, precomputed/)
 │  ├─ chinook/    (aynı yapı)
 │  └─ aero/       (aynı yapı; db seed aracıyla üretilir)
 ├─ tools/
-│  └─ OntologyPlayground.SampleBuilder/         # Aero DB seed + precomputed çıktı üretimi (CLI)
+│  └─ TablesToMeaning.SampleBuilder/         # Aero DB seed + precomputed çıktı üretimi (CLI)
 ├─ tests/
-│  ├─ OntologyPlayground.Domain.Tests/
-│  ├─ OntologyPlayground.Application.Tests/
-│  ├─ OntologyPlayground.Infrastructure.Tests/
-│  └─ OntologyPlayground.Api.IntegrationTests/
+│  ├─ TablesToMeaning.Domain.Tests/
+│  ├─ TablesToMeaning.Application.Tests/
+│  ├─ TablesToMeaning.Infrastructure.Tests/
+│  └─ TablesToMeaning.Api.IntegrationTests/
 ├─ Directory.Build.props   # Nullable, TreatWarningsAsErrors, analyzers
 ├─ Directory.Packages.props # Central package management
 ├─ .editorconfig
@@ -182,7 +182,7 @@ Walkthrough içerikleri M2'de taslak olarak yazılır; ben (Ömer) gözden geçi
 
 ### M1 — Şema, profil ve Direct Mapping (Explore'un temeli)
 - `samples/northwind` ve `samples/chinook` SQLite dosyalarını ekle (kaynak ve lisansı README'ye yaz; bulamazsan sor).
-- Ingest: `Mode=ReadOnly`, `immutable=1`, `PRAGMA integrity_check`, limitler (20 MB, 100 tablo).
+- Ingest: `Mode=ReadOnly`, `immutable=1`, `PRAGMA integrity_check`, limitler (20 MB, 100 tablo; M6'da 2.000.000 satır eklendi).
 - `ISchemaReader` (sqlite_schema, pragma_table_info, pragma_foreign_key_list, pragma_index_list).
 - `IProfiler`: null oranı, ayrık sayı, min/max, top 5 değer, değer deseni (email, date, ISO country, 3-letter code, numeric id).
 - `IForeignKeyInferrer`: isim eşleşmesi + değer kapsama (≥ %95). Çıkarılan FK'ler `Inferred`.
@@ -253,35 +253,50 @@ Walkthrough içerikleri M2'de taslak olarak yazılır; ben (Ömer) gözden geçi
 
 ---
 
-## 7. API taslağı
+## 7. API (M6 sonunda gerçekleşen)
+
+Tüm yollar `/api` altında. Oran sınırları: oturum oluşturma 5/dk, sorgu ve Break it 20/dk (istemci adresi başına).
 
 | Method | Path | Açıklama |
 |--------|------|----------|
 | GET | `/api/samples` | Örnek veritabanları |
-| POST | `/api/sessions` | `{ sampleId }` veya multipart SQLite → session |
+| POST | `/api/sessions` | `{ sampleId }` → session (202) |
+| POST | `/api/sessions/upload` | multipart `file` (SQLite) → session + tahmini üçlü sayısı, `willTruncate` (202); limit aşımı 400/413 |
+| GET | `/api/sessions/{id}` | Session özeti: pipeline durumu, adımlar |
 | GET | `/api/sessions/{id}/events` | SSE pipeline olayları |
 | GET | `/api/sessions/{id}/schema` | Şema + profil |
 | GET | `/api/sessions/{id}/ontology` | OntologyModel (graph için JSON) |
 | GET | `/api/sessions/{id}/steps/{step}` | Adım öğeleri |
 | POST | `/api/sessions/{id}/steps/{step}/decisions` | Karar gönder |
-| GET | `/api/sessions/{id}/steps/{step}/suggestions/{targetId}` | Öneriyi göster |
+| POST | `/api/sessions/{id}/steps/{step}/suggestions/{targetId}` | Öneriyi göster |
+| POST | `/api/sessions/{id}/steps/{step}/complete` | Adımı tamamla |
+| GET | `/api/sessions/{id}/llm`, `/llm/preview` · POST `/llm/suggestions` | AI durumu, gönderilecekler önizlemesi, AI önerileri |
 | POST | `/api/sessions/{id}/auto` | Auto mode |
+| POST | `/api/sessions/{id}/metrics/check`, `/metrics` | Metrik doğrula / ekle |
+| GET | `/api/sessions/{id}/knowledge-graph` | Bilgi grafı durumu ve aşamaları |
 | GET | `/api/sessions/{id}/inferences/{tripleId}/why` | Çıkarım açıklaması |
+| GET | `/api/sessions/{id}/instances/{classId}` | Örnek düğümler |
+| GET | `/api/sessions/{id}/artifacts/{name}` | Turtle, R2RML, SHACL raporu |
 | GET | `/api/sessions/{id}/quality` | SHACL raporu |
-| POST | `/api/sessions/{id}/query` | `{ question, ablation }` → QueryTrace |
-| GET | `/api/sessions/{id}/export?format=ttl` | Export |
+| GET | `/api/sessions/{id}/questions` | Hazır sorular, senaryolar |
+| POST | `/api/sessions/{id}/query` | `{ questionId \| question, ablation }` → iz |
+| POST | `/api/sessions/{id}/break` | Break it |
+| POST | `/api/sessions/{id}/steps/{step}/marks/{targetId}/dismiss` | İşaretli kararı olduğu gibi tut |
+| GET | `/api/sessions/{id}/export?artifact=ontology\|mapping\|shapes&format=turtle\|rdfXml\|jsonLd&baseIri=&provenance=` | Export |
 
 ---
 
 ## 8. Güvenlik kontrol listesi
 
-- [ ] Yüklenen dosya read-only + immutable açılır, integrity check yapılır.
-- [ ] Boyut, tablo, satır, üçlü limitleri.
-- [ ] SQL yalnızca authorizer + timeout + row limit ile çalışır.
-- [ ] Session'lar arası paylaşılan veri yok; 24 saat TTL.
-- [ ] BYO key loglanmaz, diske yazılmaz.
-- [ ] Prompt'ta veri blokları etiketli; LLM çıktısı yalnızca şema doğrulamasından geçerse kabul.
-- [ ] Rate limiting ve kota.
+- [x] Yüklenen dosya read-only + immutable açılır, integrity check yapılır; sanal tablolar reddedilir. (`SqliteDatabaseIngestorTests`, `UploadEndpointTests`)
+- [x] Boyut (20 MB), tablo (100), satır (2.000.000), üçlü (200.000) limitleri; üçlü tahmini limiti aşarsa yükleme anında uyarı. (`SqliteDatabaseIngestorTests`, `UploadEndpointTests`, `KnowledgeGraphServiceTests`)
+- [x] SQL yalnızca authorizer + timeout + row limit ile çalışır; tek ifade; özyineleme bellek sınırı. (`SqlGuardTests`)
+- [x] Session'lar arası paylaşılan veri yok (yalnızca örneklerin bilgi grafı cache'i, dosya kopyasıyla); 24 saat TTL. (`FileSessionStoreTests`, `FileKnowledgeGraphCacheTests`, `KnowledgeGraphServiceTests`: yüklemeler cache'lenmez)
+- [x] BYO key loglanmaz, diske yazılmaz. (`SecurityTests.Logs_never_contain_a_key_the_user_brings`)
+- [x] Prompt'ta veri blokları etiketli; LLM çıktısı yalnızca şema doğrulamasından geçerse kabul. (M3/M5 testleri)
+- [x] Rate limiting ve kota; istemci adresi yalnızca güvenilen proxy'den (Railway: `X-Real-IP`, deploy sonrası sahtecilik kontrolü). (`SecurityTests`, [docs/operations.md](docs/operations.md#hosting-on-railway))
+- [x] Güvenlik başlıkları: CSP (`unsafe-inline` yok; Cytoscape'in tek stil etiketi hash'le), frame-ancestors none, nosniff, no-referrer. (`SecurityTests`)
+- [x] Container non-root; Compose'da read-only kök, cap_drop ALL, no-new-privileges (Railway'de bu `docker run` seçenekleri yok; yalnızca non-root geçerli). ([docs/operations.md](docs/operations.md))
 
 ---
 
@@ -302,5 +317,5 @@ Walkthrough içerikleri M2'de taslak olarak yazılır; ben (Ömer) gözden geçi
 | Varsayılan LLM sağlayıcısı | OpenAI uyumlu endpoint, model ayardan; local dev için Ollama |
 | Enum tablolar | OWL alt sınıf yerine SKOS concept scheme |
 | Materyalizasyon limiti | 200.000 üçlü |
-| Base IRI / domain | `https://example.org/ontology-playground/` (kişisel .dev domain netleşince değişecek) |
-| Proje adı | "Ontology Playground" — M6 öncesi çakışma taraması |
+| Base IRI / domain | `https://example.org/tables-to-meaning/`; domain alınmıyor, demo Railway'in `*.up.railway.app` adresinde. Sözlük: `ttm:` = `https://example.org/tables-to-meaning/vocab#`. Domain gerekirse `Ontology__BaseIri` ile değişir. |
+| Proje adı | M6 taraması (7 Aralık 2026): Microsoft'un aynı adlı açık kaynak projesi var (microsoft.github.io/Ontology-Playground, MIT). Alan farklı: o, Fabric IQ için statik bir öğrenme aracı (katalog, şablonlar, görsel editör; NL sorgu ontoloji varlıklarına eşlenir, SQL'den ontoloji çıkarmaz). README'de fark yazıldı, araç tamamlayıcı kaynak olarak anıldı. Aynı ad karışıklık yaratacağı için ad değişecek; adayların taraması sonrası kullanıcı seçecek, Railway ad seçilince. **Seçilen ad (7 Aralık 2026): Tables to Meaning**, alt başlık "Build an ontology from your own database and see how an AI agent uses it.", slug `tables-to-meaning`. Aday taraması: DataToOntology ve Tables to Meaning çakışmasız; Groundwork, Schema Lens, OntoForge, Ontoloom, SchemaSense, Tablewise çakışmalı. |

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>TablesToMeaning.Infrastructure.Semantics</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="dotNetRdf.Core" />
+    <PackageReference Include="dotNetRdf.Shacl" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Readable SPARQL definitions of the reasoning rules: shown in "Why?" and checked against the C# engine in tests. -->
+    <EmbeddedResource Include="Rules\*.rq" LogicalName="Rules.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="TablesToMeaning.Infrastructure.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TablesToMeaning.Application\TablesToMeaning.Application.csproj" />
+    <ProjectReference Include="..\TablesToMeaning.Domain\TablesToMeaning.Domain.csproj" />
+  </ItemGroup>
+</Project>

@@ -24,7 +24,7 @@ const preview: LlmPreview = {
 
 function renderPanel(status: LlmStatus, overrides: Partial<Parameters<typeof AiPanel>[0]> = {}) {
   const props = {
-    status, preview: null, progress: null, busy: false, error: null, autoAvailable: true,
+    status, preview: null, progress: null, busy: false, error: null, autoAvailable: true, walkthrough: false,
     onPreview: vi.fn(), onClosePreview: vi.fn(), onGenerate: vi.fn(), onAuto: vi.fn(), ...overrides,
   };
   render(<AiPanel {...props} />);
@@ -32,6 +32,16 @@ function renderPanel(status: LlmStatus, overrides: Partial<Parameters<typeof AiP
 }
 
 describe('AiPanel', () => {
+  it('says what Auto mode applies: the walkthrough in Explore, the suggestions in Build', () => {
+    const { unmount } = render(
+      <AiPanel status={precomputed} preview={null} progress={null} busy={false} error={null} autoAvailable walkthrough onPreview={vi.fn()} onClosePreview={vi.fn()} onGenerate={vi.fn()} onAuto={vi.fn()} />,
+    );
+    expect(screen.getByText(/^Apply the walkthrough's answers/)).toBeInTheDocument();
+    unmount();
+    renderPanel(precomputed);
+    expect(screen.getByText(/^Apply suggestions/)).toBeInTheDocument();
+  });
+
   it('shows who produced the suggestions, including fallback models, and locks generation after step 1', () => {
     renderPanel(precomputed);
 

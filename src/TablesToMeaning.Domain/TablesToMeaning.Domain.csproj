@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Pure model: no project references and no runtime package dependencies. -->
+  <PropertyGroup>
+    <RootNamespace>TablesToMeaning.Domain</RootNamespace>
+  </PropertyGroup>
+</Project>

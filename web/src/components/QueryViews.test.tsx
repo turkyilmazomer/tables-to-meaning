@@ -157,6 +157,21 @@ describe('AnswerCard', () => {
     expect(screen.getByText('Track · Employee: not connected')).toBeInTheDocument();
     expect(screen.getByText(/Only the first 1 rows are shown/)).toBeInTheDocument();
   });
+
+  it('shows the path the query used, or every alternative when its tables do not tell', () => {
+    const hasGenre = { propertyId: 'Track.hasGenre', fromClassId: 'Track', toClassId: 'Genre', forward: true };
+    const alsoGenre = { propertyId: 'Track.alsoGenre', fromClassId: 'Track', toClassId: 'Genre', forward: true };
+    const ambiguous = { fromClassId: 'Track', toClassId: 'Genre', count: 2, steps: [alsoGenre], alternatives: [[hasGenre], [alsoGenre]] };
+    const { rerender } = render(
+      <TraceStages view={view({ freshness: 'live', verdict: null }, { paths: [{ ...ambiguous, resolved: true }] })} ontology={traceOntology} stage={4} />,
+    );
+
+    expect(screen.getByText('(2 equally short paths; the query used this one)')).toBeInTheDocument();
+    expect(screen.getByText(/Track\.alsoGenre/)).toBeInTheDocument();
+    rerender(<TraceStages view={view({ freshness: 'live', verdict: null }, { paths: [{ ...ambiguous, resolved: false }] })} ontology={traceOntology} stage={4} />);
+    expect(screen.getByText('2 equally short paths; the query does not show which one it used:')).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem').filter((item) => item.closest('.trace__alternatives'))).toHaveLength(2);
+  });
 });
 
 describe('Break it', () => {

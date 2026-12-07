@@ -27,7 +27,7 @@ fi
 budget="${BUDGET_USD:-5}"
 force="${FORCE:-0}"
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-project="$repo/tools/OntologyPlayground.SampleBuilder"
+project="$repo/tools/TablesToMeaning.SampleBuilder"
 opus="claude-opus-5-5"
 sonnet="claude-sonnet-5-5"
 

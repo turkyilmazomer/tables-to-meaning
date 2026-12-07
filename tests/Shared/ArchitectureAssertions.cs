@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Xml.Linq;
 
-namespace OntologyPlayground.Tests.Shared;
+namespace TablesToMeaning.Tests.Shared;
 
 /// <summary>
 /// Helpers that enforce the Clean Architecture dependency direction, both on compiled
