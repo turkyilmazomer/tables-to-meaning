@@ -665,5 +665,16 @@
   "theme.label": "Colour scheme",
   "theme.system": "Follow the system",
   "theme.light": "Light",
-  "theme.dark": "Dark"
+  "theme.dark": "Dark",
+  "agent.bannerLine": "Your ontology is ready: let your assistant query it over MCP.",
+  "ai.autoWhat": "What does this do?",
+  "step.readyToComplete": "All items answered.",
+  "step.itemsLeft": "{count} item(s) still need an answer.",
+  "tools.title": "Tools",
+  "guidedStepShort.classifyTables": "Classify",
+  "guidedStepShort.nameConcepts": "Name",
+  "guidedStepShort.defineRelationships": "Relationships",
+  "guidedStepShort.defineMetrics": "Metrics",
+  "guidedStepShort.askQuestions": "Ask",
+  "guidedStepShort.breakIt": "Break it"
 }

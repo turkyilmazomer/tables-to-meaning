@@ -116,8 +116,8 @@ your own Docker install: `http://localhost:8080/mcp`).
 **Your own ontology or database, in three steps:**
 
 1. Add the address above to your assistant (table below).
-2. In the app, finish step 3 (relationships). The **Ask your AI assistant** box appears at the top of the steps panel;
-   click *Create a connection code*.
+2. In the app, finish step 3 (relationships). An **Ask your AI assistant** line appears at the top of the steps panel;
+   it opens the panel on the right, where you click *Create a connection code*.
 3. Click *Copy the message*, paste it into your assistant and finish it with your question. The message reads
    *"Connect to Tables to Meaning with this connection code: … Then answer this question about the database: …"*.
    The assistant's queries appear in step 5 as they run.

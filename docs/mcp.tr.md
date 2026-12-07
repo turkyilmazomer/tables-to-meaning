@@ -22,7 +22,7 @@ Kısaca (resmî dokümanlar, 7 Aralık 2026'da kontrol edildi):
 | Microsoft Copilot Studio | Ajanda MCP aracı, kimlik doğrulama *None* olabilir | Kurumsal lisans |
 | VS Code, Cursor, Claude Code | Yerel ayar | Hepsi |
 
-**Kendi AI asistanınla sor** kutusu 3. adım tamamlanınca uygulamanın adımlar panelinde çıkar: adresi ve claude.ai'de nasıl
+3. adım tamamlanınca adımlar panelinin üstünde **Kendi AI asistanınla sor** satırı çıkar ve paneli sağda açar: adresi ve claude.ai'de nasıl
 ekleneceğini tek satırla gösterir, tek tıkla bağlantı kodu üretir ve arayüz dilinde, hiçbir asistanın adını anmayan hazır
 bir mesajı kopyalamaya sunar: *"Tables to Meaning'e şu bağlantı koduyla bağlan: {kod}. Sonra bu veritabanı hakkında şu
 soruyu yanıtla: "*. VS Code (`vscode:mcp/install?…`, sunucunun JSON'u) ve Cursor

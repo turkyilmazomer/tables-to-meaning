@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { claudeCodeCommand, createAgentCode, cursorInstallUrl, fetchAgentCode, mcpEndpoint, revokeAgentCode, vscodeInstallUrl } from '../api/agent';
 import { getLocale, t } from '../i18n';
+import { Icon } from './Icon';
 
 const repositoryUrl = 'https://github.com/turkyilmazomer/tables-to-meaning';
 
@@ -165,5 +166,24 @@ export function AssistantPanel({ sessionId }: AssistantPanelProps) {
         </span>
       </details>
     </section>
+  );
+}
+
+interface AssistantBannerProps {
+  open: boolean;
+  onOpen: () => void;
+}
+
+/** One line at the top of the steps once step 3 is completed; the panel itself opens on the right. */
+export function AssistantBanner({ open, onOpen }: AssistantBannerProps) {
+  return (
+    <button type="button" className={`assistant-banner${open ? ' assistant-banner--open' : ''}`} aria-pressed={open} onClick={onOpen}>
+      <Icon name="plug" size={16} />
+      <span className="assistant-banner__text">
+        <strong>{t('agent.title')}</strong>
+        <span>{t('agent.bannerLine')}</span>
+      </span>
+      <Icon name="chevron" size={14} />
+    </button>
   );
 }

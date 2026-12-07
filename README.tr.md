@@ -122,8 +122,8 @@ kendi Docker kurulumunda: `http://localhost:8080/mcp`).
 **Kendi ontolojin ya da veritabanın, üç adımda:**
 
 1. Yukarıdaki adresi asistanına ekle (aşağıdaki tablo).
-2. Uygulamada 3. adımı (ilişkiler) bitir. Adımlar panelinin üstünde **Kendi AI asistanınla sor** kutusu çıkar;
-   *Bağlantı kodu oluştur*'a tıkla.
+2. Uygulamada 3. adımı (ilişkiler) bitir. Adımlar panelinin üstünde **Kendi AI asistanınla sor** satırı çıkar; paneli
+   sağda açar, orada *Bağlantı kodu oluştur*'a tıkla.
 3. *Mesajı kopyala*'ya tıkla, asistanına yapıştır ve sonuna sorunu yaz. Mesaj şöyledir: *"Tables to Meaning'e şu bağlantı
    koduyla bağlan: … Sonra bu veritabanı hakkında şu soruyu yanıtla: …"*. Asistanın sorguları çalıştıkça 5. adımda görünür.
 

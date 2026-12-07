@@ -15,7 +15,9 @@ import { KnowledgeGraphPanel } from './components/KnowledgeGraphPanel';
 import { PipelinePanel } from './components/PipelinePanel';
 import { QueryBar } from './components/QueryBar';
 import { QueryPanel } from './components/QueryPanel';
-import { AssistantPanel } from './components/AssistantPanel';
+import { AssistantBanner, AssistantPanel } from './components/AssistantPanel';
+import { ToolCard } from './components/ToolCard';
+import { ToolsList, toolTitleKeys, type Tool, type ToolEntry } from './components/ToolsList';
 import { ThemeSwitch } from './components/ThemeSwitch';
 import { useResetOnChange } from './state/useResetOnChange';
 import { sessionAgentEvents } from './api/agent';
@@ -36,7 +38,6 @@ import { sessionIdFromHash, useSession } from './state/useSession';
 import { setTipsHidden, tipsHidden } from './guided/guide';
 import { StepGuide } from './components/StepGuide';
 import { MobileTabs, type MobileView } from './components/MobileTabs';
-import { MoreSection } from './components/MoreSection';
 import { AutoModeCard } from './components/AutoModeCard';
 import { narrowLayoutQuery, useMediaQuery } from './state/useMediaQuery';
 import { LanguageSwitch } from './components/LanguageSwitch';
@@ -57,6 +58,7 @@ export function App() {
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [graphView, setGraphView] = useState<GraphView>('concepts');
   const [whyTripleId, setWhyTripleId] = useState<string | null>(null);
+  const [tool, setTool] = useState<Tool | null>(null);
   const [hideTips, setHideTips] = useState(() => tipsHidden());
   const narrow = useMediaQuery(narrowLayoutQuery);
   const [mobileView, setMobileView] = useState<MobileView>('steps');
@@ -98,18 +100,21 @@ export function App() {
 
   const selectSample = (sample: Sample) => {
     setSelectedClassId(null);
+    setTool(null);
     setWhyTripleId(null);
     setGraphView('concepts');
     start(sample);
   };
   const uploadDatabase = (file: File) => {
     setSelectedClassId(null);
+    setTool(null);
     setWhyTripleId(null);
     setGraphView('concepts');
     startUpload(file);
   };
   const changeSample = () => {
     setSelectedClassId(null);
+    setTool(null);
     setWhyTripleId(null);
     setGraphView('concepts');
     reset();
@@ -171,6 +176,11 @@ export function App() {
   useResetOnChange(whyCloseKey, () => {
     setWhyTripleId(null);
   });
+  // A tool on the right gives way to whatever the user picks next (an item, a concept, an answer, a "Why?", a step).
+  const toolCloseKey = `${whyCloseKey}|${item?.targetId ?? ''}|${selectedClassId ?? ''}|${whyTripleId ?? ''}|${guided.addingMetric ? 'metric' : ''}`;
+  useResetOnChange(toolCloseKey, () => {
+    setTool(null);
+  });
 
   const mappingAvailable = guided.overview?.steps.some((candidate) => candidate.step === 'defineRelationships' && candidate.status === 'completed') ?? false;
   const autoAvailable = guided.overview?.steps.some((candidate) => candidate.status === 'current' && ['classifyTables', 'nameConcepts', 'defineRelationships', 'defineMetrics'].includes(candidate.step)) ?? false;
@@ -181,11 +191,25 @@ export function App() {
     if (kg.status !== 'completed') return t('more.kg.building');
     return t('more.kg.ready', { triples: formatNumber(kg.totalTriples), violations: formatNumber(knowledgeGraph.quality?.violations ?? 0) });
   })();
+  const autoCard = autoAvailable && llm.status && guided.overview ? (
+    <AutoModeCard busy={llm.busy || guided.busy} walkthrough={guided.overview.hasWalkthrough} onAuto={() => void llm.auto()} />
+  ) : null;
+  const tools: ToolEntry[] = [
+    ...(sessionId ? [{ tool: 'knowledgeGraph' as const, summary: knowledgeGraphSummary }] : []),
+    ...(sessionId && state.ontology ? [{ tool: 'export' as const, summary: t('more.export') }] : []),
+    ...(llm.status ? [{ tool: 'ai' as const, summary: llm.status.run ? t('more.ai.ready', { model: llm.status.run.servedModels.join(', ') }) : t('more.ai.none') }] : []),
+  ];
   const guidedPanel =
     guided.overview && step ? (
       <>
-        {autoAvailable && llm.status && <AutoModeCard busy={llm.busy || guided.busy} walkthrough={guided.overview.hasWalkthrough} onAuto={() => void llm.auto()} />}
-        {mappingAvailable && sessionId && <AssistantPanel sessionId={sessionId} />}
+        {mappingAvailable && sessionId && (
+          <AssistantBanner
+            open={tool === 'assistant'}
+            onOpen={() => {
+              setTool(tool === 'assistant' ? null : 'assistant');
+            }}
+          />
+        )}
         {step.step === 'askQuestions' && (
           <QueryPanel
             questions={queries.questions}
@@ -219,55 +243,72 @@ export function App() {
         )}
         {decisionSteps.includes(step.step) && (
           <StepPanel
-          step={step}
-          overview={guided.overview}
-          selectedTarget={item?.targetId ?? null}
-          busy={guided.busy}
-          onSelect={(targetId) => {
-            setSelectedClassId(null);
-            setWhyTripleId(null);
-            guided.selectItem(targetId);
-          }}
-          onComplete={() => void guided.complete()}
-          onAddMetric={() => {
-            setSelectedClassId(null);
-            setWhyTripleId(null);
-            guided.selectItem(newMetricTarget);
+            step={step}
+            overview={guided.overview}
+            selectedTarget={item?.targetId ?? null}
+            busy={guided.busy}
+            onSelect={(targetId) => {
+              setSelectedClassId(null);
+              setWhyTripleId(null);
+              guided.selectItem(targetId);
+            }}
+            onComplete={() => void guided.complete()}
+            onAddMetric={() => {
+              setSelectedClassId(null);
+              setWhyTripleId(null);
+              guided.selectItem(newMetricTarget);
+            }}
+            footer={autoCard}
+          />
+        )}
+        <ToolsList
+          entries={tools}
+          open={tool}
+          onOpen={(selected) => {
+            setTool(tool === selected ? null : selected);
           }}
         />
-        )}
-        {sessionId && (
-          <MoreSection title={t('kg.title')} summary={knowledgeGraphSummary}>
-            <KnowledgeGraphPanel sessionId={sessionId} state={knowledgeGraph.state} quality={knowledgeGraph.quality} error={knowledgeGraph.error} />
-          </MoreSection>
-        )}
-        {sessionId && state.ontology && (
-          <MoreSection title={t('export.title')} summary={t('more.export')}>
-            <ExportPanel
-              sessionId={sessionId}
-              baseIri={state.ontology.baseIri}
-              mappingAvailable={mappingAvailable}
-            />
-          </MoreSection>
-        )}
-        {llm.status && (
-          <MoreSection title={t('ai.title')} summary={llm.status.run ? t('more.ai.ready', { model: llm.status.run.servedModels.join(', ') }) : t('more.ai.none')}>
-            <AiPanel
-              status={llm.status}
-              preview={llm.preview}
-              progress={llm.progress}
-              busy={llm.busy || guided.busy}
-              error={llm.error}
-              autoAvailable={false}
-              onPreview={(dataPolicy, model) => void llm.openPreview(dataPolicy, model)}
-              onClosePreview={llm.closePreview}
-              onGenerate={(dataPolicy, model, apiKey) => void llm.generate(dataPolicy, model, apiKey)}
-              walkthrough={guided.overview.hasWalkthrough}
-              onAuto={() => void llm.auto()}
-            />
-          </MoreSection>
-        )}
       </>
+    ) : null;
+
+  const toolBody = () => {
+    if (tool === 'knowledgeGraph' && sessionId) {
+      return <KnowledgeGraphPanel sessionId={sessionId} state={knowledgeGraph.state} quality={knowledgeGraph.quality} error={knowledgeGraph.error} />;
+    }
+    if (tool === 'export' && sessionId && state.ontology) {
+      return <ExportPanel sessionId={sessionId} baseIri={state.ontology.baseIri} mappingAvailable={mappingAvailable} />;
+    }
+    if (tool === 'ai' && llm.status && guided.overview) {
+      return (
+        <AiPanel
+          status={llm.status}
+          preview={llm.preview}
+          progress={llm.progress}
+          busy={llm.busy || guided.busy}
+          error={llm.error}
+          autoAvailable={false}
+          onPreview={(dataPolicy, model) => void llm.openPreview(dataPolicy, model)}
+          onClosePreview={llm.closePreview}
+          onGenerate={(dataPolicy, model, apiKey) => void llm.generate(dataPolicy, model, apiKey)}
+          walkthrough={guided.overview.hasWalkthrough}
+          onAuto={() => void llm.auto()}
+        />
+      );
+    }
+    if (tool === 'assistant' && sessionId && mappingAvailable) return <AssistantPanel sessionId={sessionId} />;
+    return null;
+  };
+  const toolContent = toolBody();
+  const toolCard =
+    tool && toolContent ? (
+      <ToolCard
+        title={t(toolTitleKeys[tool])}
+        onClose={() => {
+          setTool(null);
+        }}
+      >
+        {toolContent}
+      </ToolCard>
     ) : null;
 
   const decisionCard =
@@ -347,13 +388,13 @@ export function App() {
         }}
       />
     ) : null;
-  const card = whyCard ?? newMetricCard ?? answerCard ?? breakCard ?? decisionCard;
+  const card = toolCard ?? whyCard ?? newMetricCard ?? answerCard ?? breakCard ?? decisionCard;
 
   // Narrow screens show one area at a time: picking something to look at (an item, a concept, an answer, a "Why?")
   // opens the details; choosing a step opens the steps.
   // Choosing a concept in the Data view keeps the graph on screen; elsewhere a selection opens its details.
   const focusClassId = graphView === 'instances' ? null : selectedClassId;
-  const focusKey = item?.targetId ?? focusClassId ?? answer?.id ?? whyTripleId ?? (breakTarget ? 'break' : null) ?? (guided.addingMetric ? 'new-metric' : null);
+  const focusKey = (toolCard ? `tool:${tool ?? ''}` : null) ?? item?.targetId ?? focusClassId ?? answer?.id ?? whyTripleId ?? (breakTarget ? 'break' : null) ?? (guided.addingMetric ? 'new-metric' : null);
   const [seenFocusKey, setSeenFocusKey] = useState(focusKey);
   if (focusKey !== seenFocusKey) {
     setSeenFocusKey(focusKey);

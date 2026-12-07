@@ -1,5 +1,6 @@
 import { guidedSteps, type GuidedStep, type SessionOverview } from '../api/guided';
 import { t } from '../i18n';
+import { Icon } from './Icon';
 
 interface StepBarProps {
   overview: SessionOverview;
@@ -22,13 +23,14 @@ export function StepBar({ overview, viewedStep, onSelect }: StepBarProps) {
               className={`step-bar__item step-bar__item--${status}${viewedStep === step ? ' step-bar__item--viewed' : ''}${next ? ' step-bar__item--next' : ''}`}
               disabled={!openable}
               aria-current={viewedStep === step ? 'step' : undefined}
+              aria-label={`${t(`guidedStep.${step}`)} (${t(`stepStatus.${status}`)})`}
+              title={t(`guidedStep.${step}`)}
               onClick={() => {
                 onSelect(step);
               }}
             >
-              <span className="step-bar__number">{index + 1}</span>
-              <span className="step-bar__name">{t(`guidedStep.${step}`)}</span>
-              <span className="step-bar__status">{t(`stepStatus.${status}`)}</span>
+              <span className="step-bar__number">{status === 'completed' ? <Icon name="check" size={12} /> : index + 1}</span>
+              <span className="step-bar__name">{t(`guidedStepShort.${step}`)}</span>
             </button>
           </li>
         );

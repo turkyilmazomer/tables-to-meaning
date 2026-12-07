@@ -44,6 +44,8 @@ public sealed class UploadEndpointTests(ApiFactory factory) : IClassFixture<ApiF
         body.GetProperty("tripleLimit").GetInt64().ShouldBe(1000);
     }
 
+    private static readonly string[] NonSessionFolders = ["usage", "agent-codes"];
+
     [Fact]
     public async Task Rejects_files_that_are_not_databases_and_requests_without_a_file()
     {
@@ -59,7 +61,10 @@ public sealed class UploadEndpointTests(ApiFactory factory) : IClassFixture<ApiF
         problem.GetProperty("code").GetString().ShouldBe("upload.notSqlite", "the UI words the error from its resources");
         json.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         empty.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
-        Directory.EnumerateDirectories(factory.SessionsRoot).ShouldAllBe(folder => Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Any(file => file.EndsWith("session.json", StringComparison.Ordinal)));
+        // Usage counts and connection codes have their own folders next to the sessions; every other folder is a session.
+        Directory.EnumerateDirectories(factory.SessionsRoot)
+            .Where(folder => !NonSessionFolders.Contains(Path.GetFileName(folder)))
+            .ShouldAllBe(folder => Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Any(file => file.EndsWith("session.json", StringComparison.Ordinal)));
     }
 
     [Fact]

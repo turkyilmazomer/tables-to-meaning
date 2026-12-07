@@ -21,7 +21,7 @@ Setup per assistant, with the plans each one supports and the official sources:
 | Microsoft Copilot Studio | MCP tool in an agent, auth *None* allowed | Business licence |
 | VS Code, Cursor, Claude Code | Local configuration | Any |
 
-The **Ask your AI assistant** box appears in the app's steps panel once step 3 is completed: it shows the address with
+Once step 3 is completed, an **Ask your AI assistant** line appears at the top of the steps panel and opens the panel on the right: it shows the address with
 one line on adding it in claude.ai, creates a connection code with one click and shows a ready message, in the UI
 language and naming no assistant, to copy: *"Connect to Tables to Meaning with this connection code: {code}. Then answer
 this question about the database: "*. It also has one-click install links for VS Code (`vscode:mcp/install?…`, the

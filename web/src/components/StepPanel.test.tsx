@@ -32,6 +32,8 @@ describe('StepPanel', () => {
     expect(screen.getByText('(matched)', { exact: false })).toBeInTheDocument();
     expect(screen.getByText('(differs)', { exact: false })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Complete step' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Complete step' })).toHaveAccessibleDescription('1 item(s) still need an answer.');
+    expect(screen.getByText('Step 1 of 6 · Classify tables')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: /Track/ }));
     expect(onSelect).toHaveBeenCalledWith('Track');

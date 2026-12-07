@@ -665,5 +665,16 @@
   "theme.label": "Renk teması",
   "theme.system": "Sisteme uy",
   "theme.light": "Açık",
-  "theme.dark": "Koyu"
+  "theme.dark": "Koyu",
+  "agent.bannerLine": "Ontolojin hazır: asistanın onu MCP üzerinden sorgulasın.",
+  "ai.autoWhat": "Bu ne yapar?",
+  "step.readyToComplete": "Tüm öğeler cevaplandı.",
+  "step.itemsLeft": "{count} öğe hâlâ cevap bekliyor.",
+  "tools.title": "Araçlar",
+  "guidedStepShort.classifyTables": "Sınıflandır",
+  "guidedStepShort.nameConcepts": "Adlandır",
+  "guidedStepShort.defineRelationships": "İlişkiler",
+  "guidedStepShort.defineMetrics": "Metrikler",
+  "guidedStepShort.askQuestions": "Soru sor",
+  "guidedStepShort.breakIt": "Boz ve gör"
 }

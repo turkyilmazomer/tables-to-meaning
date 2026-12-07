@@ -99,12 +99,17 @@ body {
   padding: var(--gap);
 }
 
-.app-header {
-  grid-area: header;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gap);
+/* Grid areas of the columns; the narrow-screen section remaps them, so they are declared before it. */
+.panel--pipeline {
+  grid-area: pipeline;
+}
+
+.panel--graph {
+  grid-area: graph;
+}
+
+.panel--detail {
+  grid-area: detail;
 }
 
 .app-title {
@@ -116,30 +121,6 @@ body {
   margin: 2px 0 0;
   color: var(--muted);
   font-size: var(--fs-md);
-}
-
-.panel {
-  /* Contains absolutely positioned children (visually hidden text) so they scroll with the panel, not the page. */
-  position: relative;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
-  overflow: auto;
-  min-height: 0;
-}
-
-.panel--pipeline {
-  grid-area: pipeline;
-}
-
-.panel--graph {
-  grid-area: graph;
-  display: flex;
-}
-
-.panel--detail {
-  grid-area: detail;
 }
 
 .panel__title {
@@ -261,12 +242,6 @@ body {
 .app-title__sample {
   color: var(--muted);
   font-weight: 500;
-}
-
-.app-header__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--gap);
 }
 
 .button {
@@ -417,10 +392,6 @@ body {
 }
 
 /* Graph */
-.panel--graph {
-  position: relative;
-}
-
 .ontology-graph {
   flex: 1;
   min-height: 0;
@@ -598,164 +569,6 @@ body {
 
 .pipeline-summary .pipeline-progress {
   margin-top: 8px;
-}
-
-.step-bar {
-  list-style: none;
-  margin: 0 0 12px;
-  padding: 0;
-  display: grid;
-  gap: 2px;
-}
-
-.step-bar__item {
-  display: grid;
-  grid-template-columns: 24px 1fr auto;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 6px 8px;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--fs-md);
-  text-align: left;
-  cursor: pointer;
-}
-
-.step-bar__item:disabled {
-  color: var(--muted);
-  cursor: default;
-}
-
-.step-bar__item--viewed {
-  background: var(--bg);
-  font-weight: 600;
-}
-
-.step-bar__number {
-  display: inline-grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  font-size: var(--fs-xs);
-}
-
-.step-bar__item--completed .step-bar__number {
-  border-color: var(--ok);
-  background: var(--ok);
-  color: var(--on-accent);
-}
-
-.step-bar__item--current .step-bar__number {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.step-bar__status {
-  font-size: var(--fs-2xs);
-  color: var(--muted);
-}
-
-.step-panel {
-  border-top: 1px solid var(--border);
-  padding-top: 12px;
-}
-
-.step-panel__title {
-  margin: 0 0 6px;
-  font-size: var(--fs-md);
-}
-
-.step-panel__counter {
-  margin: 0 0 8px;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-}
-
-.step-panel__complete {
-  margin-top: 12px;
-  width: 100%;
-  padding: 8px;
-}
-
-.item-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 2px;
-}
-
-.item-list__item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 5px 8px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--fs-sm);
-  text-align: left;
-  cursor: pointer;
-}
-
-.item-list__item:hover {
-  background: var(--bg);
-}
-
-.item-list__item--selected {
-  border-color: var(--accent);
-  background: var(--bg);
-}
-
-.item-list__text {
-  display: grid;
-  min-width: 0;
-}
-
-.item-list__name {
-  overflow-wrap: anywhere;
-}
-
-.item-list__caption {
-  font-size: var(--fs-2xs);
-  color: var(--muted);
-}
-
-.item-marker {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 2px solid var(--border);
-}
-
-.item-marker--matched {
-  border-color: var(--ok);
-  background: var(--ok);
-}
-
-.item-marker--differs {
-  border-color: var(--bad);
-  background: var(--bad);
-}
-
-.item-marker--skipped {
-  border-color: var(--muted);
-  background: repeating-linear-gradient(45deg, var(--muted), var(--muted) 2px, transparent 2px, transparent 4px);
-}
-
-.item-marker--decided {
-  border-color: var(--accent);
-  background: var(--accent);
 }
 
 .decision-card__title {
@@ -1083,10 +896,6 @@ body {
   border-radius: var(--radius);
 }
 
-.step-panel__add {
-  margin-bottom: var(--gap);
-}
-
 /* Knowledge graph and quality panel */
 .kg-panel {
   margin-top: calc(var(--gap) * 2);
@@ -1180,14 +989,6 @@ body {
 .button--small {
   font-size: var(--fs-xs);
   padding: 2px 8px;
-}
-
-.panel--graph {
-  position: relative;
-}
-
-.panel--graph {
-  flex-direction: column;
 }
 
 .instances-concept {
@@ -1642,11 +1443,6 @@ body {
   }
 }
 
-.step-bar__item--next {
-  outline: 2px solid var(--ok);
-  outline-offset: -2px;
-}
-
 .decision-card__your-turn {
   margin: 8px 0;
   padding: 6px 10px;
@@ -1967,19 +1763,7 @@ body {
 
   .mobile-tabs__tab--steps {
     display: inline-flex;
-  }
-
-  .panel {
-    padding: 12px;
-  }
-
-  .app-header {
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 6px;
-  }
-
-  .app-title {
+  }  .app-title {
     font-size: var(--fs-base);
   }
 
@@ -1990,16 +1774,7 @@ body {
   /* Once a sample is open the tagline gives way to the work. */
   .app-shell[data-session='active'] .app-tagline {
     display: none;
-  }
-
-  .app-header__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
-  }
-
-  .api-status {
+  }  .api-status {
     display: none;
   }
 
@@ -2034,55 +1809,6 @@ body {
     position: static;
     margin-top: 6px;
   }
-}
-
-/* ---------- M8.2 collapsible sections ---------- */
-
-.more-section {
-  margin-top: 10px;
-  border-top: 1px solid var(--border);
-}
-
-.more-section__summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 8px;
-  padding: 10px 0;
-  cursor: pointer;
-  list-style: none;
-}
-
-.more-section__summary::-webkit-details-marker {
-  display: none;
-}
-
-.more-section__summary::before {
-  content: '▸';
-  color: var(--muted);
-  transition: transform 120ms ease;
-}
-
-.more-section[open] > .more-section__summary::before {
-  transform: rotate(90deg);
-}
-
-.more-section__title {
-  font-weight: 600;
-}
-
-.more-section__line {
-  color: var(--muted);
-  font-size: var(--fs-sm);
-}
-
-/* The section's summary already names it: the panel's own title would repeat it. */
-.more-section__body > section > .step-panel__title:first-child {
-  display: none;
-}
-
-.auto-card {
-  margin-top: 10px;
 }
 
 /* ---------- M8.3 Ontology / Data explanation ---------- */
@@ -2168,63 +1894,8 @@ body {
 
 /* ---------- M9 calm design: one task at a time, fewer lines, more room ---------- */
 
-
 body {
   line-height: 1.5;
-}
-
-/* Panels: a soft card instead of a frame. */
-.panel {
-  border-color: transparent;
-  box-shadow: var(--shadow);
-  padding: 20px;
-}
-
-/* Header: a full-width bar with the steps under the title. */
-.app-header {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
-  margin: 0 calc(-1 * var(--gap));
-  padding: 12px 24px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
-
-.app-header:has(.step-bar) {
-  padding-bottom: 8px;
-}
-
-.app-header__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gap);
-}
-
-.app-header__brand {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 14px;
-  min-width: 0;
-}
-
-.app-header__brand .app-tagline {
-  flex-basis: 100%;
-}
-
-.app-header .synthetic-banner {
-  margin: 0;
-  padding: 2px 10px;
-  border-radius: var(--radius-pill);
-  font-size: var(--fs-xs);
-}
-
-.app-header__actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .button--ghost {
@@ -2232,109 +1903,6 @@ body {
   border-radius: var(--radius-pill);
   background: transparent;
   padding: 6px 14px;
-}
-
-.help-toggle {
-  display: inline-grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.help-toggle--on {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-/* The steps: a horizontal strip. */
-.app-header .step-bar {
-  display: flex;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  overflow-x: auto;
-  list-style: none;
-  scrollbar-width: none;
-}
-
-.app-header .step-bar__item {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  width: auto;
-  min-height: 38px;
-  padding: 5px 14px 5px 6px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--muted);
-  font-size: var(--fs-md);
-  white-space: nowrap;
-}
-
-.app-header .step-bar__item:not(:disabled):hover {
-  background: var(--bg);
-}
-
-.app-header .step-bar__number {
-  display: inline-grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--bg);
-  color: var(--muted);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-}
-
-.app-header .step-bar__item--completed .step-bar__number {
-  background: color-mix(in srgb, var(--ok) 16%, var(--surface));
-  color: var(--ok);
-}
-
-.app-header .step-bar__item--current {
-  color: var(--text);
-}
-
-.app-header .step-bar__item--viewed {
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.app-header .step-bar__item--viewed .step-bar__number {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.app-header .step-bar__status {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* The step: its task, the next action, progress and the items as cards. */
-.step-panel {
-  border-top: 0;
-  padding-top: 0;
-}
-
-.step-panel__title {
-  margin: 0 0 10px;
-  font-size: var(--fs-xl);
-  line-height: 1.3;
 }
 
 .step-guide__next,
@@ -2349,97 +1917,6 @@ body {
 .step-guide__next--ready,
 .step-panel__next--ready {
   background: color-mix(in srgb, var(--ok) 14%, var(--surface));
-}
-
-.step-progress {
-  margin: 14px 0 12px;
-}
-
-.step-progress__bar {
-  appearance: none;
-  display: block;
-  width: 100%;
-  height: 6px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--bg);
-  overflow: hidden;
-}
-
-.step-progress__bar::-webkit-progress-bar {
-  background: var(--bg);
-  border-radius: var(--radius-pill);
-}
-
-.step-progress__bar::-webkit-progress-value {
-  background: var(--accent);
-  border-radius: var(--radius-pill);
-}
-
-.step-progress__bar::-moz-progress-bar {
-  background: var(--accent);
-  border-radius: var(--radius-pill);
-}
-
-.step-progress__text {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-}
-
-.step-panel__intro {
-  margin: 0 0 12px;
-  font-size: var(--fs-sm);
-}
-
-.step-panel__intro summary {
-  color: var(--accent);
-  cursor: pointer;
-}
-
-.step-panel__intro p {
-  margin: 6px 0 0;
-  color: var(--muted);
-  line-height: 1.5;
-}
-
-.item-list {
-  gap: 8px;
-}
-
-.item-list__item {
-  min-height: 44px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  font-size: var(--fs-md);
-}
-
-.item-list__item:hover {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
-  background: var(--surface);
-}
-
-.item-list__item--selected,
-.item-list__item--selected:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.item-list__caption {
-  font-size: var(--fs-xs);
-}
-
-.step-panel__complete {
-  min-height: 44px;
-  border-radius: var(--radius-lg);
-  margin-top: 16px;
-}
-
-/* Tools under the step: quiet rows. */
-.more-section {
-  border-top: 1px solid var(--border);
 }
 
 /* The help on the right: plain text, no box in a box. */
@@ -2507,9 +1984,7 @@ body {
 
 @media (min-width: 1101px) {
   .app-shell {
-    grid-template-columns: minmax(280px, 340px) 1fr minmax(320px, 400px);
-    padding: 0 var(--gap) var(--gap);
-    gap: var(--gap);
+    grid-template-columns: minmax(280px, 320px) minmax(0, 1fr) minmax(340px, 420px);
   }
 
   /* Before a session the start screen uses the whole width. */
@@ -2536,54 +2011,9 @@ body {
     padding-top: 0;
   }
 
-  .app-header {
-    padding: 10px 16px 8px;
-  }
 }
 
-@media (max-width: 760px) {
-  .app-header {
-    margin: 0 -8px;
-    padding: 8px 12px 6px;
-  }
-
-  .app-header__top {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .app-header .step-bar__item {
-    padding-right: 10px;
-    font-size: var(--fs-sm);
-  }
-
-  /* On a phone only the viewed step shows its name; the others are numbers. */
-  .app-header .step-bar__item:not(.step-bar__item--viewed) .step-bar__name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .app-header .step-bar__item:not(.step-bar__item--viewed) {
-    padding: 5px;
-  }
-
-  .panel {
-    padding: 14px;
-  }
-
-  .help-toggle {
-    width: 44px;
-    height: 44px;
-  }
-}
-
-.app-header .step-bar__item {
-  position: relative;
-}
+@media (max-width: 760px) {  /* On a phone only the viewed step shows its name; the others are numbers. */}
 
 @media (min-width: 1101px) {
   /* The question bar exists only in step 5; without it the panels take the whole height. */
@@ -2631,31 +2061,8 @@ body {
   padding-top: 8px;
 }
 
-.app-header__actions .button,
-.app-header__actions .chip {
-  white-space: nowrap;
-}
-
 @media (max-width: 760px) {
-  /* A compact header leaves the screen to the work. */
-  .app-header .synthetic-banner {
-    font-size: var(--fs-2xs);
-    line-height: 1.3;
-    border-radius: var(--radius-md);
-  }
-
-  .app-header__actions .button,
-  .app-header__actions .chip {
-    min-height: 38px;
-    padding: 4px 12px;
-  }
-
-  .help-toggle {
-    width: 38px;
-    height: 38px;
-  }
-
-  .app-title {
+  /* A compact header leaves the screen to the work. */  .app-title {
     font-size: var(--fs-base);
   }
 }
@@ -2748,7 +2155,6 @@ body {
 .assistant-panel__editors summary {
   cursor: pointer;
 }
-
 
 .agent-connect__row {
   display: flex;
@@ -3104,4 +2510,731 @@ body {
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+/* ---------- Workspace (UX2): header, three flush columns, the guided step and the tools ----------
+   The columns sit edge to edge with a hairline between them; the graph sits on the page colour so the panels on
+   either side read as the place to work. Layout areas per breakpoint are defined in the narrow-screen section. */
+
+.app-shell {
+  gap: 0;
+  padding: 0;
+}
+
+.panel {
+  /* Contains absolutely positioned children (visually hidden text) so they scroll with the panel, not the page. */
+  position: relative;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+  background: var(--surface);
+}
+
+.panel--pipeline {
+  padding: 0;
+  border-right: 1px solid var(--border);
+}
+
+.panel--graph {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.panel--detail {
+  padding: 18px 20px;
+  border-left: 1px solid var(--border);
+}
+
+/* Header: brand, the six steps and the actions on one 52 px row; the steps move under the brand when room runs out. */
+.app-header {
+  grid-area: header;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'brand steps actions';
+  align-items: center;
+  gap: 8px 16px;
+  min-height: 52px;
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.app-header__top {
+  display: contents;
+}
+
+.app-header__brand {
+  grid-area: brand;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  min-width: 0;
+}
+
+.app-header .app-title {
+  font-size: var(--fs-md);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.app-title__sample {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.app-header__brand .app-tagline {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.app-header .synthetic-banner {
+  margin: 0;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-2xs);
+}
+
+.app-header__actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.app-header__actions .button,
+.app-header__actions .chip {
+  min-height: 30px;
+}
+
+.button--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.button--ghost:hover {
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.help-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.help-toggle--on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* The six steps: a rail; done steps carry a check, the viewed one is filled, the open one waiting is ringed. */
+.step-bar {
+  grid-area: steps;
+  display: flex;
+  justify-content: safe center;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.step-bar > li {
+  display: flex;
+  align-items: center;
+}
+
+.step-bar > li + li::before {
+  content: '';
+  width: 14px;
+  height: 1px;
+  margin: 0 2px;
+  background: var(--border-strong);
+}
+
+.step-bar__item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 4px 10px 4px 6px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.step-bar__item:not(:disabled):hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.step-bar__item:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.step-bar__number {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+  font-weight: 650;
+}
+
+.step-bar__item--completed .step-bar__number {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: var(--on-accent);
+}
+
+.step-bar__item--current {
+  color: var(--text);
+}
+
+.step-bar__item--viewed {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.step-bar__item--viewed .step-bar__number {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* The open step while another one is viewed: where to go next. */
+.step-bar__item--next .step-bar__number {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.step-bar__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Left panel: the assistant line, the step (head and foot stay in view) and the tools. */
+.panel--pipeline > .panel__hint,
+.panel--pipeline > .step-list,
+.panel--pipeline > .pipeline-progress,
+.panel--pipeline > .query-panel,
+.panel--pipeline > .break-panel {
+  margin: 0;
+  padding: 16px;
+}
+
+.step-panel__head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.step-panel__eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.step-panel__title {
+  margin: 2px 0 10px;
+  font-size: var(--fs-base);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.step-progress {
+  margin: 0;
+}
+
+.step-progress__bar {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  appearance: none;
+  overflow: hidden;
+}
+
+.step-progress__bar::-webkit-progress-bar {
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
+
+.step-progress__bar::-webkit-progress-value {
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+
+.step-progress__bar::-moz-progress-bar {
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+
+.step-progress__text {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.step-panel__next {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.step-panel__next .icon {
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.step-panel__next--ready .icon {
+  color: var(--ok);
+}
+
+.step-panel__intro {
+  margin: 0;
+  padding: 10px 16px 0;
+  font-size: var(--fs-sm);
+}
+
+.step-panel__intro summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.step-panel__intro p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.step-panel > .panel__hint {
+  padding: 0 16px;
+}
+
+/* Items: one quiet row each; the state is an icon, the selected row is marked on its left edge. */
+.item-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item-list--steps {
+  padding: 8px;
+}
+
+.item-list__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.item-list__item:hover {
+  background: var(--surface-2);
+}
+
+.item-list__item--selected,
+.item-list__item--selected:hover {
+  background: var(--accent-soft);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.item-list__item:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.item-list__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.item-list__name {
+  overflow-wrap: anywhere;
+}
+
+.item-list__caption {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.item-marker {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  color: var(--border-strong);
+}
+
+.item-marker--decided {
+  color: var(--accent);
+}
+
+.item-marker--matched {
+  color: var(--ok);
+}
+
+.item-marker--differs {
+  color: var(--inferred);
+}
+
+.item-marker--skipped {
+  color: var(--muted);
+}
+
+/* The foot of a step: always in view at the bottom of the panel while the items scroll. */
+.step-panel__foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  gap: 6px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.step-panel__complete {
+  width: 100%;
+  min-height: 36px;
+}
+
+.step-panel__add {
+  width: 100%;
+}
+
+.step-panel__left {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  text-align: center;
+}
+
+.button--quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.button--quiet:hover:not(:disabled) {
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.auto-card {
+  display: grid;
+  gap: 2px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+
+.auto-card__button {
+  width: 100%;
+}
+
+.auto-card__more {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+
+.auto-card__more summary {
+  cursor: pointer;
+}
+
+.auto-card__more p {
+  margin: 4px 0 0;
+  line-height: 1.45;
+  text-align: left;
+}
+
+/* The assistant, once step 3 is completed: one line that opens its panel on the right. */
+.assistant-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 24px);
+  margin: 12px 12px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent-soft) 60%, var(--surface));
+  color: var(--accent);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.assistant-banner:hover,
+.assistant-banner--open {
+  background: var(--accent-soft);
+}
+
+.assistant-banner__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--fs-sm);
+}
+
+.assistant-banner__text span {
+  color: var(--text);
+  font-size: var(--fs-xs);
+}
+
+/* Tools: rows at the bottom of the left panel; each opens on the right. */
+.tools-list {
+  padding: 12px 8px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.tools-list__title {
+  padding: 0 10px 6px;
+}
+
+.tools-list ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tools-list__item {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tools-list__item > .icon {
+  color: var(--muted);
+}
+
+.tools-list__item:hover {
+  background: var(--surface-2);
+}
+
+.tools-list__item--open {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.tools-list__summary {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A tool opened on the right. */
+.tool-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -2px 0 12px;
+}
+
+.tool-card__title {
+  margin: 0;
+  font-size: var(--fs-base);
+}
+
+/* The card's header names the tool; the panel's own title would repeat it. */
+.tool-card__body > section > .step-panel__title:first-child,
+.tool-card__body .assistant-panel__title {
+  display: none;
+}
+
+.tool-card__body .assistant-panel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  border-color: var(--border);
+  color: var(--text);
+}
+
+/* The question bar of step 5: a row of its own under the columns. */
+.query-bar {
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+@media (max-width: 1100px) {
+  .mobile-tabs {
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+}
+
+@media (max-width: 1279px) {
+  /* Not enough room for the steps beside the brand: they get the second row. */
+  .app-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'brand actions'
+      'steps steps';
+  }
+
+  .step-bar {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 760px) {
+  .app-header {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'brand'
+      'actions'
+      'steps';
+    gap: 6px;
+    padding: 8px 12px;
+  }
+
+  .app-header .app-title {
+    white-space: normal;
+  }
+
+  .app-header__actions {
+    flex-wrap: wrap;
+  }
+
+  .app-shell[data-session='active'] .app-tagline {
+    display: none;
+  }
+
+  /* On a phone only the viewed step shows its name; the others are numbers. */
+  .step-bar__item:not(.step-bar__item--viewed) .step-bar__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .step-bar__item:not(.step-bar__item--viewed) {
+    padding: 4px;
+  }
+
+  .step-bar > li + li::before {
+    width: 6px;
+  }
+
+  .help-toggle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .panel {
+    padding: 12px;
+  }
+
+  .panel--pipeline {
+    padding: 0;
+    border-right: 0;
+  }
+
+  .panel--detail {
+    border-left: 0;
+  }
+
 }
