@@ -1,4 +1,4 @@
-import cytoscape, { type EdgeSingular, type ElementDefinition, type StylesheetJson } from 'cytoscape';
+import cytoscape, { type Core, type EdgeSingular, type ElementDefinition, type StylesheetJson } from 'cytoscape';
 import elk from 'cytoscape-elk';
 import { useEffect, useRef } from 'react';
 import type { InstanceGraph } from '../api/knowledgeGraph';
@@ -13,6 +13,8 @@ interface InstanceGraphViewProps {
   graph: InstanceGraph;
   label: string;
   onSelectInference: (tripleId: string) => void;
+  /** Edges a "Why?" explains: the inferred one and its premises. */
+  highlightedTripleIds?: string[];
 }
 
 /** Cytoscape elements for the Instances view: inferred edges get the "inferred" class (drawn dashed). */
@@ -69,12 +71,29 @@ function createStyle(): StylesheetJson {
       },
     },
     { selector: 'edge.hover', style: { 'text-opacity': 1, width: 3 } },
+    { selector: 'node.faded, edge.faded', style: { opacity: 0.2 } },
+    {
+      selector: 'edge.why',
+      style: {
+        width: 3.2,
+        'line-color': resolveColor('--accent', '#3b6fd8'),
+        'target-arrow-color': resolveColor('--accent', '#3b6fd8'),
+        color: resolveColor('--accent', '#3b6fd8'),
+        'text-opacity': 1,
+        'z-index': 10,
+      },
+    },
+    {
+      selector: 'edge.why.inferred',
+      style: { 'line-color': resolveColor('--inferred', '#b26a00'), 'target-arrow-color': resolveColor('--inferred', '#b26a00'), color: resolveColor('--inferred', '#b26a00') },
+    },
   ];
 }
 
 /** Individuals of a class and the relationships among them; clicking a dashed (inferred) edge asks "Why?". */
-export function InstanceGraphView({ graph, label, onSelectInference }: InstanceGraphViewProps) {
+export function InstanceGraphView({ graph, label, onSelectInference, highlightedTripleIds = [] }: InstanceGraphViewProps) {
   const container = useRef<HTMLDivElement>(null);
+  const view = useRef<Core | null>(null);
   const onSelect = useRef(onSelectInference);
 
   useEffect(() => {
@@ -100,6 +119,7 @@ export function InstanceGraphView({ graph, label, onSelectInference }: InstanceG
     cy.on('tap', 'edge.inferred', (event) => {
       onSelect.current((event.target as EdgeSingular).id());
     });
+    view.current = cy;
     const stopFitting = fitOnResize(cy, container.current, graphPadding);
     const stopTheme = subscribeTheme(() => {
       cy.style(createStyle());
@@ -108,8 +128,23 @@ export function InstanceGraphView({ graph, label, onSelectInference }: InstanceG
       stopTheme();
       stopFitting();
       cy.destroy();
+      view.current = null;
     };
   }, [graph]);
+
+  // While a "Why?" is open, its edges stand out and everything else fades.
+  const whyKey = highlightedTripleIds.join('|');
+  useEffect(() => {
+    const cy = view.current;
+    if (!cy) return;
+    cy.elements().removeClass('why faded');
+    if (whyKey === '') return;
+    const edges = cy.collection();
+    for (const id of whyKey.split('|')) edges.merge(cy.getElementById(id));
+    if (edges.empty()) return;
+    edges.addClass('why');
+    cy.elements().not(edges.union(edges.connectedNodes())).addClass('faded');
+  }, [whyKey, graph]);
 
   return <div ref={container} className="ontology-graph" role="img" aria-label={label} />;
 }

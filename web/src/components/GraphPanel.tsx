@@ -33,6 +33,8 @@ interface GraphPanelProps {
   onSelectInference?: (tripleId: string) => void;
   /** A line explaining what the graph shows at this point. */
   hint?: string | null;
+  /** Edges of the open "Why?" in the Data view. */
+  whyTripleIds?: string[];
 }
 
 const maxInferredListed = 20;
@@ -54,9 +56,10 @@ interface InstancesContentProps {
   onSelectClass: (classId: string | null) => void;
   onSelectInference: (tripleId: string) => void;
   toggle: ReactNode;
+  whyTripleIds: string[];
 }
 
-function InstancesContent({ ontology, instances, selectedClassId, onSelectClass, onSelectInference, toggle }: InstancesContentProps) {
+function InstancesContent({ ontology, instances, selectedClassId, onSelectClass, onSelectInference, toggle, whyTripleIds }: InstancesContentProps) {
   const [showAll, setShowAll] = useState(false);
   const [shownFor, setShownFor] = useState(selectedClassId);
   if (shownFor !== selectedClassId) {
@@ -76,7 +79,7 @@ function InstancesContent({ ontology, instances, selectedClassId, onSelectClass,
     return (
       <>
         <Suspense fallback={<div className="empty-state">{t('graph.building')}</div>}>
-          <InstanceGraphView graph={shown} label={t('instances.title')} onSelectInference={onSelectInference} />
+          <InstanceGraphView graph={shown} label={t('instances.title')} onSelectInference={onSelectInference} highlightedTripleIds={whyTripleIds} />
         </Suspense>
         <div className="instances-footer">
           <p className="instances-legend">
@@ -151,7 +154,7 @@ function InstancesContent({ ontology, instances, selectedClassId, onSelectClass,
 /** Center panel: sample picker before a session, then the ontology graph. */
 export function GraphPanel(props: GraphPanelProps) {
   const { samples, samplesError, sessionActive, ontology, error, expired, selectedClassId, highlightedEdgeIds, highlightedNodeIds, onSelectSample, onUpload, onSelectClass } = props;
-  const { instancesAvailable = false, view = 'concepts', onViewChange, instances = null, onSelectInference, hint = null } = props;
+  const { instancesAvailable = false, view = 'concepts', onViewChange, instances = null, onSelectInference, hint = null, whyTripleIds = [] } = props;
   const showInstances = instancesAvailable && view === 'instances';
 
   const content = () => {
@@ -200,6 +203,7 @@ export function GraphPanel(props: GraphPanelProps) {
             onSelectClass={onSelectClass}
             onSelectInference={onSelectInference ?? (() => undefined)}
             toggle={toggle}
+            whyTripleIds={whyTripleIds}
           />
         </>
       );

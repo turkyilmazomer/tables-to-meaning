@@ -76,8 +76,12 @@ describe('DecisionCard', () => {
 
     render(<DecisionCard step="classifyTables" item={item} editable busy={false} error={null} onSubmit={vi.fn()} onSkip={vi.fn()} />);
 
-    expect(screen.getByText('Our suggestion')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Rule C1.*Link table.*differs from yours/ })).toBeInTheDocument();
     expect(screen.getByText('Two foreign keys, no other columns.', { exact: false })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Walkthrough.*Link table.*differs from yours/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Becomes in the ontology' })).toBeInTheDocument();
+    expect(screen.getByText('owl:Class')).toBeInTheDocument();
+    expect(screen.getByText('PlaylistTrack becomes a class: one business concept.')).toBeInTheDocument();
     expect(screen.getByText('Only two foreign keys.')).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('Quantity will be dropped');
     expect(screen.getByRole('button', { name: 'Update my answer' })).toBeInTheDocument();
@@ -159,6 +163,7 @@ describe('DecisionCard', () => {
       answer: { ...none, role: 'linkTable' },
       reveal: revealed({
         llmSuggestion: { id: 'a', step: 'classifyTables', targetId: 'PlaylistTrack', proposedValue: { ...none, role: 'linkTable' }, provenance: aiProvenance, rule: 'llm-model' },
+        suggestionMatch: { isMatch: true, fields: [{ field: 'role', matched: true, missing: [], unexpected: [] }] },
         llmMatch: { isMatch: true, fields: [{ field: 'role', matched: true, missing: [], unexpected: [] }] },
         appliedSource: 'llm',
       }),
@@ -166,10 +171,10 @@ describe('DecisionCard', () => {
 
     render(<DecisionCard step="classifyTables" item={item} editable busy={false} error={null} onSubmit={vi.fn()} onSkip={vi.fn()} />);
 
-    expect(screen.getByText('Rules')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /AI \(claude-sonnet-5-5\)/ })).toHaveTextContent('applied');
+    expect(screen.getByRole('heading', { name: /^Rule C1/ })).toHaveTextContent('same as yours');
+    expect(screen.getByRole('heading', { name: /AI · claude-sonnet-5-5/ })).toHaveTextContent('applied');
     expect(screen.getByText('Rules and AI agree.')).toBeInTheDocument();
-    expect(screen.getByText('confidence 0.82')).toBeInTheDocument();
+    expect(screen.getByText("The model's own confidence: 0.82. It is not a check of correctness.")).toBeInTheDocument();
     expect(screen.getByText('column').closest('li')).toHaveTextContent('column PlaylistId');
     expect(screen.getByText('Filled in from the AI suggestion')).toBeInTheDocument();
     expect(screen.getByText(/not your decision yet/)).toBeInTheDocument();

@@ -432,15 +432,6 @@ body {
   color: var(--muted);
 }
 
-.class-details__heading {
-  margin: 16px 0 8px;
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
 .column-list {
   list-style: none;
   margin: 0;
@@ -618,14 +609,6 @@ body {
   font-style: italic;
 }
 
-.facts__columns {
-  list-style: none;
-  margin: 6px 0;
-  padding: 0;
-  display: grid;
-  gap: 2px;
-}
-
 .facts__type {
   color: var(--muted);
   font-size: var(--fs-xs);
@@ -682,34 +665,6 @@ body {
 .answer-form__group {
   display: grid;
   gap: 4px;
-}
-
-.reveal {
-  display: grid;
-  gap: 12px;
-  margin-top: 12px;
-}
-
-.reveal__section {
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg);
-  font-size: var(--fs-sm);
-}
-
-.reveal__heading {
-  margin: 0 0 6px;
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.reveal__answer {
-  margin: 0 0 6px;
-  font-weight: 600;
 }
 
 .reveal__reason,
@@ -829,11 +784,6 @@ body {
   background: var(--surface-2);
   padding: 0.5rem;
   border-radius: var(--radius-xs);
-}
-
-.reveal__agreement {
-  margin: 0.5rem 0 0;
-  font-weight: 600;
 }
 
 .reveal__evidence,
@@ -965,25 +915,6 @@ body {
 .graph-view-toggle {
   display: flex;
   gap: 4px;
-}
-
-.why-panel__triple {
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-}
-
-.why-premise {
-  border-left: 3px solid var(--border);
-  padding: 4px 0 4px 10px;
-  margin-bottom: 6px;
-}
-
-.why-premise--inferred {
-  border-left-color: var(--inferred);
-}
-
-.why-premise--ontology {
-  border-left-color: var(--accent);
 }
 
 .button--small {
@@ -3237,4 +3168,388 @@ body {
     border-left: 0;
   }
 
+}
+
+/* ---------- Inspector (UX3): the selected item, the user's decision, who suggests what, what it becomes ----------
+   Sections in a fixed order, separated by hairlines. Machine suggestions sit in cards tagged with their source; the
+   user's decision does not, so the two never look alike. */
+
+.inspector {
+  display: grid;
+}
+
+.inspector__head {
+  padding-bottom: 12px;
+}
+
+.inspector__head .decision-card__title {
+  margin: 2px 0 0;
+  font-size: var(--fs-lg);
+  line-height: 1.3;
+}
+
+.inspector__head .impact {
+  margin-top: 10px;
+}
+
+.inspector__note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.inspector__section {
+  display: grid;
+  gap: 6px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+
+.inspector__section > .section-label {
+  margin-bottom: 2px;
+}
+
+.inspector__section .facts {
+  margin: 0;
+}
+
+.inspector__section .decision-card__heading {
+  margin-top: 0;
+}
+
+/* Columns of the source table: name, type, keys. */
+.source-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.source-table th,
+.source-table td {
+  padding: 4px 6px 4px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.source-table th {
+  font-weight: 500;
+}
+
+.source-table tr:last-child th,
+.source-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.source-table .badge {
+  margin-left: 0;
+  margin-right: 4px;
+}
+
+/* Who suggests what: one card per source. */
+.reveal {
+  display: grid;
+  gap: 8px;
+}
+
+.reveal__explanation {
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+
+.reveal__agreement {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+
+.suggestion {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+}
+
+.suggestion--ai {
+  border-color: color-mix(in srgb, var(--source-ai) 30%, var(--border));
+}
+
+.suggestion--guide {
+  border-color: color-mix(in srgb, var(--source-guide) 30%, var(--border));
+}
+
+.suggestion__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.suggestion__answer {
+  overflow-wrap: anywhere;
+}
+
+.suggestion__agree {
+  margin-left: auto;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.suggestion__agree--same {
+  color: var(--ok);
+}
+
+.suggestion__agree--differs {
+  color: var(--inferred);
+}
+
+.suggestion__why {
+  margin: 6px 0 0;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.suggestion__confidence {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+.suggestion__confidence meter {
+  flex: none;
+  width: 56px;
+  height: 6px;
+  accent-color: var(--source-ai);
+}
+
+.suggestion__evidence {
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+}
+
+.suggestion__evidence summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.suggestion .field-list {
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+}
+
+.source-tag--rule {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  color: var(--source-rule);
+}
+
+.source-tag--ai {
+  background: color-mix(in srgb, var(--source-ai) 14%, var(--surface));
+  color: var(--source-ai);
+}
+
+.source-tag--guide {
+  background: color-mix(in srgb, var(--source-guide) 14%, var(--surface));
+  color: var(--source-guide);
+}
+
+.source-tag--applied {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* What the answer becomes: the term and what it says. */
+.becomes {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.becomes__row {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+}
+
+.becomes dt code {
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-2);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.becomes dd {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* "Why?": premises, the rule, the inferred statement, read top to bottom along a line. */
+.why-panel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.derivation {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.derivation__group {
+  position: relative;
+  padding: 12px 0 12px 18px;
+  border-left: 2px solid var(--border);
+}
+
+.derivation__group::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  left: -6px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.derivation__rule::before {
+  border-color: var(--accent);
+}
+
+.derivation__conclusion {
+  border-left-color: transparent;
+}
+
+.derivation__conclusion::before {
+  border-color: var(--inferred);
+  background: var(--inferred);
+}
+
+.derivation__rule-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+
+.why-premises {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.derivation__step {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+}
+
+.why-premise__source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+}
+
+.why-premise__source .chip {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+}
+
+.why-premise__decision {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.source-tag--origin-asserted {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.source-tag--origin-ontology {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.source-tag--origin-inferred {
+  background: color-mix(in srgb, var(--inferred) 16%, var(--surface));
+  color: var(--inferred);
+}
+
+.triple {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  overflow-wrap: anywhere;
+}
+
+.triple__part {
+  font-weight: 600;
+}
+
+.triple__predicate {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-style: normal;
+}
+
+.why-panel__triple {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--inferred) 45%, var(--border));
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--inferred) 8%, var(--surface));
+  font-size: var(--fs-sm);
+}
+
+/* A concept chosen in the graph: the same section headings as the inspector. */
+.class-details__heading {
+  margin: 14px 0 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 760px) {
+  /* Static chips are labels, not buttons: no touch-target height. */
+  .chip--static {
+    min-height: 0;
+  }
 }

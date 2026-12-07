@@ -485,6 +485,7 @@ export function App() {
         onViewChange={setGraphView}
         instances={instances}
         onSelectInference={setWhyTripleId}
+        whyTripleIds={whyTripleId && why.why ? [why.why.triple.id, ...why.why.premises.map((premise) => premise.triple.id)] : []}
         hint={hideTips ? null : graphHint}
       />
       <DetailPanel ontology={state.ontology} schema={state.schema} selectedClassId={selectedClassId} card={card} guide={guide} />

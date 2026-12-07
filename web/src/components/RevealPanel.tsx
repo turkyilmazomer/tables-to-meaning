@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { ItemReveal, MatchResult, Suggestion } from '../api/guided';
 import { t } from '../i18n';
 import { describeAssumption, describeField, evidenceText, formatAnswer, sameProposal, servedModel } from '../guided/format';
@@ -15,23 +16,60 @@ function FieldList({ match }: { match: MatchResult }) {
   );
 }
 
+type Source = 'rule' | 'ai' | 'guide';
+
+interface SuggestionCardProps {
+  id: string;
+  source: Source;
+  tag: string;
+  answer: string;
+  /** How the user's answer compares; absent when there is nothing to compare. */
+  match: MatchResult | null;
+  applied?: boolean;
+  children?: ReactNode;
+}
+
+/** One source of a suggestion: who says it (tag), what it says, and whether the user's answer is the same. */
+function SuggestionCard({ id, source, tag, answer, match, applied = false, children }: SuggestionCardProps) {
+  return (
+    <section className={`suggestion suggestion--${source}`} aria-labelledby={id}>
+      <h4 id={id} className="suggestion__head">
+        <span className={`source-tag source-tag--${source}`}>{tag}</span>
+        {applied && <span className="source-tag source-tag--applied">{t('reveal.applied')}</span>}
+        <span className="suggestion__answer">{answer}</span>
+        {match && (
+          <span className={`suggestion__agree suggestion__agree--${match.isMatch ? 'same' : 'differs'}`}>
+            {t(match.isMatch ? 'reveal.sameAsYours' : 'reveal.differsFromYours')}
+          </span>
+        )}
+      </h4>
+      {children}
+      {match && !match.isMatch && <FieldList match={match} />}
+    </section>
+  );
+}
+
 function AiSuggestion({ suggestion, match, applied }: { suggestion: Suggestion; match: MatchResult | null; applied: boolean }) {
   const evidence = suggestion.provenance.evidence.filter((item) => item.kind !== 'llm-model');
+  const confidence = suggestion.provenance.confidence;
   return (
-    <section className="reveal__section" aria-labelledby="reveal-ai">
-      <h4 id="reveal-ai" className="reveal__heading">
-        {t('reveal.ai', { model: servedModel(suggestion.provenance.evidence) })}
-        {applied && <span className="badge"> {t('reveal.applied')}</span>}
-      </h4>
-      <p className="reveal__answer">{formatAnswer(suggestion.proposedValue)}</p>
-      <p className="reveal__reason">
-        {suggestion.provenance.confidence !== null && (
-          <span className="badge badge--muted">{t('reveal.confidence', { value: suggestion.provenance.confidence.toFixed(2) })}</span>
-        )}{' '}
-        {suggestion.provenance.rationale}
-      </p>
+    <SuggestionCard
+      id="reveal-ai"
+      source="ai"
+      tag={t('reveal.aiTag', { model: servedModel(suggestion.provenance.evidence) })}
+      answer={formatAnswer(suggestion.proposedValue)}
+      match={match}
+      applied={applied}
+    >
+      {suggestion.provenance.rationale && <p className="suggestion__why">{suggestion.provenance.rationale}</p>}
+      {confidence !== null && (
+        <p className="suggestion__confidence">
+          <meter min={0} max={1} value={confidence} aria-hidden="true" />
+          <span>{t('reveal.confidenceNote', { value: confidence.toFixed(2) })}</span>
+        </p>
+      )}
       {evidence.length > 0 && (
-        <details>
+        <details className="suggestion__evidence">
           <summary>{t('reveal.evidence')}</summary>
           <ul className="reveal__evidence">
             {evidence.map((item) => (
@@ -42,15 +80,19 @@ function AiSuggestion({ suggestion, match, applied }: { suggestion: Suggestion; 
           </ul>
         </details>
       )}
-      {match && <FieldList match={match} />}
-    </section>
+    </SuggestionCard>
   );
 }
 
-/** Rule and AI suggestions, the walkthrough note and warnings, shown once the user answered or skipped. */
+/**
+ * Who suggests what, once the user answered or skipped: the rules (with the rule and its evidence), an AI model (with its
+ * rationale, and its confidence marked as the model's own), and the walkthrough; each says whether the user's answer is
+ * the same.
+ */
 export function RevealPanel({ reveal }: { reveal: ItemReveal }) {
   const note = reveal.walkthrough;
   const ai = reveal.llmSuggestion;
+  const rule = reveal.suggestion.rule;
   return (
     <div className="reveal">
       {reveal.warnings.map((warning) => (
@@ -59,38 +101,36 @@ export function RevealPanel({ reveal }: { reveal: ItemReveal }) {
         </p>
       ))}
 
-      <section className="reveal__section" aria-labelledby="reveal-suggestion">
-        <h4 id="reveal-suggestion" className="reveal__heading">
-          {ai ? t('reveal.rules') : t('reveal.suggestion')}
-          {ai && reveal.appliedSource === 'rule' && <span className="badge"> {t('reveal.applied')}</span>}
-        </h4>
-        <p className="reveal__answer">{formatAnswer(reveal.suggestion.proposedValue)}</p>
-        <p className="reveal__reason">
-          <span className="badge badge--muted">{reveal.suggestion.rule}</span> {reveal.suggestion.provenance.evidence.map(evidenceText).join(' ')}
-        </p>
-        <FieldList match={reveal.suggestionMatch} />
-      </section>
+      <SuggestionCard
+        id="reveal-suggestion"
+        source="rule"
+        tag={rule ? t('reveal.ruleTag', { rule }) : t('reveal.suggestion')}
+        answer={formatAnswer(reveal.suggestion.proposedValue)}
+        match={reveal.suggestionMatch}
+        applied={ai !== null && reveal.appliedSource === 'rule'}
+      >
+        <p className="suggestion__why">{reveal.suggestion.provenance.evidence.map(evidenceText).join(' ')}</p>
+      </SuggestionCard>
 
       {ai && (
         <>
-          <p className="reveal__agreement">
-            {sameProposal(reveal.suggestion.proposedValue, ai.proposedValue) ? t('reveal.agree') : t('reveal.disagree')}
-          </p>
+          <p className="reveal__agreement">{sameProposal(reveal.suggestion.proposedValue, ai.proposedValue) ? t('reveal.agree') : t('reveal.disagree')}</p>
           <AiSuggestion suggestion={ai} match={reveal.llmMatch} applied={reveal.appliedSource === 'llm'} />
         </>
       )}
 
       {note && (
-        <section className="reveal__section" aria-labelledby="reveal-walkthrough">
-          <h4 id="reveal-walkthrough" className="reveal__heading">
-            {t('reveal.walkthrough')}
-          </h4>
+        <SuggestionCard
+          id="reveal-walkthrough"
+          source="guide"
+          tag={t('reveal.walkthrough')}
+          answer={note.available && note.expected ? formatAnswer(note.expected) : '—'}
+          match={note.available ? note.match : null}
+        >
           <EnglishContentNote />
           {note.available && note.expected && note.match ? (
             <>
-              <p className="reveal__answer">{formatAnswer(note.expected)}</p>
-              <FieldList match={note.match} />
-              <p className="reveal__explanation">{note.explanation}</p>
+              <p className="suggestion__why">{note.explanation}</p>
               {note.assumptions.map((assumption) => (
                 <p key={`${assumption.step}:${assumption.targetId}`} className="reveal__assumption">
                   {describeAssumption(assumption)}
@@ -98,9 +138,9 @@ export function RevealPanel({ reveal }: { reveal: ItemReveal }) {
               ))}
             </>
           ) : (
-            <p className="reveal__explanation">{t('reveal.noNote')}</p>
+            <p className="suggestion__why">{t('reveal.noNote')}</p>
           )}
-        </section>
+        </SuggestionCard>
       )}
     </div>
   );

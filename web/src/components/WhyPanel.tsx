@@ -1,5 +1,6 @@
 import type { Premise, Why } from '../api/knowledgeGraph';
 import { isMessageKey, t } from '../i18n';
+import { Icon } from './Icon';
 
 interface WhyPanelProps {
   why: Why | null;
@@ -37,24 +38,44 @@ function ruleTitle(rule: string): string {
   return isMessageKey(key) ? t(key) : rule;
 }
 
-function PremiseItem({ why, premise, onExplain }: { why: Why; premise: Premise; onExplain: (tripleId: string) => void }) {
-  const triple = premise.triple;
-  const object = triple.isLiteral ? `"${triple.value}"` : label(why, triple.value);
+function Triple({ why, triple }: { why: Why; triple: Premise['triple'] }) {
   return (
-    <li className={`why-premise why-premise--${premise.origin}`}>
-      <p>
-        <span className="badge badge--muted">{t(`origin.${premise.origin}`)}</span> {label(why, triple.subject)} <em>{label(why, triple.predicate)}</em> {object}
-      </p>
+    <span className="triple">
+      <span className="triple__part">{label(why, triple.subject)}</span>
+      <em className="triple__predicate">{label(why, triple.predicate)}</em>
+      <span className="triple__part">{triple.isLiteral ? `"${triple.value}"` : label(why, triple.value)}</span>
+    </span>
+  );
+}
+
+function PremiseItem({ why, premise, onExplain }: { why: Why; premise: Premise; onExplain: (tripleId: string) => void }) {
+  return (
+    <li className={`derivation__step why-premise why-premise--${premise.origin}`}>
+      <span className={`source-tag source-tag--origin-${premise.origin}`}>{t(`origin.${premise.origin}`)}</span>
+      <Triple why={why} triple={premise.triple} />
       {premise.source && (
-        <p className="panel__hint">{t('why.source', { table: premise.source.table, key: premise.source.key, column: premise.source.column ?? '—' })}</p>
+        <p className="why-premise__source">
+          <span className="visually-hidden">{t('why.source', { table: premise.source.table, key: premise.source.key, column: premise.source.column ?? '—' })}</span>
+          <span className="chip chip--static" aria-hidden="true">
+            {premise.source.table}
+          </span>
+          <span className="chip chip--static" aria-hidden="true">
+            {t('why.row', { key: premise.source.key })}
+          </span>
+          {premise.source.column && (
+            <span className="chip chip--static" aria-hidden="true">
+              {t('why.column', { column: premise.source.column })}
+            </span>
+          )}
+        </p>
       )}
-      {premise.decision && <p className="panel__hint">{t('why.decision', { step: t(`guidedStep.${premise.decision.step}`), target: premise.decision.targetId })}</p>}
+      {premise.decision && <p className="why-premise__decision">{t('why.decision', { step: t(`guidedStep.${premise.decision.step}`), target: premise.decision.targetId })}</p>}
       {premise.origin === 'inferred' && (
         <button
           type="button"
           className="button button--small"
           onClick={() => {
-            onExplain(triple.id);
+            onExplain(premise.triple.id);
           }}
         >
           {t('why.explainPremise')}
@@ -64,13 +85,24 @@ function PremiseItem({ why, premise, onExplain }: { why: Why; premise: Premise; 
   );
 }
 
-/** "Why?": the rule that inferred a triple and the premises it used; inferred premises can be explained in turn. */
+/**
+ * "Why?": a derivation read top to bottom: the premises (rows of the database, statements of the ontology, earlier
+ * inferences), the rule that combined them, and the inferred statement. Only what the server returns is shown.
+ */
 export function WhyPanel({ why, loading, error, onExplain, onClose }: WhyPanelProps) {
   return (
-    <article className="decision-card why-panel" aria-labelledby="why-title">
-      <h3 id="why-title" className="decision-card__title">
-        {t('why.title')}
-      </h3>
+    <article className="decision-card why-panel inspector" aria-labelledby="why-title">
+      <header className="inspector__head why-panel__head">
+        <div>
+          <p className="section-label">{t('why.eyebrow')}</p>
+          <h3 id="why-title" className="decision-card__title">
+            {t('why.title')}
+          </h3>
+        </div>
+        <button type="button" className="icon-button" aria-label={t('ai.close')} title={t('ai.close')} onClick={onClose}>
+          <Icon name="close" size={16} />
+        </button>
+      </header>
       {loading && <p className="panel__hint">{t('kg.loading')}</p>}
       {error && (
         <p role="alert" className="decision-card__error">
@@ -78,31 +110,36 @@ export function WhyPanel({ why, loading, error, onExplain, onClose }: WhyPanelPr
         </p>
       )}
       {why && (
-        <>
-          <p className="why-panel__triple">
-            {label(why, why.triple.subject)} <em>{label(why, why.triple.predicate)}</em> {why.triple.isLiteral ? `"${why.triple.value}"` : label(why, why.triple.value)}
-          </p>
-          <h4 className="reveal__heading">
-            {ruleTitle(why.rule)} <code className="badge badge--muted">{why.rule}</code>
-          </h4>
-          <p className="reveal__explanation">{ruleExplanation(why)}</p>
-          {why.ruleDefinition && (
-            <details className="why-panel__definition">
-              <summary>{t('why.definition')}</summary>
-              <pre className="metric-check__sql">{why.ruleDefinition}</pre>
-            </details>
-          )}
-          <h4 className="reveal__heading">{t('why.premises')}</h4>
-          <ul className="why-premises">
-            {why.premises.map((premise) => (
-              <PremiseItem key={premise.triple.id} why={why} premise={premise} onExplain={onExplain} />
-            ))}
-          </ul>
-        </>
+        <ol className="derivation">
+          <li className="derivation__group">
+            <h4 className="section-label">{t('why.premises')}</h4>
+            <ul className="why-premises">
+              {why.premises.map((premise) => (
+                <PremiseItem key={premise.triple.id} why={why} premise={premise} onExplain={onExplain} />
+              ))}
+            </ul>
+          </li>
+          <li className="derivation__group derivation__rule">
+            <h4 className="section-label">{t('why.rule')}</h4>
+            <p className="derivation__rule-title">
+              {ruleTitle(why.rule)} <code className="source-tag source-tag--rule">{why.rule}</code>
+            </p>
+            <p className="reveal__explanation">{ruleExplanation(why)}</p>
+            {why.ruleDefinition && (
+              <details className="why-panel__definition">
+                <summary>{t('why.definition')}</summary>
+                <pre className="metric-check__sql">{why.ruleDefinition}</pre>
+              </details>
+            )}
+          </li>
+          <li className="derivation__group derivation__conclusion">
+            <h4 className="section-label">{t('why.conclusion')}</h4>
+            <p className="why-panel__triple">
+              <Triple why={why} triple={why.triple} />
+            </p>
+          </li>
+        </ol>
       )}
-      <button type="button" className="button" onClick={onClose}>
-        {t('ai.close')}
-      </button>
     </article>
   );
 }

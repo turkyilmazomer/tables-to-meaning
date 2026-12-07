@@ -47,6 +47,18 @@ describe('WhyPanel', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it('reads as a derivation: premises with their source rows, then the rule, then the inferred statement', () => {
+    render(<WhyPanel why={why} loading={false} error={null} onExplain={vi.fn()} onClose={vi.fn()} />);
+
+    const headings = screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent);
+    expect(headings).toEqual(['Because', 'Rule', 'So the knowledge graph has']);
+    expect(screen.getByText('row 8')).toBeInTheDocument();
+    expect(screen.getByText('column LastName')).toBeInTheDocument();
+    expect(screen.getByText('Inferred')).toBeInTheDocument();
+    expect(screen.getByText('Ontology')).toBeInTheDocument();
+    expect(screen.getAllByText('Andrew Adams')).toHaveLength(1);
+  });
+
   it('shows loading and errors, and falls back to the rule id for unknown rules', () => {
     render(<WhyPanel why={null} loading error="No inferred triple has this id." onExplain={vi.fn()} onClose={vi.fn()} />);
 

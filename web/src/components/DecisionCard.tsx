@@ -4,6 +4,7 @@ import { roleLabel } from '../guided/format';
 import { ClassifyForm, MetricForm, NameForm, RelationshipForm } from './AnswerForms';
 import { ImpactList, markText } from './ImpactList';
 import { RevealPanel } from './RevealPanel';
+import { ontologyStatements } from '../guided/ontologyTerms';
 
 interface DecisionCardProps {
   step: GuidedStep;
@@ -64,15 +65,22 @@ function Facts({ item }: { item: StepItem }) {
         {t('detail.rows', { value: formatNumber(table.rowCount) })}
         {table.role !== 'concept' && <> · {roleLabel(table.role)}</>}
       </p>
-      <ul className="facts__columns">
-        {table.columns.map((column) => (
-          <li key={column.name}>
-            <code>{column.name}</code> <span className="facts__type">{column.declaredType}</span>
-            {column.primaryKey && <span className="badge">{t('column.primaryKey')}</span>}
-            {column.foreignKey && <span className="badge badge--muted">{t('column.foreignKey')}</span>}
-          </li>
-        ))}
-      </ul>
+      <table className="source-table">
+        <tbody>
+          {table.columns.map((column) => (
+            <tr key={column.name}>
+              <th scope="row">
+                <code>{column.name}</code>
+              </th>
+              <td className="facts__type">{column.declaredType}</td>
+              <td>
+                {column.primaryKey && <span className="badge">{t('column.primaryKey')}</span>}
+                {column.foreignKey && <span className="badge badge--muted">{t('column.foreignKey')}</span>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
       {table.outgoing.length > 0 && <p className="facts__meta">{t('facts.references', { list: table.outgoing.join('; ') })}</p>}
       {table.incoming.length > 0 && <p className="facts__meta">{t('facts.referencedBy', { list: table.incoming.join(', ') })}</p>}
     </div>
@@ -111,45 +119,84 @@ export function DecisionCard({ step, item, editable, busy, error, onSubmit, onSk
     submitLabel: pending ? t('form.submit') : t('form.update'),
     onSubmit,
   };
+  const statements = ontologyStatements(item.targetId, item.answer, item.relationship);
 
   return (
-    <article className="decision-card" aria-labelledby="decision-card-title">
-      <h3 id="decision-card-title" className="decision-card__title">
-        {item.metric ? metricTitle(item) : item.targetId}
-      </h3>
-      {item.mark && (
-        <div className={`impact impact--${item.mark.kind}`} role="status">
-          {markText(item.mark)}{' '}
-          {onDismiss && item.status !== 'pending' && (
-            <button type="button" className="button button--small" disabled={busy} onClick={onDismiss}>
-              {t('impact.dismiss')}
-            </button>
-          )}
+    <article className="decision-card inspector" aria-labelledby="decision-card-title">
+      <header className="inspector__head">
+        <p className="section-label">{t(`inspector.kind.${item.kind}`)}</p>
+        <h3 id="decision-card-title" className="decision-card__title">
+          {item.metric ? metricTitle(item) : item.targetId}
+        </h3>
+        {item.mark && (
+          <div className={`impact impact--${item.mark.kind}`} role="status">
+            {markText(item.mark)}{' '}
+            {onDismiss && item.status !== 'pending' && (
+              <button type="button" className="button button--small" disabled={busy} onClick={onDismiss}>
+                {t('impact.dismiss')}
+              </button>
+            )}
+          </div>
+        )}
+        {completed && editable && <p className="inspector__note">{t('step.editCompleted')}</p>}
+      </header>
+      <section className="inspector__section" aria-labelledby="inspector-source">
+        <h4 id="inspector-source" className="section-label">
+          {t('inspector.source')}
+        </h4>
+        <Facts item={item} />
+      </section>
+      <section className="inspector__section inspector__section--decision">
+        {pending && editable && !item.metric?.custom && <p className="decision-card__your-turn">{t('decision.yourTurn')}</p>}
+        <DecisionHeading item={item} />
+        <div key={`${item.targetId}:${item.status}`}>
+          {step === 'classifyTables' && <ClassifyForm {...formProps} />}
+          {step === 'nameConcepts' && <NameForm {...formProps} suggestedColumnLabels={item.reveal?.llmSuggestion?.proposedValue.name?.columnLabels ?? null} />}
+          {step === 'defineRelationships' && item.relationship && <RelationshipForm {...formProps} facts={item.relationship} />}
+          {step === 'defineMetrics' && item.metric && <MetricForm {...formProps} facts={item.metric} onCheck={onCheck} />}
         </div>
+        {pending && editable && !item.metric?.custom && (
+          <button type="button" className="button decision-card__skip" disabled={busy} onClick={onSkip}>
+            {t('form.showSuggestion')}
+          </button>
+        )}
+        {error && (
+          <p role="alert" className="decision-card__error">
+            {error}
+          </p>
+        )}
+        {item.status === 'skipped' && <p className="inspector__note">{t('reveal.skippedNote')}</p>}
+      </section>
+      {item.reveal && !item.metric?.custom && (
+        <section className="inspector__section" aria-labelledby="inspector-why">
+          <h4 id="inspector-why" className="section-label">
+            {t('inspector.why')}
+          </h4>
+          <RevealPanel reveal={item.reveal} />
+        </section>
       )}
-      {completed && editable && <p className="panel__hint">{t('step.editCompleted')}</p>}
-      <Facts item={item} />
-      {pending && editable && !item.metric?.custom && <p className="decision-card__your-turn">{t('decision.yourTurn')}</p>}
-      <DecisionHeading item={item} />
-      <div key={`${item.targetId}:${item.status}`}>
-        {step === 'classifyTables' && <ClassifyForm {...formProps} />}
-        {step === 'nameConcepts' && <NameForm {...formProps} suggestedColumnLabels={item.reveal?.llmSuggestion?.proposedValue.name?.columnLabels ?? null} />}
-        {step === 'defineRelationships' && item.relationship && <RelationshipForm {...formProps} facts={item.relationship} />}
-        {step === 'defineMetrics' && item.metric && <MetricForm {...formProps} facts={item.metric} onCheck={onCheck} />}
-      </div>
-      {pending && editable && !item.metric?.custom && (
-        <button type="button" className="button decision-card__skip" disabled={busy} onClick={onSkip}>
-          {t('form.showSuggestion')}
-        </button>
+      {!pending && statements.length > 0 && (
+        <section className="inspector__section" aria-labelledby="inspector-becomes">
+          <h4 id="inspector-becomes" className="section-label">
+            {t('inspector.becomes')}
+          </h4>
+          <dl className="becomes">
+            {statements.map((statement) => (
+              <div key={`${statement.term}:${statement.text}`} className="becomes__row">
+                <dt>
+                  <code>{statement.term}</code>
+                </dt>
+                <dd>{statement.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       )}
-      {error && (
-        <p role="alert" className="decision-card__error">
-          {error}
-        </p>
+      {impact && (
+        <section className="inspector__section">
+          <ImpactList marks={impact} />
+        </section>
       )}
-      {impact && <ImpactList marks={impact} />}
-      {item.status === 'skipped' && <p className="panel__hint">{t('reveal.skippedNote')}</p>}
-      {item.reveal && !item.metric?.custom && <RevealPanel reveal={item.reveal} />}
     </article>
   );
 }
