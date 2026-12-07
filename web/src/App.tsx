@@ -59,6 +59,8 @@ export function App() {
   const [graphView, setGraphView] = useState<GraphView>('concepts');
   const [whyTripleId, setWhyTripleId] = useState<string | null>(null);
   const [tool, setTool] = useState<Tool | null>(null);
+  // The details panel widened for a side-by-side comparison (answers and Break it).
+  const [wideDetail, setWideDetail] = useState(false);
   const [hideTips, setHideTips] = useState(() => tipsHidden());
   const narrow = useMediaQuery(narrowLayoutQuery);
   const [mobileView, setMobileView] = useState<MobileView>('steps');
@@ -151,10 +153,26 @@ export function App() {
     queries.clearBreak();
     setBreakTarget(null);
   };
-  const askFromBar = (question: string) => {
+  const askFromBar = (question: string, ablation: boolean) => {
     setWhyTripleId(null);
     guided.selectStep('askQuestions');
-    void queries.ask({ question, ablation: true });
+    void queries.ask({ question, ablation });
+  };
+  // The one place to ask a question of your own: under the columns on wide screens, in the steps panel on narrow ones.
+  const queryBar = (inline: boolean) => {
+    const freeText = queries.questions?.freeText;
+    return (
+      <QueryBar
+        inline={inline}
+        enabled={queriesAvailable}
+        busy={queries.busy}
+        serverModel={freeText?.serverModel ?? false}
+        remaining={freeText?.serverModel ? { remaining: freeText.remaining ?? 0, limit: freeText.limit ?? 0 } : null}
+        apiKey={queries.apiKey}
+        onApiKey={queries.setApiKey}
+        onAsk={askFromBar}
+      />
+    );
   };
 
   const selectClass = (classId: string | null) => {
@@ -216,9 +234,7 @@ export function App() {
             selectedAnswerId={answer?.id ?? null}
             busy={queries.busy}
             error={queries.error}
-            apiKey={queries.apiKey}
             canContinue={step.status === 'current'}
-            onApiKey={queries.setApiKey}
             onAsk={(request) => {
               setWhyTripleId(null);
               void queries.ask(request);
@@ -228,6 +244,7 @@ export function App() {
               queries.showAnswer(answerId);
             }}
             onContinue={() => void guided.complete()}
+            composer={narrow ? queryBar(true) : null}
           />
         )}
         {step.step === 'breakIt' && (
@@ -362,6 +379,10 @@ export function App() {
           if (answer.questionId) void queries.ask({ questionId: answer.questionId, ablation: true, regenerate: true });
         }}
         onClose={queries.closeAnswer}
+        wide={wideDetail}
+        onToggleWide={() => {
+          setWideDetail(!wideDetail);
+        }}
       />
     ) : null;
   const breakEdit = breakTarget?.kind === 'edit' ? decisionOf(state.ontology, breakTarget.elementId) : null;
@@ -381,6 +402,7 @@ export function App() {
           if (change && breakTarget.kind === 'edit') runBreak({ askedId: breakTarget.askedId, changes: [change] }, [change]);
           else if (breakRun) runBreak(breakRun.request, breakRun.changes);
         }}
+        changes={breakRun?.changes ?? []}
         onKeep={() => void keepBreak()}
         onDiscard={() => {
           queries.clearBreak();
@@ -417,7 +439,7 @@ export function App() {
     ) : null;
 
   return (
-    <div className="app-shell" data-view={mobileView} data-session={state.sample ? 'active' : 'none'}>
+    <div className="app-shell" data-view={mobileView} data-session={state.sample ? 'active' : 'none'} data-wide={wideDetail && card !== null && (card === answerCard || card === breakCard) ? 'true' : undefined}>
       <header className="app-header">
         <div className="app-header__top">
           <div className="app-header__brand">
@@ -489,14 +511,7 @@ export function App() {
         hint={hideTips ? null : graphHint}
       />
       <DetailPanel ontology={state.ontology} schema={state.schema} selectedClassId={selectedClassId} card={card} guide={guide} />
-      {step?.step === 'askQuestions' && (
-        <QueryBar
-          enabled={queriesAvailable && ((queries.questions?.freeText.serverModel ?? false) || queries.apiKey.trim().length > 0)}
-          busy={queries.busy}
-          onAsk={askFromBar}
-          disabledHint={queriesAvailable ? t('query.barNeedsKey') : undefined}
-        />
-      )}
+      {step?.step === 'askQuestions' && !narrow && queryBar(false)}
       {narrow && state.sample && <MobileTabs view={mobileView} onChange={setMobileView} detailBadge={card !== null} />}
     </div>
   );

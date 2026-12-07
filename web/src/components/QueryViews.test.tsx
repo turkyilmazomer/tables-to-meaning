@@ -8,76 +8,52 @@ import { BreakResult } from './BreakCard';
 import { ImpactList } from './ImpactList';
 import { QueryBar } from './QueryBar';
 import { QueryPanel } from './QueryPanel';
-import { Outcome, TraceStages } from './QueryTraceView';
+import { contribution, Outcome, TraceStages } from './QueryTraceView';
 
 describe('QueryPanel', () => {
-  it('asks ready-made questions without a key and free text only with one', async () => {
+  it('asks ready-made questions without a key, points to the bar for your own and continues', async () => {
     const onAsk = vi.fn();
-    const onApiKey = vi.fn();
     const onContinue = vi.fn();
-    const { rerender } = render(
+    render(
       <QueryPanel
         questions={questionsView}
         selectedAnswerId="q1"
         busy={false}
         error="Boom"
-        apiKey=""
         canContinue
-        onApiKey={onApiKey}
         onAsk={onAsk}
         onShowAnswer={vi.fn()}
         onContinue={onContinue}
       />,
     );
 
-    expect(screen.getByText('no key needed')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Ready-made questions · no key needed' })).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('Boom');
+    expect(screen.getByText(/Type your own question in the bar under the graph/)).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     await userEvent.click(screen.getAllByRole('button', { name: /Which genres brought in the most revenue\?/ })[0] ?? document.body);
     expect(onAsk).toHaveBeenCalledWith({ questionId: 'c2', ablation: true });
-    await userEvent.type(screen.getByLabelText('Ask a question'), 'How many tracks?');
-    expect(screen.getByRole('button', { name: 'Ask' })).toBeDisabled();
-    await userEvent.type(screen.getByLabelText(/Your Claude API key/), 'k');
-    expect(onApiKey).toHaveBeenCalledWith('k');
-
-    rerender(
-      <QueryPanel
-        questions={questionsView}
-        selectedAnswerId={null}
-        busy={false}
-        error={null}
-        apiKey="sk"
-        canContinue
-        onApiKey={onApiKey}
-        onAsk={onAsk}
-        onShowAnswer={vi.fn()}
-        onContinue={onContinue}
-      />,
-    );
-    await userEvent.click(screen.getByLabelText('Also answer without the ontology (schema only)'));
-    await userEvent.click(screen.getByRole('button', { name: 'Ask' }));
-    expect(onAsk).toHaveBeenLastCalledWith({ question: 'How many tracks?', ablation: false });
     await userEvent.click(screen.getByRole('button', { name: 'Continue to Break it' }));
     expect(onContinue).toHaveBeenCalledOnce();
   });
 
-  it('shows the free quota of the server model', () => {
+  it('shows the question bar in place on narrow screens', () => {
     render(
       <QueryPanel
-        questions={{ ...questionsView, freeText: { serverModel: true, remaining: 2, limit: 3 }, history: [] }}
+        questions={{ ...questionsView, history: [] }}
         selectedAnswerId={null}
         busy={false}
         error={null}
-        apiKey=""
         canContinue={false}
-        onApiKey={vi.fn()}
         onAsk={vi.fn()}
         onShowAnswer={vi.fn()}
         onContinue={vi.fn()}
+        composer={<p>bar here</p>}
       />,
     );
 
-    expect(screen.getByText('Free questions left today: 2 of 3.')).toBeInTheDocument();
-    expect(screen.queryByLabelText(/Your Claude API key/)).not.toBeInTheDocument();
+    expect(screen.getByText('bar here')).toBeInTheDocument();
+    expect(screen.queryByText(/Type your own question in the bar/)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Continue to Break it' })).not.toBeInTheDocument();
   });
 });
@@ -212,18 +188,33 @@ describe('Break it', () => {
     expect(screen.getByRole('button', { name: /Revenue/ })).toBeInTheDocument();
   });
 
-  it('shows before and after, the marks, and keeps or discards the change', async () => {
+  it('shows the change, before and after and the marks, and keeps the change only after a confirmation', async () => {
     const onKeep = vi.fn();
     const onDiscard = vi.fn();
-    render(<BreakResult result={breakView} busy={false} apiKey="" onApiKey={vi.fn()} onRetry={vi.fn()} onKeep={onKeep} onDiscard={onDiscard} />);
+    const change = { step: 'defineMetrics' as const, targetId: 'revenue', value: { metric: { label: 'Revenue', description: null, grain: 'Invoice', expression: 'SUM(Invoice.Total)', format: 'currency' as const } } };
+    render(<BreakResult result={breakView} busy={false} apiKey="" onApiKey={vi.fn()} onRetry={vi.fn()} onKeep={onKeep} onDiscard={onDiscard} changes={[change]} />);
 
-    expect(screen.getByText('The result changed.')).toBeInTheDocument();
-    expect(screen.getByText('Before')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'The change' })).toBeInTheDocument();
+    expect(screen.getByText('Revenue · SUM(Invoice.Total)')).toBeInTheDocument();
+    expect(screen.getByText('The result changed.')).toHaveAttribute('role', 'status');
+    expect(screen.getAllByText('Before').length).toBeGreaterThan(0);
     expect(screen.getByText('Affected parts of the ontology: metric.revenue')).toBeInTheDocument();
     expect(screen.getByText(/review: the metric no longer computes/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Keep this change' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Keep this change…' }));
+    expect(onKeep).not.toHaveBeenCalled();
+    expect(screen.getByRole('alertdialog')).toHaveTextContent(/It replaces your decision/);
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Keep this change…' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, replace my decision' }));
     expect(onKeep).toHaveBeenCalledOnce();
+  });
+
+  it('discards the change at once', async () => {
+    const onDiscard = vi.fn();
+    render(<BreakResult result={breakView} busy={false} apiKey="" onApiKey={vi.fn()} onRetry={vi.fn()} onKeep={vi.fn()} onDiscard={onDiscard} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
     expect(onDiscard).toHaveBeenCalledOnce();
   });
 
@@ -274,15 +265,45 @@ describe('Break it', () => {
 });
 
 describe('QueryBar', () => {
-  it('asks free text when enabled and clears the field', async () => {
+  it('asks free text with or without the schema-only answer, once a key is there', async () => {
     const onAsk = vi.fn();
-    const { rerender } = render(<QueryBar enabled={false} busy={false} onAsk={onAsk} />);
+    const onApiKey = vi.fn();
+    const props = { busy: false, serverModel: false, onApiKey, onAsk };
+    const { rerender } = render(<QueryBar {...props} enabled={false} apiKey="" />);
     expect(screen.getByRole('textbox')).toBeDisabled();
 
-    rerender(<QueryBar enabled busy={false} onAsk={onAsk} />);
-    await userEvent.type(screen.getByRole('textbox'), 'How many tracks?{Enter}');
+    rerender(<QueryBar {...props} enabled apiKey="" />);
+    await userEvent.type(screen.getByRole('textbox', { name: 'Ask a question' }), 'How many tracks?{Enter}');
+    expect(onAsk).not.toHaveBeenCalled();
+    await userEvent.type(screen.getByLabelText(/Your Claude API key/), 'k');
+    expect(onApiKey).toHaveBeenCalledWith('k');
 
-    expect(onAsk).toHaveBeenCalledWith('How many tracks?');
-    expect(screen.getByRole('textbox')).toHaveValue('');
+    rerender(<QueryBar {...props} enabled apiKey="sk" />);
+    expect(screen.getByRole('button', { name: 'API key added' })).toBeInTheDocument();
+    await userEvent.click(screen.getByLabelText('Also answer without the ontology (schema only)'));
+    await userEvent.click(screen.getByRole('button', { name: 'Ask' }));
+    expect(onAsk).toHaveBeenCalledWith('How many tracks?', false);
+    expect(screen.getByRole('textbox', { name: 'Ask a question' })).toHaveValue('');
+  });
+
+  it('needs no key with the server model and shows the free quota', () => {
+    render(<QueryBar enabled busy={false} serverModel remaining={{ remaining: 2, limit: 3 }} apiKey="" onApiKey={vi.fn()} onAsk={vi.fn()} />);
+
+    expect(screen.getByText('Free questions left today: 2 of 3.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /API key/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('contribution', () => {
+  it('says what the ontology gave the query and how the verdicts compare, from the trace only', () => {
+    const left = view({ verdict: { correct: true, reason: null } });
+    const right = view({ verdict: { correct: false, reason: null } }, { condition: 'schemaOnly', links: [], paths: [], metricIds: [] });
+
+    const gave = contribution(left, right, traceOntology);
+
+    expect(gave.summary).toBe('Only the answer with the ontology matches the gold answer.');
+    expect(gave.items).toContain('Linked words of the question to the concepts Genre.');
+    expect(gave.items).toContain('Used the certified definition of revenue instead of an expression the model writes.');
+    expect(contribution(view({ verdict: null }), view({ verdict: null }), null).summary).toBeNull();
   });
 });

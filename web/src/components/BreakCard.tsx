@@ -3,6 +3,7 @@ import { fetchStep, type DecisionValue, type GuidedStep } from '../api/guided';
 import type { BreakView, DecisionChange } from '../api/query';
 import type { Ontology } from '../api/types';
 import { t } from '../i18n';
+import { formatAnswer } from '../guided/format';
 import { ImpactList } from './ImpactList';
 import { KeyField } from './KeyField';
 import { Comparison } from './QueryTraceView';
@@ -110,19 +111,52 @@ interface BreakResultProps {
   onRetry: () => void;
   onKeep: () => void;
   onDiscard: () => void;
+  /** The decisions that were changed for this run. */
+  changes?: DecisionChange[];
 }
 
-/** Before and after a what-if change, what it affects, and whether to keep it. */
-export function BreakResult({ result, busy, apiKey, onApiKey, onRetry, onKeep, onDiscard }: BreakResultProps) {
+/** One changed decision: where it is and its new value. */
+function ChangeLine({ change }: { change: DecisionChange }) {
+  const value = { role: null, name: null, relationship: null, ...change.value };
+  return (
+    <li className="break-change">
+      <span className="break-change__where">
+        {t(`guidedStep.${change.step}`)} · <code>{change.targetId}</code>
+      </span>
+      <span className="break-change__value">{formatAnswer(value)}</span>
+    </li>
+  );
+}
+
+/**
+ * Before and after a what-if change: the change itself, whether the result changed, the two queries and results, and
+ * what it does to later decisions. Nothing is saved unless the user keeps the change and confirms it.
+ */
+export function BreakResult({ result, busy, apiKey, onApiKey, onRetry, onKeep, onDiscard, changes = [] }: BreakResultProps) {
+  const [confirming, setConfirming] = useState(false);
   return (
     <div className="break-result">
+      {changes.length > 0 && (
+        <section className="inspector__section" aria-labelledby="break-change-title">
+          <h4 id="break-change-title" className="section-label">
+            {t('breakIt.theChange')}
+          </h4>
+          <ul className="break-changes">
+            {changes.map((change) => (
+              <ChangeLine key={`${change.step}:${change.targetId}`} change={change} />
+            ))}
+          </ul>
+          {result.changedElements.length > 0 && <p className="facts__meta">{t('breakIt.changed', { list: result.changedElements.join(', ') })}</p>}
+        </section>
+      )}
       {result.after ? (
-        <>
-          <p className={`verdict verdict--${result.resultChanged ? 'wrong' : 'correct'}`}>
+        <section className="inspector__section">
+          <p className={`break-result__verdict break-result__verdict--${result.resultChanged ? 'changed' : 'same'}`} role="status">
             {result.resultChanged ? t('breakIt.resultChanged') : t('breakIt.resultSame')}
           </p>
+          <p className="facts__meta">{result.resultChanged ? t('breakIt.resultChangedWhy') : t('breakIt.resultSameWhy')}</p>
           <Comparison left={result.before} right={result.after} leftTitle={t('breakIt.before')} rightTitle={t('breakIt.after')} />
-        </>
+        </section>
       ) : (
         <div className="answer-form">
           <p className="panel__hint">{t('breakIt.needsModel')}</p>
@@ -132,17 +166,47 @@ export function BreakResult({ result, busy, apiKey, onApiKey, onRetry, onKeep, o
           </button>
         </div>
       )}
-      {result.changedElements.length > 0 && <p className="facts__meta">{t('breakIt.changed', { list: result.changedElements.join(', ') })}</p>}
-      <h4>{t('breakIt.marks')}</h4>
-      <ImpactList marks={result.marks} />
-      <div className="answer-card__actions">
-        <button type="button" className="button button--primary" disabled={busy} onClick={onKeep}>
-          {t('breakIt.keep')}
-        </button>
-        <button type="button" className="button" disabled={busy} onClick={onDiscard}>
-          {t('breakIt.discard')}
-        </button>
-      </div>
+      {changes.length === 0 && result.changedElements.length > 0 && <p className="facts__meta">{t('breakIt.changed', { list: result.changedElements.join(', ') })}</p>}
+      <section className="inspector__section">
+        <h4 className="section-label">{t('breakIt.marks')}</h4>
+        <ImpactList marks={result.marks} />
+      </section>
+      {confirming ? (
+        <div className="break-confirm" role="alertdialog" aria-labelledby="break-confirm-text">
+          <p id="break-confirm-text">{t('breakIt.confirm')}</p>
+          <div className="answer-card__actions">
+            <button type="button" className="button button--danger" disabled={busy} onClick={onKeep}>
+              {t('breakIt.confirmKeep')}
+            </button>
+            <button
+              type="button"
+              className="button"
+              disabled={busy}
+              onClick={() => {
+                setConfirming(false);
+              }}
+            >
+              {t('breakIt.cancel')}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="answer-card__actions break-result__actions">
+          <button type="button" className="button button--primary" disabled={busy} onClick={onDiscard}>
+            {t('breakIt.discard')}
+          </button>
+          <button
+            type="button"
+            className="button"
+            disabled={busy}
+            onClick={() => {
+              setConfirming(true);
+            }}
+          >
+            {t('breakIt.keep')}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -159,10 +223,11 @@ interface BreakCardProps {
   onRun: (change: DecisionChange | null) => void;
   onKeep: () => void;
   onDiscard: () => void;
+  changes?: DecisionChange[];
 }
 
 /** Step 6, right panel: the change being tried and its result. */
-export function BreakCard({ sessionId, title, edit, result, busy, apiKey, onApiKey, onRun, onKeep, onDiscard }: BreakCardProps) {
+export function BreakCard({ sessionId, title, edit, result, busy, apiKey, onApiKey, onRun, onKeep, onDiscard, changes = [] }: BreakCardProps) {
   return (
     <article className="decision-card break-card" aria-labelledby="break-card-title">
       <h3 id="break-card-title" className="decision-card__title">
@@ -180,6 +245,7 @@ export function BreakCard({ sessionId, title, edit, result, busy, apiKey, onApiK
           }}
           onKeep={onKeep}
           onDiscard={onDiscard}
+          changes={changes}
         />
       )}
     </article>

@@ -3815,3 +3815,340 @@ body {
     background: transparent;
   }
 }
+
+/* ---------- Query journey and Break it (UX5) ---------- */
+
+/* The answer's head: question, verdicts, actions. */
+.answer-card__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+}
+
+.answer-card__summary {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.answer-card__actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.verdict-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.verdict-chip--correct {
+  border-color: color-mix(in srgb, var(--ok) 40%, var(--border));
+  background: color-mix(in srgb, var(--ok) 10%, var(--surface));
+  color: var(--ok);
+}
+
+.verdict-chip--wrong {
+  border-color: color-mix(in srgb, var(--bad) 40%, var(--border));
+  background: color-mix(in srgb, var(--bad) 10%, var(--surface));
+  color: var(--bad);
+}
+
+/* The trace as a timeline: numbered stages along a line. */
+.trace {
+  gap: 10px;
+}
+
+.trace__timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trace__stage {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 0 0 16px 30px;
+  border-left: 1px solid var(--border);
+  margin-left: 10px;
+}
+
+.trace__stage:last-child {
+  border-left-color: transparent;
+}
+
+.trace__dot {
+  position: absolute;
+  top: -1px;
+  left: -11px;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+}
+
+.trace__stage--reached .trace__dot {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.trace__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 650;
+}
+
+.trace__meta {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+}
+
+.trace__guard {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  color: var(--ok);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+.trace__guard-mark {
+  font-weight: 700;
+}
+
+.sql-block {
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+}
+
+.sql-block__keyword {
+  color: var(--source-ai);
+  font-weight: 600;
+}
+
+/* The comparison: verdicts first, then what the ontology gave, then the two queries. */
+.comparison {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.comparison__verdicts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.contribution {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.contribution:empty {
+  display: none;
+}
+
+.contribution__summary {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.contribution__title {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.contribution__list {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.answer-card__compare {
+  position: relative;
+}
+
+.answer-card__wide {
+  position: absolute;
+  top: 10px;
+  right: 0;
+}
+
+/* Side by side: the details panel takes more room while a comparison is open. */
+@media (min-width: 1101px) {
+  .app-shell[data-wide='true'] {
+    grid-template-columns: minmax(240px, 280px) minmax(0, 1fr) minmax(560px, 50%);
+  }
+
+  .app-shell[data-wide='true'] .comparison__columns {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* The question bar: the question, then its options. */
+.query-bar {
+  display: grid;
+  gap: 6px;
+}
+
+.query-bar.query-bar--inline {
+  display: grid;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.query-bar__row {
+  display: flex;
+  gap: 8px;
+}
+
+.query-bar__input {
+  min-width: 0;
+}
+
+.query-bar__submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+}
+
+.query-bar__options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.query-bar__option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.query-bar__key--set {
+  border-color: color-mix(in srgb, var(--ok) 45%, var(--border));
+  color: var(--ok);
+}
+
+.query-bar__key-panel {
+  max-width: 560px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+/* Break it: the change, the verdict, the comparison; keeping it needs a confirmation. */
+.break-changes {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.break-change {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px dashed color-mix(in srgb, var(--inferred) 55%, var(--border));
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--inferred) 7%, var(--surface));
+  font-size: var(--fs-sm);
+}
+
+.break-change__where {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.break-change__value {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.break-result__verdict {
+  margin: 0;
+  font-size: var(--fs-base);
+  font-weight: 650;
+}
+
+.break-result__verdict--changed {
+  color: var(--bad);
+}
+
+.break-result__verdict--same {
+  color: var(--ok);
+}
+
+.break-result__actions,
+.break-confirm {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.break-confirm {
+  display: grid;
+  gap: 8px;
+}
+
+.break-confirm p {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.button--danger {
+  border-color: var(--bad);
+  background: var(--bad);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.break-panel select,
+.query-panel select {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Supporting lines in the right panel stay small and quiet. */
+.panel--detail .facts__meta {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
