@@ -2,6 +2,7 @@ import type { SessionOverview, StepView } from '../api/guided';
 import { guidedSteps } from '../api/guided';
 import { nextAction, stepTerms } from '../guided/guide';
 import { t } from '../i18n';
+import { BehindTheScenes } from './BehindTheScenes';
 import { Term } from './Term';
 
 interface StepGuideProps {
@@ -9,10 +10,13 @@ interface StepGuideProps {
   overview: SessionOverview;
   /** Hides the tips (remembered); the step panel offers to show them again. */
   onHide: () => void;
+  /** For the download links of "Behind the scenes". */
+  sessionId?: string | null;
+  mappingAvailable?: boolean;
 }
 
 /** "What to do now" for the viewed step: its task, how to go about it, the next action and the words it uses. */
-export function StepGuide({ step, overview, onHide }: StepGuideProps) {
+export function StepGuide({ step, overview, onHide, sessionId = null, mappingAvailable = false }: StepGuideProps) {
   const action = nextAction(step, overview);
   const number = guidedSteps.indexOf(step.step) + 1;
   return (
@@ -35,6 +39,7 @@ export function StepGuide({ step, overview, onHide }: StepGuideProps) {
           <Term key={term} id={term} />
         ))}
       </div>
+      <BehindTheScenes step={step.step} sessionId={sessionId} mappingAvailable={mappingAvailable} />
       <button type="button" className="button button--link step-guide__hide" onClick={onHide}>
         {t('guide.hide')}
       </button>

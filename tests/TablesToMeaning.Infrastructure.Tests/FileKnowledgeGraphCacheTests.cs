@@ -65,28 +65,36 @@ public sealed class FileKnowledgeGraphCacheTests : IDisposable
         await _store.CreateFromSampleAsync(target, Chinook, cancellationToken);
         await _cache.TryRestoreAsync(Key, target, cancellationToken);
 
+        // The restores start once the reader is reading and go on until it has read many times, so the two always
+        // overlap, however fast the machine.
+        const int MinimumRestores = 40;
+        const int MinimumReads = 20;
         using var restoring = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var reading = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var reads = 0;
         var reader = Task.Run(
             async () =>
             {
-                var reads = 0;
                 while (!restoring.IsCancellationRequested)
                 {
                     (await _store.ReadTextArtifactAsync(target, SessionArtifact.KnowledgeGraph, CancellationToken.None)).ShouldBe(Content(SessionArtifact.KnowledgeGraph));
-                    reads++;
+                    Interlocked.Increment(ref reads);
+                    reading.TrySetResult();
                 }
-
-                return reads;
             },
             cancellationToken);
 
-        for (var attempt = 0; attempt < 40; attempt++)
+        await reading.Task.WaitAsync(TimeSpan.FromSeconds(30), cancellationToken);
+        var restores = 0;
+        while (restores < MinimumRestores || Volatile.Read(ref reads) < MinimumReads)
         {
             (await _cache.TryRestoreAsync(Key, target, cancellationToken)).ShouldBeTrue();
+            restores++;
         }
 
         await restoring.CancelAsync();
-        (await reader).ShouldBeGreaterThan(0);
+        await reader;
+        Volatile.Read(ref reads).ShouldBeGreaterThanOrEqualTo(MinimumReads);
     }
 
     public void Dispose()

@@ -2,6 +2,9 @@ import cytoscape, { type EdgeSingular, type ElementDefinition } from 'cytoscape'
 import elk from 'cytoscape-elk';
 import { useEffect, useRef } from 'react';
 import type { InstanceGraph } from '../api/knowledgeGraph';
+import { fitOnResize } from '../graph/fitOnResize';
+
+const graphPadding = 24;
 
 cytoscape.use(elk);
 
@@ -80,7 +83,7 @@ export function InstanceGraphView({ graph, label, onSelectInference }: InstanceG
         },
         { selector: 'edge.hover', style: { 'text-opacity': 1, width: 3 } },
       ],
-      layout: { name: 'elk', elk: { algorithm: 'layered', 'elk.direction': 'DOWN' }, fit: true, padding: 24 } as cytoscape.LayoutOptions,
+      layout: { name: 'elk', elk: { algorithm: 'layered', 'elk.direction': 'DOWN' }, fit: true, padding: graphPadding } as cytoscape.LayoutOptions,
       wheelSensitivity: 0.3,
     });
     // Inferred edges are many; their labels appear on hover to keep the view readable.
@@ -93,7 +96,9 @@ export function InstanceGraphView({ graph, label, onSelectInference }: InstanceG
     cy.on('tap', 'edge.inferred', (event) => {
       onSelect.current((event.target as EdgeSingular).id());
     });
+    const stopFitting = fitOnResize(cy, container.current, graphPadding);
     return () => {
+      stopFitting();
       cy.destroy();
     };
   }, [graph]);

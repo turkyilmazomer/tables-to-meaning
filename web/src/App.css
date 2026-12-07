@@ -82,6 +82,8 @@ body {
 }
 
 .panel {
+  /* Contains absolutely positioned children (visually hidden text) so they scroll with the panel, not the page. */
+  position: relative;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -1115,10 +1117,6 @@ body {
 
 /* Instances view and "Why?" */
 .graph-view-toggle {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  z-index: 1;
   display: flex;
   gap: 4px;
 }
@@ -1156,10 +1154,6 @@ body {
 }
 
 .instances-concept {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 1;
   display: flex;
   gap: 6px;
   align-items: center;
@@ -1708,4 +1702,343 @@ body {
   color: var(--muted);
   font-size: 0.8rem;
   font-style: italic;
+}
+
+/* ---------- M8.1 narrow screens ---------- */
+
+.mobile-tabs {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  /* Tablets: the steps stay on the left; the graph and the details share the right side, switched by the tabs. */
+  .app-shell {
+    grid-template-columns: minmax(260px, 340px) 1fr;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      'header header'
+      'pipeline main'
+      'tabs tabs';
+    height: 100dvh;
+  }
+
+  .panel--graph,
+  .panel--detail {
+    grid-area: main;
+  }
+
+  .app-shell[data-view='detail'] .panel--graph,
+  .app-shell[data-view='graph'] .panel--detail,
+  .app-shell[data-view='steps'] .panel--detail {
+    display: none;
+  }
+
+  .query-bar {
+    display: none;
+  }
+
+  .mobile-tabs {
+    display: flex;
+    grid-area: tabs;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .mobile-tabs__tab {
+    position: relative;
+    display: inline-flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    gap: 2px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.8rem;
+  }
+
+  .mobile-tabs__tab--active {
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .mobile-tabs__icon {
+    font-size: 1.1rem;
+    line-height: 1;
+  }
+
+  .mobile-tabs__badge {
+    position: absolute;
+    top: 6px;
+    right: calc(50% - 26px);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ok);
+  }
+
+  /* The steps tab is only for phones: on tablets the steps are always visible. */
+  .mobile-tabs__tab--steps {
+    display: none;
+  }
+
+  /* Before a session the start screen uses the whole width. */
+  .app-shell[data-session='none'] {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'header'
+      'main';
+  }
+
+  .app-shell[data-session='none'] .panel--pipeline,
+  .app-shell[data-session='none'] .panel--detail {
+    display: none;
+  }
+
+  .app-shell[data-session='none'] .panel--graph {
+    display: flex;
+  }
+}
+
+@media (max-width: 760px) {
+  /* Phones: one area at a time. */
+  .app-shell {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'header'
+      'main'
+      'tabs';
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .panel--pipeline {
+    grid-area: main;
+  }
+
+  .app-shell[data-view='graph'] .panel--pipeline,
+  .app-shell[data-view='detail'] .panel--pipeline {
+    display: none;
+  }
+
+  .app-shell[data-session='active'][data-view='steps'] .panel--graph {
+    display: none;
+  }
+
+  .language-switch .chip {
+    min-height: 36px;
+  }
+
+  .mobile-tabs {
+    position: sticky;
+    bottom: 0;
+  }
+
+  .mobile-tabs__tab--steps {
+    display: inline-flex;
+  }
+
+  .panel {
+    padding: 12px;
+  }
+
+  .app-header {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .app-title {
+    font-size: 1.05rem;
+  }
+
+  .app-tagline {
+    font-size: 0.8rem;
+  }
+
+  /* Once a sample is open the tagline gives way to the work. */
+  .app-shell[data-session='active'] .app-tagline {
+    display: none;
+  }
+
+  .app-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .api-status {
+    display: none;
+  }
+
+  .synthetic-banner {
+    font-size: 0.75rem;
+  }
+
+  /* Touch targets. */
+  .item-list__item,
+  .step-bar__item,
+  .chip,
+  .button {
+    min-height: 44px;
+  }
+
+  .how-it-works__paths {
+    grid-template-columns: 1fr;
+  }
+
+  .sample-picker__list {
+    grid-template-columns: 1fr;
+  }
+
+  .graph-legend {
+    position: static;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding-top: 6px;
+  }
+
+  .term__definition {
+    position: static;
+    margin-top: 6px;
+  }
+}
+
+/* ---------- M8.2 collapsible sections ---------- */
+
+.more-section {
+  margin-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.more-section__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding: 10px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.more-section__summary::-webkit-details-marker {
+  display: none;
+}
+
+.more-section__summary::before {
+  content: '▸';
+  color: var(--muted);
+  transition: transform 120ms ease;
+}
+
+.more-section[open] > .more-section__summary::before {
+  transform: rotate(90deg);
+}
+
+.more-section__title {
+  font-weight: 600;
+}
+
+.more-section__line {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* The section's summary already names it: the panel's own title would repeat it. */
+.more-section__body > section > .step-panel__title:first-child {
+  display: none;
+}
+
+.auto-card {
+  margin-top: 10px;
+}
+
+/* ---------- M8.3 Ontology / Data explanation ---------- */
+
+.graph-panel__about {
+  margin: 4px 0 8px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.graph-panel__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.why-panel__definition {
+  margin: 4px 0 12px;
+  font-size: 0.9rem;
+}
+
+/* ---------- M8.4 key purpose and ready-made questions ---------- */
+
+.key-field__need {
+  display: block;
+  margin: 2px 0 4px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: normal;
+}
+
+.ready-questions {
+  margin: 8px 0 12px;
+  padding: 8px 10px 4px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+}
+
+.ready-questions .query-panel__heading {
+  margin-top: 0;
+}
+
+.ready-questions .item-list__caption {
+  color: var(--ok);
+}
+
+/* ---------- M8.5 behind the scenes ---------- */
+
+.behind {
+  margin: 10px 0 4px;
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px dashed var(--border);
+}
+
+.behind__summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.behind__text {
+  margin: 8px 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.behind__links {
+  margin: 0 0 4px;
+  padding-left: 18px;
+  font-size: 0.88rem;
+}
+
+.how-it-works__technical {
+  margin: 10px 0 0;
+  font-size: 0.9rem;
 }

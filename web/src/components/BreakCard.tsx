@@ -126,7 +126,7 @@ export function BreakResult({ result, busy, apiKey, onApiKey, onRetry, onKeep, o
       ) : (
         <div className="answer-form">
           <p className="panel__hint">{t('breakIt.needsModel')}</p>
-          <KeyField apiKey={apiKey} onChange={onApiKey} />
+          <KeyField apiKey={apiKey} onChange={onApiKey} need={t('key.need.breakIt')} />
           <button type="button" className="button button--primary" disabled={busy || apiKey.trim().length === 0} onClick={onRetry}>
             {t('breakIt.try')}
           </button>

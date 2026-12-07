@@ -8,18 +8,21 @@ export const consoleSpendLimitsUrl = 'https://platform.claude.com/spending/spend
 interface KeyFieldProps {
   apiKey: string;
   onChange: (value: string) => void;
+  /** What the key is needed for here, and what works without it. */
+  need: string;
 }
 
 /**
  * A Claude API key the user brings. It lives in React state only (never in localStorage, sessionStorage or a cookie)
  * and goes with the requests that need it. The note says exactly that, and suggests a separate key with a spend limit.
  */
-export function KeyField({ apiKey, onChange }: KeyFieldProps) {
+export function KeyField({ apiKey, onChange, need }: KeyFieldProps) {
   const noteId = useId();
   return (
     <div className="key-field">
       <label className="answer-form__field">
         {t('key.label')}
+        <span className="key-field__need">{need}</span>
         <input
           type="password"
           name="claude-api-key"

@@ -72,6 +72,24 @@ domain of your own is a one-line change in that class (and its snapshot tests).
 The IRIs do not have to resolve. If you later want them to (Linked Data style), serve the Turtle export at that address;
 the app does not do it.
 
+## Releases
+
+A version tag publishes the Docker image to GitHub Container Registry and creates a GitHub release
+(`.github/workflows/release.yml`):
+
+```bash
+git tag -a v1.0.0 -m "Tables to Meaning 1.0.0"
+git push origin v1.0.0
+```
+
+- The image is built for `linux/amd64` and `linux/arm64`. The web and .NET build stages run on the runner's platform
+  (`FROM --platform=$BUILDPLATFORM`); their output is portable, so only the small runtime stage runs under emulation.
+- Tags: `1.0.0`, `1.0`, `1` and `latest`, at `ghcr.io/turkyilmazomer/tables-to-meaning`.
+- The release gets generated notes and the `docker run` line.
+- Keep `<Version>` in `Directory.Build.props` and `version` in `web/package.json` equal to the tag.
+- **Once, after the first release:** a new GHCR package is private. Open the package on GitHub (profile → Packages →
+  tables-to-meaning → Package settings) and set its visibility to public, or `docker pull` asks for a login.
+
 ## Hosting on Railway
 
 Railway builds the [Dockerfile](../Dockerfile) as it is. Service settings:

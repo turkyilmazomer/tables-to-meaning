@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { technicalDocsUrl } from './BehindTheScenes';
 
 /** The start screen's explanation: what the app does, the three-part journey and the two paths. */
 export function HowItWorks() {
@@ -30,6 +31,11 @@ export function HowItWorks() {
           <dd>{t('how.build.text')}</dd>
         </div>
       </dl>
+      <p className="how-it-works__technical">
+        <a href={technicalDocsUrl(null)} target="_blank" rel="noopener noreferrer">
+          {t('how.technical')}
+        </a>
+      </p>
     </section>
   );
 }

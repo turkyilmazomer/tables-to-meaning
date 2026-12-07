@@ -133,7 +133,7 @@ export function AiPanel({ status, preview, progress, busy, error, autoAvailable,
                 <span className="panel__hint">{t('ai.modelHint')}</span>
               </label>
             )}
-            <KeyField apiKey={apiKey} onChange={setApiKey} />
+            <KeyField apiKey={apiKey} onChange={setApiKey} need={t('key.need.suggestions')} />
           </fieldset>
           <div className="ai-panel__actions">
             <button

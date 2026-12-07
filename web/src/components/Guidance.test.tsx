@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { GuidedStep, SessionOverview, StepView } from '../api/guided';
 import { guidedSteps } from '../api/guided';
+import { availableArtifacts, BehindTheScenes, technicalDocsUrl } from './BehindTheScenes';
 import { DetailPanel } from './DetailPanel';
 import { HowItWorks } from './HowItWorks';
 import { StepGuide } from './StepGuide';
@@ -38,6 +39,7 @@ describe('Guidance', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
     expect(screen.getByText('Explore a sample')).toBeInTheDocument();
     expect(screen.getByText('Build with your own database')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /technical/i })).toHaveAttribute('href', expect.stringMatching(/docs\/how-it-works\.md$/) as string);
   });
 
   it('says what to do in the step, what comes next and lets the tips be hidden', async () => {
@@ -46,11 +48,24 @@ describe('Guidance', () => {
 
     expect(screen.getByText('Step 1 of 6')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Say what each table is' })).toBeInTheDocument();
-    expect(screen.getByText(/Pick a table from the list on the left/)).toBeInTheDocument();
+    expect(screen.getByText(/Pick a table in the step's list/)).toBeInTheDocument();
     expect(screen.getByText(/2 of 2 items still need your answer/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'link table' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Hide tips' }));
     expect(onHide).toHaveBeenCalledOnce();
+  });
+
+  it('explains behind the scenes with the step output to download and the technical page', async () => {
+    render(<BehindTheScenes step="defineRelationships" sessionId="abc" mappingAvailable />);
+
+    await userEvent.click(screen.getByText('Behind the scenes'));
+    expect(screen.getByText(/R2RML mapping turns every row into triples/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Download the R2RML mapping (Turtle)' })).toHaveAttribute('href', '/api/sessions/abc/export?artifact=mapping&format=turtle');
+    expect(screen.getByRole('link', { name: 'Technical details of this step' })).toHaveAttribute('href', technicalDocsUrl('defineRelationships'));
+    expect(technicalDocsUrl('defineRelationships', 'en')).toMatch(/docs\/how-it-works\.md#step-3$/);
+    expect(technicalDocsUrl('askQuestions', 'tr')).toMatch(/docs\/how-it-works\.tr\.md#step-5$/);
+    expect(availableArtifacts('defineRelationships', false)).toEqual(['ontology']);
+    expect(availableArtifacts('askQuestions', true)).toEqual([]);
   });
 
   it('shows a term definition on focus, click and hover, and closes it with Escape', async () => {

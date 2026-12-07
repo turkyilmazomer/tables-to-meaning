@@ -30,7 +30,7 @@ describe('QueryPanel', () => {
       />,
     );
 
-    expect(screen.getByText('no AI call')).toBeInTheDocument();
+    expect(screen.getByText('no key needed')).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('Boom');
     await userEvent.click(screen.getAllByRole('button', { name: /Which genres brought in the most revenue\?/ })[0] ?? document.body);
     expect(onAsk).toHaveBeenCalledWith({ questionId: 'c2', ablation: true });

@@ -41,7 +41,7 @@ export function QueryPanel({ questions, selectedAnswerId, busy, error, apiKey, c
         </p>
       )}
       {questions && questions.questions.length > 0 && (
-        <>
+        <div className="ready-questions">
           <h4 className="query-panel__heading">{t('query.ready')}</h4>
           <p className="panel__hint">{t('query.readyHint')}</p>
           <EnglishContentNote />
@@ -64,19 +64,19 @@ export function QueryPanel({ questions, selectedAnswerId, busy, error, apiKey, c
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
       <h4 className="query-panel__heading">{t('query.own')}</h4>
-      <p className="panel__hint">
-        {serverModel
-          ? t('query.ownServer', {
-              remaining: questions?.freeText.remaining ?? 0,
-              limit: questions?.freeText.limit ?? 0,
-            })
-          : t('query.ownKey')}
-      </p>
+      {serverModel && (
+        <p className="panel__hint">
+          {t('query.ownServer', {
+            remaining: questions?.freeText.remaining ?? 0,
+            limit: questions?.freeText.limit ?? 0,
+          })}
+        </p>
+      )}
       <form className="answer-form" onSubmit={submit}>
-        {!serverModel && <KeyField apiKey={apiKey} onChange={onApiKey} />}
+        {!serverModel && <KeyField apiKey={apiKey} onChange={onApiKey} need={t('key.need.questions')} />}
         <label className="answer-form__field">
           {t('query.label')}
           <textarea

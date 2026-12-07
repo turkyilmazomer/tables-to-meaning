@@ -6,7 +6,7 @@ import { consoleKeysUrl, consoleSpendLimitsUrl, KeyField } from './KeyField';
 
 function Harness() {
   const [key, setKey] = useState('');
-  return <KeyField apiKey={key} onChange={setKey} />;
+  return <KeyField apiKey={key} onChange={setKey} need="Needed for your own questions; ready-made questions work without one." />;
 }
 
 describe('KeyField', () => {
@@ -23,6 +23,7 @@ describe('KeyField', () => {
     expect(field).toHaveAttribute('type', 'password');
     expect(field).toHaveAttribute('autocomplete', 'off');
     expect(field).toHaveAccessibleDescription(/never stored, logged or shared/);
+    expect(screen.getByText(/ready-made questions work without one/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Create a key' })).toHaveAttribute('href', consoleKeysUrl);
     expect(screen.getByRole('link', { name: 'Set a spend limit' })).toHaveAttribute('href', consoleSpendLimitsUrl);
     expect(screen.getByRole('link', { name: 'Create a key' })).toHaveAttribute('rel', 'noopener noreferrer');

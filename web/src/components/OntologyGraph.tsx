@@ -2,6 +2,7 @@ import cytoscape, { type Core, type NodeSingular, type StylesheetJson } from 'cy
 import elk from 'cytoscape-elk';
 import { useEffect, useRef } from 'react';
 import type { Ontology } from '../api/types';
+import { fitOnResize } from '../graph/fitOnResize';
 import { toCytoscapeElements } from '../graph/toCytoscapeElements';
 
 cytoscape.use(elk);
@@ -143,7 +144,9 @@ export function OntologyGraph({ ontology, selectedClassId, highlightedEdgeIds, h
       cy.elements().removeClass('faded hovered near');
     });
     graph.current = cy;
+    const stopFitting = fitOnResize(cy, container.current, layout.padding);
     return () => {
+      stopFitting();
       cy.destroy();
       graph.current = null;
     };

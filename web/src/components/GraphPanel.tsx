@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import type { InstanceGraph } from '../api/knowledgeGraph';
 import type { Ontology, Sample } from '../api/types';
 import { t } from '../i18n';
@@ -36,6 +36,16 @@ interface GraphPanelProps {
 }
 
 const maxInferredListed = 20;
+/** Rows drawn at first: more than this and the fitted graph becomes too small to read. */
+export const instancesShownFirst = 30;
+
+/** The first {@link limit} rows of the graph and only the relationships among them. */
+export function firstInstances(graph: InstanceGraph, limit: number): InstanceGraph {
+  if (graph.nodes.length <= limit) return graph;
+  const nodes = graph.nodes.slice(0, limit);
+  const kept = new Set(nodes.map((node) => node.iri));
+  return { ...graph, nodes, edges: graph.edges.filter((edge) => kept.has(edge.source) && kept.has(edge.target)) };
+}
 
 interface InstancesContentProps {
   ontology: Ontology;
@@ -43,28 +53,48 @@ interface InstancesContentProps {
   selectedClassId: string | null;
   onSelectClass: (classId: string | null) => void;
   onSelectInference: (tripleId: string) => void;
+  toggle: ReactNode;
 }
 
-function InstancesContent({ ontology, instances, selectedClassId, onSelectClass, onSelectInference }: InstancesContentProps) {
+function InstancesContent({ ontology, instances, selectedClassId, onSelectClass, onSelectInference, toggle }: InstancesContentProps) {
+  const [showAll, setShowAll] = useState(false);
+  const [shownFor, setShownFor] = useState(selectedClassId);
+  if (shownFor !== selectedClassId) {
+    setShownFor(selectedClassId);
+    setShowAll(false);
+  }
   const concepts = ontology.classes.filter((ontClass) => ontClass.role === 'concept');
-  const labels = new Map((instances?.nodes ?? []).map((node) => [node.iri, node.label]));
-  const inferred = (instances?.edges ?? []).filter((edge) => edge.inferred);
+  const loaded = instances?.nodes.length ?? 0;
+  const shown = instances && !showAll ? firstInstances(instances, instancesShownFirst) : instances;
+  const labels = new Map((shown?.nodes ?? []).map((node) => [node.iri, node.label]));
+  const inferred = (shown?.edges ?? []).filter((edge) => edge.inferred);
 
   const body = () => {
     if (!selectedClassId) return <div className="empty-state">{t('instances.selectClass')}</div>;
-    if (!instances) return <div className="empty-state">{t('kg.loading')}</div>;
+    if (!instances || !shown) return <div className="empty-state">{t('kg.loading')}</div>;
     if (instances.nodes.length === 0) return <div className="empty-state">{t('instances.none')}</div>;
     return (
       <>
         <Suspense fallback={<div className="empty-state">{t('graph.building')}</div>}>
-          <InstanceGraphView graph={instances} label={t('instances.title')} onSelectInference={onSelectInference} />
+          <InstanceGraphView graph={shown} label={t('instances.title')} onSelectInference={onSelectInference} />
         </Suspense>
         <div className="instances-footer">
           <p className="instances-legend">
-            {instances.total > instances.nodes.length && <span>{t('instances.capped', { shown: instances.nodes.length, total: instances.total })} · </span>}
+            {instances.total > shown.nodes.length && <span>{t('instances.capped', { shown: shown.nodes.length, total: instances.total })} · </span>}
             <span className="graph-legend__item graph-legend__item--declared">{t('instances.asserted')}</span>
             <span className="graph-legend__item graph-legend__item--inferred">{t('instances.inferred')}</span>
           </p>
+          {loaded > instancesShownFirst && (
+            <button
+              type="button"
+              className="button button--small"
+              onClick={() => {
+                setShowAll(!showAll);
+              }}
+            >
+              {showAll ? t('instances.showFewer', { count: instancesShownFirst }) : t('instances.showMore', { count: loaded })}
+            </button>
+          )}
           {inferred.length > 0 && (
             <details className="instances-inferred">
               <summary>{t('instances.inferredList', { count: inferred.length })}</summary>
@@ -93,22 +123,26 @@ function InstancesContent({ ontology, instances, selectedClassId, onSelectClass,
 
   return (
     <>
-      <label className="instances-concept">
-        {t('instances.concept')}
-        <select
-          value={selectedClassId ?? ''}
-          onChange={(event) => {
-            onSelectClass(event.target.value === '' ? null : event.target.value);
-          }}
-        >
-          <option value="">—</option>
-          {concepts.map((ontClass) => (
-            <option key={ontClass.id} value={ontClass.id}>
-              {ontClass.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="graph-panel__bar">
+        {toggle}
+        <label className="instances-concept">
+          {t('instances.concept')}
+          <select
+            value={selectedClassId ?? ''}
+            onChange={(event) => {
+              onSelectClass(event.target.value === '' ? null : event.target.value);
+            }}
+          >
+            <option value="">—</option>
+            {concepts.map((ontClass) => (
+              <option key={ontClass.id} value={ontClass.id}>
+                {ontClass.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <p className="graph-panel__about">{t('instances.about.instances')}</p>
       {body()}
     </>
   );
@@ -159,20 +193,21 @@ export function GraphPanel(props: GraphPanelProps) {
     if (showInstances) {
       return (
         <>
-          {toggle}
           <InstancesContent
             ontology={ontology}
             instances={instances}
             selectedClassId={selectedClassId}
             onSelectClass={onSelectClass}
             onSelectInference={onSelectInference ?? (() => undefined)}
+            toggle={toggle}
           />
         </>
       );
     }
     return (
       <>
-        {toggle}
+        {toggle && <div className="graph-panel__bar">{toggle}</div>}
+        {toggle && <p className="graph-panel__about">{t('instances.about.concepts')}</p>}
         {hint && !toggle && <p className="graph-panel__hint">{hint}</p>}
         <Suspense fallback={<div className="empty-state">{t('graph.building')}</div>}>
           <OntologyGraph

@@ -30,6 +30,10 @@ import { useSamples } from './state/useSamples';
 import { sessionIdFromHash, useSession } from './state/useSession';
 import { setTipsHidden, tipsHidden } from './guided/guide';
 import { StepGuide } from './components/StepGuide';
+import { MobileTabs, type MobileView } from './components/MobileTabs';
+import { MoreSection } from './components/MoreSection';
+import { AutoModeCard } from './components/AutoModeCard';
+import { narrowLayoutQuery, useMediaQuery } from './state/useMediaQuery';
 import { LanguageSwitch } from './components/LanguageSwitch';
 
 export function App() {
@@ -49,6 +53,8 @@ export function App() {
   const [graphView, setGraphView] = useState<GraphView>('concepts');
   const [whyTripleId, setWhyTripleId] = useState<string | null>(null);
   const [hideTips, setHideTips] = useState(() => tipsHidden());
+  const narrow = useMediaQuery(narrowLayoutQuery);
+  const [mobileView, setMobileView] = useState<MobileView>('steps');
   const changeTips = (hidden: boolean) => {
     setTipsHidden(hidden);
     setHideTips(hidden);
@@ -150,10 +156,26 @@ export function App() {
     setSelectedClassId(classId);
   };
 
+  const mappingAvailable = guided.overview?.steps.some((candidate) => candidate.step === 'defineRelationships' && candidate.status === 'completed') ?? false;
+  const autoAvailable = guided.overview?.steps.some((candidate) => candidate.status === 'current' && ['classifyTables', 'nameConcepts', 'defineRelationships', 'defineMetrics'].includes(candidate.step)) ?? false;
+  const knowledgeGraphSummary = (() => {
+    const kg = knowledgeGraph.state;
+    if (!kg || kg.status === 'notStarted') return t('more.kg.waiting');
+    if (kg.status === 'failed') return t('more.kg.failed');
+    if (kg.status !== 'completed') return t('more.kg.building');
+    return t('more.kg.ready', { triples: formatNumber(kg.totalTriples), violations: formatNumber(knowledgeGraph.quality?.violations ?? 0) });
+  })();
   const guidedPanel =
     guided.overview && step ? (
       <>
-        <StepBar overview={guided.overview} viewedStep={step.step} onSelect={guided.selectStep} />
+        <StepBar
+          overview={guided.overview}
+          viewedStep={step.step}
+          onSelect={(selected) => {
+            guided.selectStep(selected);
+            setMobileView('steps');
+          }}
+        />
         {step.step === 'askQuestions' && (
           <QueryPanel
             questions={queries.questions}
@@ -199,28 +221,37 @@ export function App() {
           }}
         />
         )}
-        {sessionId && <KnowledgeGraphPanel sessionId={sessionId} state={knowledgeGraph.state} quality={knowledgeGraph.quality} error={knowledgeGraph.error} />}
+        {autoAvailable && llm.status && <AutoModeCard busy={llm.busy || guided.busy} walkthrough={guided.overview.hasWalkthrough} onAuto={() => void llm.auto()} />}
+        {sessionId && (
+          <MoreSection title={t('kg.title')} summary={knowledgeGraphSummary}>
+            <KnowledgeGraphPanel sessionId={sessionId} state={knowledgeGraph.state} quality={knowledgeGraph.quality} error={knowledgeGraph.error} />
+          </MoreSection>
+        )}
         {sessionId && state.ontology && (
-          <ExportPanel
-            sessionId={sessionId}
-            baseIri={state.ontology.baseIri}
-            mappingAvailable={guided.overview.steps.some((candidate) => candidate.step === 'defineRelationships' && candidate.status === 'completed')}
-          />
+          <MoreSection title={t('export.title')} summary={t('more.export')}>
+            <ExportPanel
+              sessionId={sessionId}
+              baseIri={state.ontology.baseIri}
+              mappingAvailable={mappingAvailable}
+            />
+          </MoreSection>
         )}
         {llm.status && (
-          <AiPanel
-            status={llm.status}
-            preview={llm.preview}
-            progress={llm.progress}
-            busy={llm.busy || guided.busy}
-            error={llm.error}
-            autoAvailable={guided.overview.steps.some((candidate) => candidate.status === 'current' && ['classifyTables', 'nameConcepts', 'defineRelationships', 'defineMetrics'].includes(candidate.step))}
-            onPreview={(dataPolicy, model) => void llm.openPreview(dataPolicy, model)}
-            onClosePreview={llm.closePreview}
-            onGenerate={(dataPolicy, model, apiKey) => void llm.generate(dataPolicy, model, apiKey)}
-            walkthrough={guided.overview.hasWalkthrough}
-            onAuto={() => void llm.auto()}
-          />
+          <MoreSection title={t('ai.title')} summary={llm.status.run ? t('more.ai.ready', { model: llm.status.run.servedModels.join(', ') }) : t('more.ai.none')}>
+            <AiPanel
+              status={llm.status}
+              preview={llm.preview}
+              progress={llm.progress}
+              busy={llm.busy || guided.busy}
+              error={llm.error}
+              autoAvailable={false}
+              onPreview={(dataPolicy, model) => void llm.openPreview(dataPolicy, model)}
+              onClosePreview={llm.closePreview}
+              onGenerate={(dataPolicy, model, apiKey) => void llm.generate(dataPolicy, model, apiKey)}
+              walkthrough={guided.overview.hasWalkthrough}
+              onAuto={() => void llm.auto()}
+            />
+          </MoreSection>
         )}
       </>
     ) : null;
@@ -303,11 +334,24 @@ export function App() {
       />
     ) : null;
   const card = whyCard ?? newMetricCard ?? answerCard ?? breakCard ?? decisionCard;
-  const guide = step && guided.overview && !hideTips ? <StepGuide step={step} overview={guided.overview} onHide={() => { changeTips(true); }} /> : null;
+
+  // Narrow screens show one area at a time: picking something to look at (an item, a concept, an answer, a "Why?")
+  // opens the details; choosing a step opens the steps.
+  // Choosing a concept in the Data view keeps the graph on screen; elsewhere a selection opens its details.
+  const focusClassId = graphView === 'instances' ? null : selectedClassId;
+  const focusKey = item?.targetId ?? focusClassId ?? answer?.id ?? whyTripleId ?? (breakTarget ? 'break' : null) ?? (guided.addingMetric ? 'new-metric' : null);
+  const [seenFocusKey, setSeenFocusKey] = useState(focusKey);
+  if (focusKey !== seenFocusKey) {
+    setSeenFocusKey(focusKey);
+    if (focusKey !== null && narrow) setMobileView('detail');
+  }
+  const guide = step && guided.overview && !hideTips ? (
+    <StepGuide step={step} overview={guided.overview} sessionId={sessionId} mappingAvailable={mappingAvailable} onHide={() => { changeTips(true); }} />
+  ) : null;
   const graphHint = step?.step === 'classifyTables' ? t('graph.hint.tables') : t('graph.hint.concepts');
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-view={mobileView} data-session={state.sample ? 'active' : 'none'}>
       <header className="app-header">
         <div>
           <h1 className="app-title">
@@ -364,6 +408,7 @@ export function App() {
         onAsk={askFromBar}
         disabledHint={queriesAvailable ? t('query.barNeedsKey') : undefined}
       />
+      {narrow && state.sample && <MobileTabs view={mobileView} onChange={setMobileView} detailBadge={card !== null} />}
     </div>
   );
 }

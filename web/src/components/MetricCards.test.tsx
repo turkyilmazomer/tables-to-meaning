@@ -5,7 +5,7 @@ import type { MetricFacts, StepItem } from '../api/guided';
 import type { InstanceGraph } from '../api/knowledgeGraph';
 import { formatAnswer, formatMetricValue } from '../guided/format';
 import { DecisionCard, metricTitle, NewMetricCard } from './DecisionCard';
-import { GraphPanel } from './GraphPanel';
+import { firstInstances, GraphPanel } from './GraphPanel';
 import { toInstanceElements } from './InstanceGraphView';
 
 const facts: MetricFacts = { custom: false, template: null, choices: [], tables: [{ name: 'Customer', label: 'Customer', columns: ['CustomerId'] }] };
@@ -66,6 +66,14 @@ describe('instances view', () => {
     expect(toInstanceElements(graph).map((element) => element.classes ?? 'node')).toEqual(['node', 'node', 'asserted', 'inferred']);
   });
 
+  it('draws the first rows and only the relationships among them', () => {
+    const first = firstInstances(graph, 1);
+
+    expect(first.nodes).toHaveLength(1);
+    expect(first.edges).toEqual([]);
+    expect(firstInstances(graph, 5)).toBe(graph);
+  });
+
   it('switches between concepts and instances', async () => {
     const onViewChange = vi.fn();
     const props = {
@@ -75,12 +83,15 @@ describe('instances view', () => {
     };
     const { rerender } = render(<GraphPanel {...props} selectedClassId={null} view="instances" instances={null} />);
 
-    expect(screen.getByText('Select a concept to see its individuals.')).toBeInTheDocument();
+    expect(screen.getByText('Pick a concept above to see its rows as a graph.')).toBeInTheDocument();
     rerender(<GraphPanel {...props} selectedClassId="Employee" view="instances" instances={null} />);
     expect(screen.getByText('Loading…')).toBeInTheDocument();
     rerender(<GraphPanel {...props} selectedClassId="Employee" view="instances" instances={{ ...graph, nodes: [], edges: [] }} />);
-    expect(screen.getByText('This concept has no individuals.')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Concepts' }));
+    expect(screen.getByText('This concept has no rows in the knowledge graph.')).toBeInTheDocument();
+    expect(screen.getByText(/dashed lines were inferred by rules/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Ontology' }));
     expect(onViewChange).toHaveBeenCalledWith('concepts');
+    rerender(<GraphPanel {...props} selectedClassId="Employee" view="concepts" instances={null} />);
+    expect(screen.getByText(/Switch to Data to see real rows/)).toBeInTheDocument();
   });
 });

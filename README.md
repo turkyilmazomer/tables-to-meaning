@@ -1,5 +1,7 @@
 # Tables to Meaning
 
+English · [Türkçe](README.tr.md)
+
 **Build an ontology from your own database and see how an AI agent uses it.**
 
 Tables to Meaning teaches, step by step and by doing, how an ontology is built from a SQL database and how an AI agent
@@ -43,9 +45,45 @@ an R2RML mapping, the materialized triples, rule-based inferences you can ask "W
 The interface is in English and Turkish: it follows the browser's language, and the switch in the header remembers a
 choice. The samples' walkthrough notes and ready-made questions are still in English.
 
-## Quick start
+<a id="install"></a>
 
-With Docker:
+## Install
+
+Every release is published as a Docker image for Intel/AMD and Apple Silicon/ARM computers:
+`ghcr.io/turkyilmazomer/tables-to-meaning`. If you only want to try it, the [live demo](https://tables-to-meaning-production.up.railway.app)
+needs no installation.
+
+```bash
+docker run --rm -p 8080:8080 ghcr.io/turkyilmazomer/tables-to-meaning:1
+# open http://localhost:8080
+```
+
+`:1` is the newest 1.x release; use `:1.0.0` to pin one version or `:latest` for the newest. Sessions are kept inside
+the container and disappear when it stops; to keep them, add `-v ttm-sessions:/data -e Sessions__Root=/data/sessions`.
+
+### Step by step, without developer tools
+
+1. **Install Docker Desktop** from [docker.com/products/docker-desktop](https://www.docker.com/products/docker-desktop/)
+   (free for personal use) and start it. Wait until it says the engine is running.
+2. **Open a terminal.** On a Mac: press Cmd+Space, type *Terminal*, press Enter. On Windows: open the Start menu, type
+   *PowerShell*, press Enter.
+3. **Paste this line** and press Enter. The first time it downloads about 130 MB.
+
+   ```bash
+   docker run --rm -p 8080:8080 ghcr.io/turkyilmazomer/tables-to-meaning:1
+   ```
+
+4. **Open http://localhost:8080** in your browser when the terminal shows `Now listening on: http://[::]:8080`.
+5. **Pick a sample** and follow the steps. The ready-made questions need no API key. For your own questions, paste a
+   Claude API key in step 5; it stays in that browser tab and is never stored.
+6. **To stop**, go back to the terminal and press Ctrl+C. **To update** later, run
+   `docker pull ghcr.io/turkyilmazomer/tables-to-meaning:1` and start it again.
+
+If port 8080 is taken, change the first number: `-p 9090:8080`, then open http://localhost:9090.
+
+### Run from source
+
+With Docker Compose (builds the image from this repository):
 
 ```bash
 docker compose up --build
@@ -58,7 +96,7 @@ For development (.NET 10 SDK and Node 22):
 dotnet run --project src/TablesToMeaning.AppHost     # API + Vite dev server, with the Aspire dashboard
 ```
 
-No API key is needed for the samples. To get AI suggestions on your own database or to ask free-text questions, see
+No API key is needed for the samples: their ready-made questions work without one. To get AI suggestions on your own database or to ask free-text questions, see
 [docs/llm-providers.md](docs/llm-providers.md) (Claude, a local model through Ollama, or any OpenAI-compatible
 endpoint). In the browser you can also bring your own key: it is sent with each request and never stored or logged.
 
@@ -101,6 +139,7 @@ This project starts from data instead:
 
 | Document | About |
 |---|---|
+| [docs/how-it-works.md](docs/how-it-works.md) | What happens behind each step, with diagrams ([Türkçe](docs/how-it-works.tr.md)) |
 | [docs/architecture.md](docs/architecture.md) | How the code is organised and how a session flows through it |
 | [docs/operations.md](docs/operations.md) | Configuration, hosting (Docker, Railway), ontology IRIs, load and export checks |
 | [docs/llm-providers.md](docs/llm-providers.md) | Model providers, what is sent, precomputing sample suggestions |

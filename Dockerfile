@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1
 
 # ---------- 1. Web build (React + Vite) ----------
-FROM node:22.23.5-alpine AS web-build
+# The build stages run on the build machine's platform; their output is platform-independent (portable .NET publish).
+FROM --platform=$BUILDPLATFORM node:22.23.5-alpine AS web-build
 WORKDIR /web
 COPY web/package.json web/package-lock.json web/.npmrc ./
 RUN npm ci --no-audit --no-fund
@@ -9,7 +10,7 @@ COPY web/ ./
 RUN npm run build
 
 # ---------- 2. API build (.NET) ----------
-FROM mcr.microsoft.com/dotnet/sdk:10.0.301 AS api-build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0.301 AS api-build
 WORKDIR /src
 # Restore first (cached unless project files or build settings change).
 COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
