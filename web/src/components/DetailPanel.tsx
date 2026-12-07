@@ -26,7 +26,7 @@ export function DetailPanel({ ontology, schema, selectedClassId, card, guide }: 
 
   return (
     <aside className="panel panel--detail" aria-labelledby="detail-title">
-      <h2 id="detail-title" className="panel__title">
+      <h2 id="detail-title" className="visually-hidden">
         {t('detail.title')}
       </h2>
       {content()}

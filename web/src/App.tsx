@@ -168,14 +168,6 @@ export function App() {
   const guidedPanel =
     guided.overview && step ? (
       <>
-        <StepBar
-          overview={guided.overview}
-          viewedStep={step.step}
-          onSelect={(selected) => {
-            guided.selectStep(selected);
-            setMobileView('steps');
-          }}
-        />
         {step.step === 'askQuestions' && (
           <QueryPanel
             questions={queries.questions}
@@ -205,7 +197,6 @@ export function App() {
           <StepPanel
           step={step}
           overview={guided.overview}
-          onShowTips={hideTips ? () => { changeTips(false); } : undefined}
           selectedTarget={item?.targetId ?? null}
           busy={guided.busy}
           onSelect={(targetId) => {
@@ -349,36 +340,64 @@ export function App() {
     <StepGuide step={step} overview={guided.overview} sessionId={sessionId} mappingAvailable={mappingAvailable} onHide={() => { changeTips(true); }} />
   ) : null;
   const graphHint = step?.step === 'classifyTables' ? t('graph.hint.tables') : t('graph.hint.concepts');
+  const stepper =
+    guided.overview && step ? (
+      <StepBar
+        overview={guided.overview}
+        viewedStep={step.step}
+        onSelect={(selected) => {
+          guided.selectStep(selected);
+          setMobileView('steps');
+        }}
+      />
+    ) : null;
 
   return (
     <div className="app-shell" data-view={mobileView} data-session={state.sample ? 'active' : 'none'}>
       <header className="app-header">
-        <div>
-          <h1 className="app-title">
-            {t('app.title')}
-            {state.sample && <span className="app-title__sample"> · {state.sample.title}</span>}
-          </h1>
-          <p className="app-tagline">{t('app.tagline')}</p>
-          {state.upload?.willTruncate && (
-            <p className="synthetic-banner" role="note">
-              {t('upload.truncated', { estimated: formatNumber(state.upload.estimatedTriples), limit: formatNumber(state.upload.tripleLimit) })}
-            </p>
-          )}
-          {state.sample?.synthetic && (
-            <p className="synthetic-banner" role="note">
-              {t('samples.syntheticBanner')}
-            </p>
-          )}
+        <div className="app-header__top">
+          <div className="app-header__brand">
+            <h1 className="app-title">
+              {t('app.title')}
+              {state.sample && <span className="app-title__sample"> · {state.sample.title}</span>}
+            </h1>
+            {!state.sample && <p className="app-tagline">{t('app.tagline')}</p>}
+            {state.upload?.willTruncate && (
+              <p className="synthetic-banner" role="note">
+                {t('upload.truncated', { estimated: formatNumber(state.upload.estimatedTriples), limit: formatNumber(state.upload.tripleLimit) })}
+              </p>
+            )}
+            {state.sample?.synthetic && (
+              <p className="synthetic-banner" role="note">
+                {t('samples.syntheticBanner')}
+              </p>
+            )}
+          </div>
+          <div className="app-header__actions">
+            <ApiStatus />
+            {state.sample && (
+              <button type="button" className="button button--ghost" onClick={changeSample}>
+                {t('app.changeSample')}
+              </button>
+            )}
+            <LanguageSwitch />
+            {step && (
+              <button
+                type="button"
+                className={`help-toggle${hideTips ? '' : ' help-toggle--on'}`}
+                aria-pressed={!hideTips}
+                aria-label={`${t('help.toggle')}: ${t(hideTips ? 'guide.show' : 'guide.hide')}`}
+                title={t(hideTips ? 'guide.show' : 'guide.hide')}
+                onClick={() => {
+                  changeTips(!hideTips);
+                }}
+              >
+                ?
+              </button>
+            )}
+          </div>
         </div>
-        <div className="app-header__actions">
-          {state.sample && (
-            <button type="button" className="button" onClick={changeSample}>
-              {t('app.changeSample')}
-            </button>
-          )}
-          <LanguageSwitch />
-          <ApiStatus />
-        </div>
+        {stepper}
       </header>
       <PipelinePanel pipeline={state.pipeline} connectionLost={state.connectionLost} guided={guidedPanel} />
       <GraphPanel
@@ -402,12 +421,14 @@ export function App() {
         hint={hideTips ? null : graphHint}
       />
       <DetailPanel ontology={state.ontology} schema={state.schema} selectedClassId={selectedClassId} card={card} guide={guide} />
-      <QueryBar
-        enabled={queriesAvailable && ((queries.questions?.freeText.serverModel ?? false) || queries.apiKey.trim().length > 0)}
-        busy={queries.busy}
-        onAsk={askFromBar}
-        disabledHint={queriesAvailable ? t('query.barNeedsKey') : undefined}
-      />
+      {step?.step === 'askQuestions' && (
+        <QueryBar
+          enabled={queriesAvailable && ((queries.questions?.freeText.serverModel ?? false) || queries.apiKey.trim().length > 0)}
+          busy={queries.busy}
+          onAsk={askFromBar}
+          disabledHint={queriesAvailable ? t('query.barNeedsKey') : undefined}
+        />
+      )}
       {narrow && state.sample && <MobileTabs view={mobileView} onChange={setMobileView} detailBadge={card !== null} />}
     </div>
   );

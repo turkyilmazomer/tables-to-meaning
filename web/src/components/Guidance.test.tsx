@@ -47,12 +47,19 @@ describe('Guidance', () => {
     render(<StepGuide step={step(0)} overview={overview} onHide={onHide} />);
 
     expect(screen.getByText('Step 1 of 6')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Say what each table is' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'How to do it' })).toBeInTheDocument();
     expect(screen.getByText(/Pick a table in the step's list/)).toBeInTheDocument();
-    expect(screen.getByText(/2 of 2 items still need your answer/)).toBeInTheDocument();
+    expect(screen.queryByText(/2 of 2 items still need your answer/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'link table' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Hide tips' }));
     expect(onHide).toHaveBeenCalledOnce();
+  });
+
+  it('gives the task and the next action itself in the steps without a step panel', () => {
+    render(<StepGuide step={step(0, 0, 'askQuestions')} overview={overview} onHide={vi.fn()} />);
+
+    expect(screen.getByRole('heading', { name: 'Ask the data a question' })).toBeInTheDocument();
+    expect(screen.getByText(/Pick a ready-made question\. When you are ready/)).toBeInTheDocument();
   });
 
   it('explains behind the scenes with the step output to download and the technical page', async () => {
@@ -86,10 +93,12 @@ describe('Guidance', () => {
     expect(screen.getByText(/1 of 2 items still need your answer/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Complete step' })).not.toHaveClass('button--attention');
 
-    rerender(<StepPanel step={step(2)} overview={overview} selectedTarget={null} busy={false} onSelect={vi.fn()} onComplete={vi.fn()} onShowTips={vi.fn()} />);
+    expect(screen.getByRole('heading', { name: 'Say what each table is' })).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('value', '1');
+
+    rerender(<StepPanel step={step(2)} overview={overview} selectedTarget={null} busy={false} onSelect={vi.fn()} onComplete={vi.fn()} />);
     expect(screen.getByText(/Every item is answered/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Complete step' })).toHaveClass('button--attention');
-    expect(screen.getByRole('button', { name: 'Show tips' })).toBeInTheDocument();
   });
 
   it('shows the guide in the detail panel until something is selected', () => {

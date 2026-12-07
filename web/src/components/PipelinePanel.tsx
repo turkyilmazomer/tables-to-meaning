@@ -11,23 +11,16 @@ interface PipelinePanelProps {
   guided: ReactNode;
 }
 
-/** Left panel: pipeline progress (collapsed once complete) and the guided steps. */
+/** Left panel: pipeline progress while it runs, then the viewed step. */
 export function PipelinePanel({ pipeline, connectionLost, guided }: PipelinePanelProps) {
   const completed = pipeline?.status === 'completed';
   return (
     <aside className="panel panel--pipeline" aria-labelledby="pipeline-title">
-      <h2 id="pipeline-title" className="panel__title">
-        {t('pipeline.title')}
+      <h2 id="pipeline-title" className="visually-hidden">
+        {t('steps.title')}
       </h2>
       {!pipeline && <p className="panel__hint">{t('pipeline.hint')}</p>}
-      {pipeline && completed && (
-        <details className="pipeline-summary">
-          <summary>{t('pipeline.complete')}</summary>
-          <PipelineProgress pipeline={pipeline} connectionLost={connectionLost} />
-        </details>
-      )}
       {pipeline && !completed && <PipelineProgress pipeline={pipeline} connectionLost={connectionLost} />}
-      <h2 className="panel__title panel__title--spaced">{t('steps.title')}</h2>
       {guided ?? (
         <ol className="step-list">
           {guidedSteps.map((step, index) => (

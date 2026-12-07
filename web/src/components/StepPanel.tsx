@@ -13,8 +13,6 @@ interface StepPanelProps {
   onAddMetric?: () => void;
   /** The session's steps, for the next action. */
   overview?: SessionOverview;
-  /** The tips are hidden: offer to show them again. */
-  onShowTips?: () => void;
 }
 
 function itemMarker(item: StepItem): { className: string; label: string } {
@@ -33,7 +31,7 @@ function itemCaption(item: StepItem): string | null {
 }
 
 /** Intro, score and items of the viewed step, plus the button that completes it. */
-export function StepPanel({ step, selectedTarget, busy, onSelect, onComplete, onAddMetric, overview, onShowTips }: StepPanelProps) {
+export function StepPanel({ step, selectedTarget, busy, onSelect, onComplete, onAddMetric, overview }: StepPanelProps) {
   const metrics = step.step === 'defineMetrics';
   const counter = step.counter;
   const allAnswered = counter.answered === counter.total;
@@ -46,34 +44,30 @@ export function StepPanel({ step, selectedTarget, busy, onSelect, onComplete, on
   return (
     <section className="step-panel" aria-labelledby="step-panel-title">
       <h3 id="step-panel-title" className="step-panel__title">
-        {t(`guidedStep.${step.step}`)}
+        {t(`guide.task.${step.step}`)}
       </h3>
       {action && (
         <p className={`step-panel__next${action.canComplete ? ' step-panel__next--ready' : ''}`} aria-live="polite">
           <strong>{t('guide.nextLabel')}</strong> {t(action.key, action.values)}
-          {onShowTips && (
-            <>
-              {' '}
-              <button type="button" className="button button--link" onClick={onShowTips}>
-                {t('guide.show')}
-              </button>
-            </>
-          )}
         </p>
       )}
-      {step.intro && (
-        <>
-          <EnglishContentNote />
-          <p className="panel__hint" lang="en">
-            {step.intro}
+      {counter.total > 0 && (
+        <div className="step-progress">
+          <progress className="step-progress__bar" max={counter.total} value={counter.answered} aria-label={t(`guidedStep.${step.step}`)} />
+          <p className="step-progress__text" aria-live="polite">
+            {t('counter.answered', { answered: counter.answered, total: counter.total })}
+            {counter.compared > 0 && <> · {counterText}</>}
+            {counter.skipped > 0 && <> · {t('counter.skipped', { count: counter.skipped })}</>}
           </p>
-        </>
+        </div>
       )}
-      <p className="step-panel__counter" aria-live="polite">
-        {counterText}
-        {counter.skipped > 0 && <> · {t('counter.skipped', { count: counter.skipped })}</>}
-        <> · {t('counter.answered', { answered: counter.answered, total: counter.total })}</>
-      </p>
+      {step.intro && (
+        <details className="step-panel__intro">
+          <summary>{t('step.introSummary')}</summary>
+          <EnglishContentNote />
+          <p lang="en">{step.intro}</p>
+        </details>
+      )}
       {metrics && step.items.length === 0 && <p className="panel__hint">{t('metric.empty')}</p>}
       <ul className="item-list">
         {step.items.map((item) => {

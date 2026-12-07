@@ -574,5 +574,10 @@
   "behind.mapping": "Download the R2RML mapping (Turtle)",
   "behind.shapes": "Download the SHACL shapes (Turtle)",
   "behind.docs": "Technical details of this step",
-  "how.technical": "How it works, technically: what each step computes, and where AI is used"
+  "how.technical": "How it works, technically: what each step computes, and where AI is used",
+  "step.introSummary": "The guide's note on this step",
+  "guide.howTitle": "How to do it",
+  "samples.recommended": "First time? Start here",
+  "samples.recommendedWhy": "A familiar world: artists, albums, tracks and invoices. The names read like plain English and the relationships are declared, so you can focus on the ideas.",
+  "help.toggle": "Help"
 }

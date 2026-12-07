@@ -574,5 +574,10 @@
   "behind.mapping": "R2RML eşlemesini indir (Turtle)",
   "behind.shapes": "SHACL şekillerini indir (Turtle)",
   "behind.docs": "Bu adımın teknik ayrıntıları",
-  "how.technical": "Teknik olarak nasıl çalışır: her adım neyi hesaplar, AI nerede kullanılır"
+  "how.technical": "Teknik olarak nasıl çalışır: her adım neyi hesaplar, AI nerede kullanılır",
+  "step.introSummary": "Rehberin bu adım için notu",
+  "guide.howTitle": "Nasıl yapılır",
+  "samples.recommended": "İlk kez mi? Buradan başla",
+  "samples.recommendedWhy": "Tanıdık bir alan: sanatçılar, albümler, şarkılar ve faturalar. Adlar okunur ve ilişkiler tanımlı; böylece fikirlere odaklanırsın.",
+  "help.toggle": "Yardım"
 }

@@ -3,7 +3,7 @@ import { t } from '../i18n';
 
 type Status = 'checking' | 'online' | 'offline';
 
-/** Small indicator that pings the API's /health endpoint once on load. */
+/** Pings the API's /health endpoint once on load and speaks up only when the API cannot be reached. */
 export function ApiStatus() {
   const [status, setStatus] = useState<Status>('checking');
 
@@ -24,6 +24,7 @@ export function ApiStatus() {
     };
   }, []);
 
+  if (status !== 'offline') return null;
   return (
     <output className={`api-status api-status--${status}`} aria-live="polite">
       <span className="api-status__dot" aria-hidden="true" />
