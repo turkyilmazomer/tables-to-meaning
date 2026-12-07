@@ -705,5 +705,20 @@
   "why.rule": "Rule",
   "why.conclusion": "So the knowledge graph has",
   "why.row": "row {key}",
-  "why.column": "column {column}"
+  "why.column": "column {column}",
+  "graph.zoomIn": "Zoom in",
+  "graph.zoomOut": "Zoom out",
+  "graph.fit": "Fit to screen",
+  "graph.resetLayout": "Reset layout",
+  "graph.find": "Find a concept…",
+  "graph.mode": "Show as",
+  "graph.mode.graph": "Graph",
+  "graph.mode.outline": "Outline",
+  "graph.controls": "Graph controls",
+  "graph.keyboardHint": "The graph is drawn on a canvas. Switch to Outline for the same concepts and relationships as a list you can move through with the keyboard.",
+  "graph.legend.filter": "Show relationships",
+  "outline.title": "Concepts and their relationships",
+  "outline.hint": "Every concept with the relationships that leave it (→) and arrive at it (←). Arrow keys move between concepts; Enter selects one.",
+  "outline.to": "to",
+  "outline.from": "from"
 }

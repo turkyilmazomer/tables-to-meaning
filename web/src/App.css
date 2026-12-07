@@ -3553,3 +3553,265 @@ body {
     min-height: 0;
   }
 }
+
+/* ---------- Graph workspace (UX4): toolbar, filters in the legend, the outline ---------- */
+
+.graph-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.graph-search {
+  display: flex;
+  flex: 1 1 180px;
+  align-items: center;
+  gap: 6px;
+  max-width: 260px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.graph-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.graph-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  outline: none;
+}
+
+.graph-search input:focus-visible {
+  box-shadow: none;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.segmented__option {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.segmented__option--active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.graph-controls {
+  display: inline-flex;
+  margin-left: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.graph-controls .icon-button {
+  width: 30px;
+  height: 28px;
+  border-radius: 0;
+}
+
+.graph-controls .icon-button + .icon-button {
+  border-left: 1px solid var(--border);
+}
+
+.panel--graph .graph-panel__about {
+  margin: 8px 0 0;
+  font-size: var(--fs-xs);
+}
+
+.panel--graph .graph-panel__about:empty {
+  display: none;
+}
+
+/* The legend doubles as the relationship filter. */
+.graph-legend--ontology {
+  align-items: center;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+}
+
+.graph-legend__filters {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.graph-legend__filters label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.graph-legend__filters input {
+  margin: 0 2px 0 0;
+  accent-color: var(--accent);
+}
+
+.graph-legend__filters label:has(input:not(:checked)) {
+  opacity: 0.55;
+}
+
+/* The outline: the keyboard way through the ontology. */
+.graph-outline {
+  flex: 1;
+  min-height: 0;
+  margin-top: 10px;
+  overflow: auto;
+}
+
+.graph-outline__hint {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.graph-outline__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.graph-outline__item {
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.graph-outline__item--path {
+  border-color: var(--accent);
+}
+
+.graph-outline__concept {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.graph-outline__concept:hover {
+  background: var(--surface-2);
+}
+
+.graph-outline__concept--selected {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.graph-outline__kind {
+  flex: none;
+  width: 12px;
+  height: 10px;
+  border: 2px solid var(--accent);
+  border-radius: 3px;
+  background: var(--graph-concept);
+}
+
+.graph-outline__kind--enumeration {
+  border-color: var(--graph-enum-border);
+  background: var(--graph-enum);
+}
+
+.graph-outline__table {
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 400;
+}
+
+.graph-outline__relations {
+  display: grid;
+  gap: 2px;
+  margin: 2px 0 0;
+  padding: 0 8px 4px 28px;
+  list-style: none;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.graph-outline__relations em {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-style: normal;
+}
+
+.graph-outline__arrow {
+  display: inline-block;
+  width: 14px;
+}
+
+.graph-outline__tag {
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-xs);
+  font-size: var(--fs-2xs);
+}
+
+@media (max-width: 760px) {
+  .graph-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .graph-controls {
+    margin-left: 0;
+  }
+
+  .graph-controls .icon-button {
+    width: 44px;
+    height: 40px;
+  }
+
+  .graph-legend--ontology {
+    border: 0;
+    background: transparent;
+  }
+}

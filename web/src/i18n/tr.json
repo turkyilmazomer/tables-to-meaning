@@ -705,5 +705,20 @@
   "why.rule": "Kural",
   "why.conclusion": "Bu yüzden bilgi grafında",
   "why.row": "satır {key}",
-  "why.column": "kolon {column}"
+  "why.column": "kolon {column}",
+  "graph.zoomIn": "Yakınlaştır",
+  "graph.zoomOut": "Uzaklaştır",
+  "graph.fit": "Ekrana sığdır",
+  "graph.resetLayout": "Düzeni sıfırla",
+  "graph.find": "Kavram bul…",
+  "graph.mode": "Gösterim",
+  "graph.mode.graph": "Graf",
+  "graph.mode.outline": "Taslak",
+  "graph.controls": "Graf denetimleri",
+  "graph.keyboardHint": "Graf bir tuval üzerine çizilir. Aynı kavram ve ilişkileri klavyeyle gezilebilen bir liste olarak görmek için Taslak görünümüne geç.",
+  "graph.legend.filter": "Gösterilen ilişkiler",
+  "outline.title": "Kavramlar ve ilişkileri",
+  "outline.hint": "Her kavram, ondan çıkan (→) ve ona gelen (←) ilişkilerle. Ok tuşları kavramlar arasında gezer; Enter birini seçer.",
+  "outline.to": "şuna",
+  "outline.from": "şundan"
 }

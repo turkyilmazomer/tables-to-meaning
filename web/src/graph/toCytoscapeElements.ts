@@ -56,6 +56,8 @@ export function toCytoscapeElements(ontology: Ontology): ElementDefinition[] {
         label: property.id.includes(referencePrefix) ? edgeLabel(property.id) : property.label,
         confidence: property.provenance.confidence,
         sourceKey: property.sourceForeignKeyId,
+        foundEdge: property.provenance.kind === 'inferred',
+        chainEdge: property.source === 'chain',
       },
       classes: classes.join(' '),
     };

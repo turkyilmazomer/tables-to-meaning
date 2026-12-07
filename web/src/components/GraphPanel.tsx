@@ -1,7 +1,10 @@
-import { lazy, Suspense, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { InstanceGraph } from '../api/knowledgeGraph';
 import type { Ontology, Sample } from '../api/types';
 import { t } from '../i18n';
+import { GraphOutline } from './GraphOutline';
+import { GraphToolbar, type GraphMode } from './GraphToolbar';
+import type { EdgeKind, GraphControls } from './OntologyGraph';
 import { SamplePicker } from './SamplePicker';
 
 // Cytoscape + ELK are large; load them only when a graph is shown.
@@ -38,6 +41,7 @@ interface GraphPanelProps {
 }
 
 const maxInferredListed = 20;
+const edgeKinds: readonly EdgeKind[] = ['declared', 'found', 'chain'];
 /** Rows drawn at first: more than this and the fitted graph becomes too small to read. */
 export const instancesShownFirst = 30;
 
@@ -156,6 +160,21 @@ export function GraphPanel(props: GraphPanelProps) {
   const { samples, samplesError, sessionActive, ontology, error, expired, selectedClassId, highlightedEdgeIds, highlightedNodeIds, onSelectSample, onUpload, onSelectClass } = props;
   const { instancesAvailable = false, view = 'concepts', onViewChange, instances = null, onSelectInference, hint = null, whyTripleIds = [] } = props;
   const showInstances = instancesAvailable && view === 'instances';
+  const [mode, setMode] = useState<GraphMode>('graph');
+  const [hiddenKinds, setHiddenKinds] = useState<EdgeKind[]>([]);
+  const graphHelpId = useId();
+  const graphControls = useRef<GraphControls>(null);
+  // A stable facade for the toolbar: it calls the graph when clicked, so nothing reads the ref while rendering.
+  const controls = useMemo<GraphControls>(
+    () => ({
+      zoomIn: () => graphControls.current?.zoomIn(),
+      zoomOut: () => graphControls.current?.zoomOut(),
+      fit: () => graphControls.current?.fit(),
+      resetLayout: () => graphControls.current?.resetLayout(),
+      focus: (classId) => graphControls.current?.focus(classId),
+    }),
+    [],
+  );
 
   const content = () => {
     if (!sessionActive) {
@@ -176,7 +195,7 @@ export function GraphPanel(props: GraphPanelProps) {
     if (!ontology) {
       return <div className="empty-state">{t('graph.building')}</div>;
     }
-    const toggle = instancesAvailable && onViewChange && (
+    const toggle = instancesAvailable && onViewChange ? (
       <div className="graph-view-toggle" role="group" aria-label={t('instances.view')}>
         {(['concepts', 'instances'] as const).map((candidate) => (
           <button
@@ -192,7 +211,7 @@ export function GraphPanel(props: GraphPanelProps) {
           </button>
         ))}
       </div>
-    );
+    ) : null;
     if (showInstances) {
       return (
         <>
@@ -210,26 +229,58 @@ export function GraphPanel(props: GraphPanelProps) {
     }
     return (
       <>
-        {toggle && <div className="graph-panel__bar">{toggle}</div>}
-        {toggle && <p className="graph-panel__about">{t('instances.about.concepts')}</p>}
-        {hint && !toggle && <p className="graph-panel__hint">{hint}</p>}
-        <Suspense fallback={<div className="empty-state">{t('graph.building')}</div>}>
-          <OntologyGraph
-            ontology={ontology}
-            selectedClassId={selectedClassId}
-            highlightedEdgeIds={highlightedEdgeIds}
-            highlightedNodeIds={highlightedNodeIds}
-            onSelectClass={onSelectClass}
-            label={t('graph.title')}
-          />
-        </Suspense>
-        <div className="graph-legend graph-legend--ontology" aria-hidden="true">
-          <span className="graph-legend__item graph-legend__item--concept">{t('graph.legend.concept')}</span>
-          <span className="graph-legend__item graph-legend__item--value-list">{t('graph.legend.valueList')}</span>
-          <span className="graph-legend__item graph-legend__item--declared">{t('graph.legend.declared')}</span>
-          <span className="graph-legend__item graph-legend__item--found">{t('graph.legend.found')}</span>
-          <span className="graph-legend__item graph-legend__item--chain">{t('graph.legend.chain')}</span>
-        </div>
+        <GraphToolbar
+          ontology={ontology}
+          mode={mode}
+          onModeChange={setMode}
+          controls={mode === 'graph' ? controls : null}
+          onFind={(classId) => {
+            if (mode === 'graph') controls.focus(classId);
+            else onSelectClass(classId);
+          }}
+          viewToggle={toggle}
+        />
+        <p className="graph-panel__about">{toggle ? t('instances.about.concepts') : hint}</p>
+        {mode === 'outline' ? (
+          <GraphOutline ontology={ontology} selectedClassId={selectedClassId} highlightedNodeIds={highlightedNodeIds} onSelectClass={onSelectClass} />
+        ) : (
+          <>
+            <p id={graphHelpId} className="visually-hidden">
+              {t('graph.keyboardHint')}
+            </p>
+            <Suspense fallback={<div className="empty-state">{t('graph.building')}</div>}>
+              <OntologyGraph
+                ontology={ontology}
+                selectedClassId={selectedClassId}
+                highlightedEdgeIds={highlightedEdgeIds}
+                highlightedNodeIds={highlightedNodeIds}
+                onSelectClass={onSelectClass}
+                label={t('graph.title')}
+                controls={graphControls}
+                hiddenEdgeKinds={hiddenKinds}
+                describedBy={graphHelpId}
+              />
+            </Suspense>
+            <div className="graph-legend graph-legend--ontology">
+              <span className="graph-legend__item graph-legend__item--concept">{t('graph.legend.concept')}</span>
+              <span className="graph-legend__item graph-legend__item--value-list">{t('graph.legend.valueList')}</span>
+              <span className="graph-legend__filters" role="group" aria-label={t('graph.legend.filter')}>
+                {edgeKinds.map((kind) => (
+                  <label key={kind} className={`graph-legend__item graph-legend__item--${kind}`}>
+                    <input
+                      type="checkbox"
+                      checked={!hiddenKinds.includes(kind)}
+                      onChange={() => {
+                        setHiddenKinds(hiddenKinds.includes(kind) ? hiddenKinds.filter((hidden) => hidden !== kind) : [...hiddenKinds, kind]);
+                      }}
+                    />
+                    {t(`graph.legend.${kind}`)}
+                  </label>
+                ))}
+              </span>
+            </div>
+          </>
+        )}
       </>
     );
   };
