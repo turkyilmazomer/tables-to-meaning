@@ -24,6 +24,10 @@ const paths = {
   panel: 'M4 5h16v14H4zM14 5v14',
   steps: 'M9 6h11M9 12h11M9 18h11M4 5.5l1 1 2-2M4 11.5l1 1 2-2M4.5 18h.01',
   wand: 'M4 20L15 9M14 4v3M17.5 5.5l-2 2M20 10h-3M12.5 6.5l5 5',
+  tag: 'M3.5 12.5V4h8.5l8.5 8.5-8.5 8.5zM8 7.5a1 1 0 1 0 0 2a1 1 0 1 0 0-2z',
+  chart: 'M4 20h16M7 16v-5M12 16V6M17 16v-8',
+  message: 'M4 5h16v11H9l-5 4z',
+  bolt: 'M13 3L5 13.5h6L10 21l8-10.5h-6z',
 } as const;
 
 export type IconName = keyof typeof paths;

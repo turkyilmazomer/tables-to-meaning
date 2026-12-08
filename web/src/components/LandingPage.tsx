@@ -1,10 +1,10 @@
 import { useState, type ReactNode, type SyntheticEvent } from 'react';
-import { guidedSteps } from '../api/guided';
+import { guidedSteps, type GuidedStep } from '../api/guided';
 import { t, type MessageKey } from '../i18n';
 import { AssistantConnect, CopyRow } from './AssistantConnect';
 import { assistantGuideUrl } from './AssistantPanel';
 import { BrandMark } from './BrandMark';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 import { LanguageSwitch } from './LanguageSwitch';
 import { ThemeSwitch } from './ThemeSwitch';
 
@@ -47,6 +47,16 @@ function SampleCard({ sample }: { sample: (typeof samples)[number] }) {
     </li>
   );
 }
+
+/** A picture for each of the six steps. */
+const stepIcons: Readonly<Record<GuidedStep, IconName>> = {
+  classifyTables: 'list',
+  nameConcepts: 'tag',
+  defineRelationships: 'graph',
+  defineMetrics: 'chart',
+  askQuestions: 'message',
+  breakIt: 'bolt',
+};
 
 /** What working with your own database involves. */
 const buildFacts: readonly MessageKey[] = ['landing.build.limits', 'landing.build.export', 'landing.build.privacy'];
@@ -110,9 +120,6 @@ export function LandingPage({ onUpload }: { onUpload: (file: File) => void }) {
         <div className="landing__actions">
           <LanguageSwitch />
           <ThemeSwitch />
-          <a className="button button--primary button--small" href="#start">
-            {t('landing.openApp')}
-          </a>
         </div>
       </header>
       <main className="landing__main">
@@ -162,22 +169,20 @@ export function LandingPage({ onUpload }: { onUpload: (file: File) => void }) {
           <p className="landing__text">{t('landing.stepsLead')}</p>
           <ol className="landing__steps">
             {guidedSteps.map((step, index) => (
-              <li key={step}>
-                <span className="landing__number" aria-hidden="true">
-                  {index + 1}
+              <li key={step} className={`landing-step landing-step--${String(index + 1)}`}>
+                <span className="landing-step__art" aria-hidden="true">
+                  <span className="landing-step__icon">
+                    <Icon name={stepIcons[step]} size={30} />
+                  </span>
+                  <span className="landing-step__number">{index + 1}</span>
                 </span>
-                <strong>{t(`guidedStep.${step}`)}</strong>
-                <span>{t(`landing.learn.${step}`)}</span>
+                <span className="landing-step__body">
+                  <strong className="landing-step__title">{t(`guidedStep.${step}`)}</strong>
+                  <span className="landing-step__text">{t(`landing.learn.${step}`)}</span>
+                </span>
               </li>
             ))}
           </ol>
-          <figure className="landing__shot">
-            <img className="landing-shot landing-shot--light" src="/landing/workspace-light.webp" width={1440} height={860} alt={t('landing.shotAlt')} />
-            <img className="landing-shot landing-shot--dark" src="/landing/workspace-dark.webp" width={1440} height={860} alt={t('landing.shotAlt')} />
-            <figcaption>
-              {t('landing.shotCaption')}
-            </figcaption>
-          </figure>
         </Section>
         <Section title="landing.ai.title" id="landing-assistant-title" tone="ink">
           <p className="landing__text">{t('landing.ai.text')}</p>

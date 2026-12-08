@@ -26,18 +26,18 @@ describe('Landing page and routes', () => {
     expect(routeOf('/unknown')).toEqual({ page: 'app' });
   });
 
-  it('opens a sample from its card or takes your own file, shows the product, the six steps and trying the ontology with an AI assistant', () => {
+  it('opens a sample from its card or takes your own file, shows the six steps and trying the ontology with an AI assistant', () => {
     const onUpload = vi.fn();
     render(<LandingPage onUpload={onUpload} />);
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('From a database to an ontology.');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Give your tables meaning.');
     for (const id of ['chinook', 'northwind', 'aero']) {
       expect(screen.getByRole('link', { name: new RegExp(`^${id}`, 'i') })).toHaveAttribute('href', `/app?sample=${id}`);
     }
     expect(screen.getByRole('heading', { level: 2, name: 'Explore a sample database' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Work with your own SQLite database' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'See a finished example' })).toHaveAttribute('href', '/example');
-    expect(screen.getAllByRole('img', { name: /The workspace in step 5/ })).toHaveLength(2);
+    expect(screen.queryByRole('img', { name: /The workspace in step 5/ })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Aero/ })).toHaveAttribute('href', '/app?sample=aero');
     expect(screen.getAllByRole('listitem').filter((item) => item.closest('.landing__steps'))).toHaveLength(6);
     expect(screen.getByRole('heading', { name: 'Try your ontology with an AI assistant' })).toBeInTheDocument();
