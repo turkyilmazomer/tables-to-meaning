@@ -688,7 +688,6 @@
   "landing.startSample": "Explore a sample database",
   "landing.shotAlt": "The workspace in step 5: the question's path highlighted in the ontology graph, and the answer with its concepts, path, SQL and result.",
   "landing.shotCaption": "Step 5: the path the query used is highlighted in the ontology; the answer shows each step from question to result.",
-  "landing.pathsTitle": "Two ways to start",
   "landing.explore.title": "Explore a sample database",
   "landing.explore.text": "Three bundled databases with an annotated walkthrough. Nothing to set up and no AI model is called: suggestions and ready-made answers were prepared once.",
   "landing.sample.chinook": "A music store with readable names. The best first run.",
@@ -708,7 +707,6 @@
   "landing.learn.askQuestions": "The agent answers with the ontology, and without it for comparison.",
   "landing.learn.breakIt": "Approve a wrong definition on purpose and watch the answer change.",
   "landing.stepsLead": "In each step you decide first; then you see the rule, the AI suggestion and the evidence behind them.",
-  "landing.section.start": "Start",
   "landing.section.steps": "Process",
   "landing.section.ai": "With AI",
   "landing.ai.title": "Try your ontology with an AI assistant",
@@ -761,5 +759,12 @@
   "agent.messageBuild": "Connect to Tables to Meaning with this connection code: {code}. Then build the ontology of this database with me: go through steps 1 to 4, decide each item from the database's facts, and tell me briefly why. ",
   "decision.byAssistant": "Decided by your assistant",
   "agent.bannerLineBuild": "Build or query this database with your own AI assistant over MCP.",
-  "itemStatus.assistant": "decided by your assistant (not scored)"
+  "itemStatus.assistant": "decided by your assistant (not scored)",
+  "landing.section.samples": "Samples",
+  "landing.section.own": "Your database",
+  "landing.samplesTitle": "Explore a sample database",
+  "landing.sample.open": "Open the sample",
+  "landing.sample.chinook.facts": "11 tables · readable names · declared keys",
+  "landing.sample.northwind.facts": "13 tables · discounts, freight and list prices",
+  "landing.sample.aero.facts": "10 tables · cryptic names · no declared keys"
 }

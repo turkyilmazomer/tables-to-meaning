@@ -31,7 +31,11 @@ describe('Landing page and routes', () => {
     render(<LandingPage onUpload={onUpload} />);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('From a database to an ontology.');
-    expect(screen.getByRole('link', { name: /Explore a sample database/ })).toHaveAttribute('href', '/app?sample=chinook');
+    expect(screen.getByRole('link', { name: /Explore a sample database/ })).toHaveAttribute('href', '#start');
+    for (const id of ['chinook', 'northwind', 'aero']) {
+      expect(screen.getByRole('link', { name: new RegExp(`^${id}`, 'i') })).toHaveAttribute('href', `/app?sample=${id}`);
+    }
+    expect(screen.getByRole('heading', { level: 2, name: 'Explore a sample database' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Work with your own SQLite file' })).toHaveAttribute('href', '#upload');
     expect(screen.getByRole('link', { name: 'See a finished example' })).toHaveAttribute('href', '/example');
     expect(screen.getAllByRole('img', { name: /The workspace in step 5/ })).toHaveLength(2);

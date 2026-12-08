@@ -330,6 +330,10 @@ Davranış, API, MCP ve ontoloji mantığı aynı; yeni paket ve font dosyası y
 - Araç şeması snapshot'ı incelenip kabul edildi; uçtan uca entegrasyon testi Chinook'u MCP ile baştan sona kurar.
 - Analiz düzeltmeleri ayrı commit'te: favicon, paylaşım önizlemesi, HTML 404, kısaltılmış hazır soru listesi, Türkçe kataloğun gecikmeli yüklenmesi, ölü stiller.
 
+### M10.7 — Ana sayfada örnek galerisi
+- Hero'nun hemen altında "01 · Örnekler": üç örnek (Chinook, Northwind, Aero) büyük görselli kartlar olarak; kart `/app?sample={id}` açar. Görseller her örneğin Auto mode sonrası ontoloji grafından, merkezi bir kavrama odaklanarak açık ve koyu tema için üretildi (`web/public/landing/samples/*.webp`).
+- Sıra: Örnekler → Kendi veritabanın (yükleme) → Süreç → AI ile. Bölüm etiketi başlığın üstünde, başlıklar büyütüldü.
+
 ### Hesaplar ve MCP OAuth (taslak, main'de değil)
 E-posta bağlantısıyla hesap, hesapta 3 ontoloji × 20 MB, Resend bildirimi (A) ve MCP için OAuth (B) çalışması `wip/accounts` dalında yedekli; main'e alınmadı. Kararlar: volume (root olarak başla, setpriv ile yetki düşür), DNS proxy kapalı, günlük 90 e-posta, OpenIddict 7.10.1 + EF Core Sqlite 10.0.15 (B için onaylı), redirect URI'de yalnızca birebir eşleşme, yönetici sayfası yok.
 

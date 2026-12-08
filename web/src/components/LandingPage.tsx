@@ -11,11 +11,37 @@ import { ThemeSwitch } from './ThemeSwitch';
 const repositoryUrl = 'https://github.com/turkyilmazomer/tables-to-meaning';
 
 /** The bundled samples, each opened straight from here. */
-const samples: readonly { id: string; name: string; note: MessageKey; synthetic?: boolean }[] = [
-  { id: 'chinook', name: 'Chinook', note: 'landing.sample.chinook' },
-  { id: 'northwind', name: 'Northwind', note: 'landing.sample.northwind' },
-  { id: 'aero', name: 'Aero', note: 'landing.sample.aero', synthetic: true },
+const samples: readonly { id: string; name: string; note: MessageKey; facts: MessageKey; synthetic?: boolean }[] = [
+  { id: 'chinook', name: 'Chinook', note: 'landing.sample.chinook', facts: 'landing.sample.chinook.facts' },
+  { id: 'northwind', name: 'Northwind', note: 'landing.sample.northwind', facts: 'landing.sample.northwind.facts' },
+  { id: 'aero', name: 'Aero', note: 'landing.sample.aero', facts: 'landing.sample.aero.facts', synthetic: true },
 ];
+
+/** A sample as a card: its ontology graph, what it is, and a link that opens it. */
+function SampleCard({ sample }: { sample: (typeof samples)[number] }) {
+  return (
+    <li>
+      <a className="landing-sample" href={`/app?sample=${sample.id}`}>
+        <span className="landing-sample__image">
+          <img className="landing-shot--light" src={`/landing/samples/${sample.id}-light.webp`} alt="" width={1920} height={1290} loading="lazy" />
+          <img className="landing-shot--dark" src={`/landing/samples/${sample.id}-dark.webp`} alt="" width={1920} height={1290} loading="lazy" />
+        </span>
+        <span className="landing-sample__body">
+          <span className="landing-sample__name">
+            {sample.name}
+            {sample.synthetic && <span className="badge badge--muted">{t('samples.synthetic')}</span>}
+          </span>
+          <span className="landing-sample__note">{t(sample.note)}</span>
+          <span className="landing-sample__facts">{t(sample.facts)}</span>
+          <span className="landing-sample__open">
+            {t('landing.sample.open')}
+            <Icon name="arrow" size={14} />
+          </span>
+        </span>
+      </a>
+    </li>
+  );
+}
 
 /** What working with your own database involves. */
 const buildFacts: readonly MessageKey[] = ['landing.build.limits', 'landing.build.export', 'landing.build.privacy'];
@@ -52,7 +78,7 @@ function UploadForm({ onUpload }: { onUpload: (file: File) => void }) {
   );
 }
 
-/** One section of the page: a numbered label in the left column, the content on the right. */
+/** One section of the page: its number and label above a large title, then the content. */
 function Section({ number, label, title, id, anchor, children }: { number: number; label: MessageKey; title: MessageKey; id: string; anchor?: string; children: ReactNode }) {
   return (
     <section id={anchor} className="landing__section" aria-labelledby={id}>
@@ -101,7 +127,7 @@ export function LandingPage({ onUpload }: { onUpload: (file: File) => void }) {
           <h1 className="landing__title">{t('landing.title')}</h1>
           <p className="landing__lead">{t('landing.lead')}</p>
           <div className="landing__cta">
-            <a className="button button--primary landing__cta-main" href="/app?sample=chinook">
+            <a className="button button--primary landing__cta-main" href="#start">
               {t('landing.startSample')}
               <Icon name="arrow" size={15} />
             </a>
@@ -114,48 +140,29 @@ export function LandingPage({ onUpload }: { onUpload: (file: File) => void }) {
           </div>
           <p className="landing__note">{t('landing.note')}</p>
         </section>
-        <figure className="landing__shot">
-          <img className="landing-shot landing-shot--light" src="/landing/workspace-light.webp" width={1440} height={860} alt={t('landing.shotAlt')} />
-          <img className="landing-shot landing-shot--dark" src="/landing/workspace-dark.webp" width={1440} height={860} alt={t('landing.shotAlt')} />
-          <figcaption>
-            <span className="landing__figure">{t('landing.figure')}</span>
-            {t('landing.shotCaption')}
-          </figcaption>
-        </figure>
-        <Section number={1} label="landing.section.start" title="landing.pathsTitle" id="landing-paths-title" anchor="start">
-          <div className="landing__paths">
-            <div className="landing__path">
-              <h3>{t('landing.explore.title')}</h3>
-              <p>{t('landing.explore.text')}</p>
-              <ul className="landing__rows landing__samples">
-                {samples.map((sample) => (
-                  <li key={sample.id}>
-                    <a href={`/app?sample=${sample.id}`}>
-                      <strong>
-                        {sample.name}
-                        {sample.synthetic && <span className="badge badge--muted">{t('samples.synthetic')}</span>}
-                      </strong>
-                      <span>{t(sample.note)}</span>
-                      <Icon name="chevron" size={14} />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <p className="landing__licenses">{t('landing.licenses')}</p>
-            </div>
-            <div className="landing__path" id="upload">
-              <h3>{t('landing.build.title')}</h3>
-              <p>{t('landing.build.text')}</p>
+        <Section number={1} label="landing.section.samples" title="landing.samplesTitle" id="landing-samples-title" anchor="start">
+          <p className="landing__text">{t('landing.explore.text')}</p>
+          <ul className="landing__gallery">
+            {samples.map((sample) => (
+              <SampleCard key={sample.id} sample={sample} />
+            ))}
+          </ul>
+          <p className="landing__licenses">{t('landing.licenses')}</p>
+        </Section>
+        <Section number={2} label="landing.section.own" title="landing.build.title" id="landing-own-title" anchor="upload">
+          <div className="landing__own">
+            <div>
+              <p className="landing__text">{t('landing.build.text')}</p>
               <ul className="landing__rows landing__facts">
                 {buildFacts.map((fact) => (
                   <li key={fact}>{t(fact)}</li>
                 ))}
               </ul>
-              <UploadForm onUpload={onUpload} />
             </div>
+            <UploadForm onUpload={onUpload} />
           </div>
         </Section>
-        <Section number={2} label="landing.section.steps" title="landing.stepsTitle" id="landing-steps-title">
+        <Section number={3} label="landing.section.steps" title="landing.stepsTitle" id="landing-steps-title">
           <p className="landing__text">{t('landing.stepsLead')}</p>
           <ol className="landing__steps">
             {guidedSteps.map((step, index) => (
@@ -166,8 +173,16 @@ export function LandingPage({ onUpload }: { onUpload: (file: File) => void }) {
               </li>
             ))}
           </ol>
+          <figure className="landing__shot">
+            <img className="landing-shot landing-shot--light" src="/landing/workspace-light.webp" width={1440} height={860} alt={t('landing.shotAlt')} />
+            <img className="landing-shot landing-shot--dark" src="/landing/workspace-dark.webp" width={1440} height={860} alt={t('landing.shotAlt')} />
+            <figcaption>
+              <span className="landing__figure">{t('landing.figure')}</span>
+              {t('landing.shotCaption')}
+            </figcaption>
+          </figure>
         </Section>
-        <Section number={3} label="landing.section.ai" title="landing.ai.title" id="landing-assistant-title">
+        <Section number={4} label="landing.section.ai" title="landing.ai.title" id="landing-assistant-title">
           <p className="landing__text">{t('landing.ai.text')}</p>
           <div className="landing__assistant">
             <h3 className="landing__subtitle">{t('landing.assistant.connectTitle')}</h3>

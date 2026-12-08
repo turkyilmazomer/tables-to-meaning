@@ -688,7 +688,6 @@
   "landing.startSample": "Hazır bir veritabanını keşfet",
   "landing.shotAlt": "5. adımda çalışma alanı: sorunun yolu ontoloji grafında vurgulu; cevap kavramları, yolu, SQL'i ve sonucuyla.",
   "landing.shotCaption": "5. adım: sorgunun kullandığı yol ontolojide vurgulanır; cevap sorudan sonuca her adımı gösterir.",
-  "landing.pathsTitle": "Başlamanın iki yolu",
   "landing.explore.title": "Hazır bir veritabanını keşfet",
   "landing.explore.text": "Açıklamalı rehberiyle üç hazır veritabanı. Kurulum yok, AI modeli çağrılmaz: öneriler ve hazır cevaplar bir kez hazırlandı.",
   "landing.sample.chinook": "Okunaklı adlarla bir müzik mağazası. İlk deneme için en iyisi.",
@@ -708,7 +707,6 @@
   "landing.learn.askQuestions": "Ajan ontolojiyle cevap verir, karşılaştırma için ontolojisiz de.",
   "landing.learn.breakIt": "Bilerek yanlış bir tanımı onayla ve cevabın değişmesini izle.",
   "landing.stepsLead": "Her adımda önce sen karar verirsin; ardından kuralı, AI önerisini ve dayandıkları kanıtı görürsün.",
-  "landing.section.start": "Başlangıç",
   "landing.section.steps": "Süreç",
   "landing.section.ai": "AI ile",
   "landing.ai.title": "Ontolojini bir AI asistanıyla dene",
@@ -761,5 +759,12 @@
   "agent.messageBuild": "Tables to Meaning'e şu bağlantı koduyla bağlan: {code}. Sonra bu veritabanının ontolojisini benimle kur: 1–4. adımlardan geç, her öğeye veritabanının verilerine bakarak karar ver ve bana kısaca nedenini söyle. ",
   "decision.byAssistant": "Asistanın kararı",
   "agent.bannerLineBuild": "Bu veritabanını kendi AI asistanınla MCP üzerinden kur ya da sorgula.",
-  "itemStatus.assistant": "asistanın kararı (puanlanmaz)"
+  "itemStatus.assistant": "asistanın kararı (puanlanmaz)",
+  "landing.section.samples": "Örnekler",
+  "landing.section.own": "Kendi veritabanın",
+  "landing.samplesTitle": "Hazır bir veritabanını keşfet",
+  "landing.sample.open": "Örneği aç",
+  "landing.sample.chinook.facts": "11 tablo · okunaklı adlar · tanımlı anahtarlar",
+  "landing.sample.northwind.facts": "13 tablo · indirim, navlun ve liste fiyatı",
+  "landing.sample.aero.facts": "10 tablo · şifreli adlar · tanımlı anahtar yok"
 }
