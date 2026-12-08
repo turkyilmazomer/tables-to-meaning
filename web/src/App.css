@@ -4744,3 +4744,29 @@ input[type='file']::file-selector-button:hover {
     padding: 0 12px;
   }
 }
+
+/* Step 5: asking with your own assistant, set apart from the list above and the step's next action below. */
+.query-panel__own {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  margin-top: 8px;
+  padding-top: 4px;
+}
+
+.query-panel__own .query-panel__heading {
+  margin: 8px 0 0;
+}
+
+.query-panel__own-text {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.query-panel__continue {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}

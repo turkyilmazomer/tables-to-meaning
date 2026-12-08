@@ -60,14 +60,16 @@ export function QueryPanel({ questions, selectedAnswerId, busy, error, canContin
           </ul>
         </div>
       )}
-      <h4 className="query-panel__heading">{t('query.own')}</h4>
-      <p className="panel__hint">{t('query.ownWithAssistant')}</p>
-      {onOpenAssistant && (
-        <button type="button" className="button" onClick={onOpenAssistant}>
-          <Icon name="plug" size={14} />
-          {t('query.openAssistant')}
-        </button>
-      )}
+      <div className="query-panel__own">
+        <h4 className="query-panel__heading">{t('query.own')}</h4>
+        <p className="query-panel__own-text">{t('query.ownWithAssistant')}</p>
+        {onOpenAssistant && (
+          <button type="button" className="button" onClick={onOpenAssistant}>
+            <Icon name="plug" size={14} />
+            {t('query.openAssistant')}
+          </button>
+        )}
+      </div>
       {questions && questions.history.length > 0 && (
         <>
           <h4 className="query-panel__heading">{t('query.asked')}</h4>
@@ -93,9 +95,11 @@ export function QueryPanel({ questions, selectedAnswerId, busy, error, canContin
         </>
       )}
       {canContinue && (
-        <button type="button" className="button button--primary step-panel__complete" disabled={busy} onClick={onContinue}>
-          {t('query.continue')}
-        </button>
+        <div className="query-panel__continue">
+          <button type="button" className="button button--primary step-panel__complete" disabled={busy} onClick={onContinue}>
+            {t('query.continue')}
+          </button>
+        </div>
       )}
     </section>
   );
