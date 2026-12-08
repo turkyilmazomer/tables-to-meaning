@@ -757,7 +757,7 @@
   "agent.bannerLineBuild": "Build or query this database with your own AI assistant over MCP.",
   "itemStatus.assistant": "decided by your assistant (not scored)",
   "landing.samplesTitle": "Explore a sample database",
-  "landing.sample.open": "Open the sample",
+  "landing.sample.open": "Start with {name}",
   "landing.sample.chinook.facts": "11 tables · readable names · declared keys",
   "landing.sample.northwind.facts": "13 tables · discounts, freight and list prices",
   "landing.sample.aero.facts": "10 tables · cryptic names · no declared keys"

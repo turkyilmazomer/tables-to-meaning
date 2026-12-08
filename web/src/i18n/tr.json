@@ -757,7 +757,7 @@
   "agent.bannerLineBuild": "Bu veritabanını kendi AI asistanınla MCP üzerinden kur ya da sorgula.",
   "itemStatus.assistant": "asistanın kararı (puanlanmaz)",
   "landing.samplesTitle": "Hazır bir veritabanını keşfet",
-  "landing.sample.open": "Örneği aç",
+  "landing.sample.open": "{name} ile başla",
   "landing.sample.chinook.facts": "11 tablo · okunaklı adlar · tanımlı anahtarlar",
   "landing.sample.northwind.facts": "13 tablo · indirim, navlun ve liste fiyatı",
   "landing.sample.aero.facts": "10 tablo · şifreli adlar · tanımlı anahtar yok"

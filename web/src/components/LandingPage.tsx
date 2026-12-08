@@ -39,7 +39,7 @@ function SampleCard({ sample }: { sample: (typeof samples)[number] }) {
               ))}
           </span>
           <span className="landing-sample__open">
-            {t('landing.sample.open')}
+            {t('landing.sample.open', { name: sample.name })}
             <Icon name="arrow" size={15} />
           </span>
         </span>
