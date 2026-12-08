@@ -60,6 +60,7 @@ builder.Services.AddSemantics();
 var app = builder.Build();
 
 app.UseSecurity();
+app.UseHostRedirect();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseDefaultFiles();

@@ -36,6 +36,7 @@ environment variable: replace `:` with `__` (`Ingest:MaxFileBytes` → `Ingest__
 | `QueryQuota:*` | off | Free-text questions with the server's model ([querying.md](querying.md#free-text-questions)) |
 | `Llm:*` | `Provider=None` | Model provider ([llm-providers.md](llm-providers.md)) |
 | `ForwardedHeaders:*` | trust loopback only | Which proxy may tell the client address (see Hosting) |
+| `HostRedirect:TargetUrl` / `FromHosts` | empty (off) | Page visits (GET, HEAD) to a listed host name get a permanent redirect (301) to the main address, path and query kept; `/mcp`, `/health` and `/alive` are never redirected (see Hosting) |
 
 Over the limits a client gets `429` with `Retry-After: 60`. The limits use the client address, so they are only as
 good as the forwarded-headers setting behind a proxy.
@@ -119,11 +120,15 @@ Railway builds the [Dockerfile](../Dockerfile) as it is. Service settings:
 |---|---|---|
 | `ForwardedHeaders__TrustAllProxies` | `true` | The service is reachable only through Railway's edge, whose addresses are not fixed |
 | `ForwardedHeaders__ForHeaderName` | `X-Real-IP` | Railway documents `X-Real-IP` as the client address it sets; checked after deploy (below) |
+| `HostRedirect__TargetUrl` | `https://ontology.omerturkyilmaz.com` | The main address |
+| `HostRedirect__FromHosts__0` | `tables-to-meaning-production.up.railway.app` | The address Railway generated: page visits there move to the main address |
 `Ontology__BaseIri` is not set: the default `https://ontology.omerturkyilmaz.com/` applies (see Ontology IRIs).
 
 The demo is served at https://ontology.omerturkyilmaz.com (a Railway custom domain: a CNAME to the service's Railway
-target and a TXT verification record, DNS only, certificate by Railway) and still at the address Railway generates
-(`https://<service>.up.railway.app`).
+target and a TXT verification record, DNS only, certificate by Railway). The address Railway generates
+(`https://<service>.up.railway.app`) stays on, because Railway has no redirect rules of its own: the app redirects page
+visits there to the main address (`HostRedirect`). `/mcp` is left alone there, so an assistant set up with the old
+address keeps working, and so are the health checks.
 Generate it with target port **8080** (`ASPNETCORE_HTTP_PORTS` in the image). Railway terminates HTTPS at its edge.
 
 **Storage.** Without a volume, sessions live in the container's ephemeral disk (`/tmp/sessions`) and are lost on every
