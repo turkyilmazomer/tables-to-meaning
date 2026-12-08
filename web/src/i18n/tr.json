@@ -540,8 +540,8 @@
   "error.agent.disabled": "MCP araçları bu sunucuda kapalı.",
   "error.agent.unknownSample": "Bilinmeyen örnek: {sample}. chinook, northwind ya da aero kullan.",
   "error.agent.sampleUnavailable": "{sample} örneği hâlâ hazırlanıyor. Birkaç saniye sonra yeniden dene.",
-  "error.agent.codeInvalid": "Bu bağlantı kodu geçerli değil: iptal edilmiş, oturumunun süresi dolmuş ya da yanlış yazılmış. Uygulamada (5. adım) yeni bir kod oluştur.",
-  "error.agent.stepsIncomplete": "Bu oturuma bir asistan bağlamadan önce uygulamada 1–3. adımları tamamla.",
+  "error.agent.codeInvalid": "Bu bağlantı kodu geçerli değil: iptal edildi, oturumu sona erdi ya da yanlış yazıldı. Uygulamada yenisini oluştur (Kendi AI asistanınla sor).",
+  "error.agent.stepsIncomplete": "Bu oturumda henüz ilişki yok: ontolojiyi okumadan ya da sorgu çalıştırmadan önce 1–3. adımları bitir (uygulamada ya da kod izin veriyorsa kurma araçlarıyla).",
   "error.agent.contextExpired": "Bu bağlamın süresi doldu ya da bilinmiyor. open_sample ya da open_session aracını yeniden çağır.",
   "error.agent.unknownElement": "Bilinmeyen ontoloji öğesi: {id}. get_ontology aracının verdiği kimlikleri kullan.",
   "error.agent.notValueList": "{id} bir değer listesi değil, bir kavram. En sık değerlerini almak için niteliklerinden birinin kimliğini ver.",
@@ -750,5 +750,16 @@
   "landing.assistant.connectTitle": "Uygulamayı asistanına ekle",
   "agent.step.add": "Uygulamayı asistanına uzak MCP sunucusu (bağlayıcı) olarak ekle:",
   "query.showAll": "{count} sorunun tümünü göster",
-  "query.showFewer": "Daha az göster"
+  "query.showFewer": "Daha az göster",
+  "error.agent.readOnlyCode": "Bu bağlantı kodu yalnızca okumaya ve sorgulamaya izin veriyor. Karar vermek için kullanıcıdan \"Asistan karar da verebilsin\" açık bir kod oluşturmasını iste.",
+  "error.agent.notBuildStep": "Kararlar 1–4. adımlarda verilir (classifyTables, nameConcepts, defineRelationships, defineMetrics).",
+  "error.agent.invalidDecision": "Karar kabul edilmedi: {reason}",
+  "error.agent.notReady": "Veritabanı hâlâ okunuyor. Birkaç saniye sonra get_build_status'u yeniden çağır.",
+  "agent.canBuild": "Asistan karar da verebilsin",
+  "agent.canBuildHint": "Ontolojiyi senin yerine 1–4. adımlarda kurabilir; her kararı burada canlı görür ve değiştirebilirsin. Bu kapalıyken yalnızca okur ve sorgular.",
+  "agent.needsSteps": "Okuyup sorgulayabilmesi için asistanın 1–3. adımların tamamlanmış olmasına ihtiyacı var. Onları burada bitir ya da kararları asistana bırak.",
+  "agent.messageBuild": "Tables to Meaning'e şu bağlantı koduyla bağlan: {code}. Sonra bu veritabanının ontolojisini benimle kur: 1–4. adımlardan geç, her öğeye veritabanının verilerine bakarak karar ver ve bana kısaca nedenini söyle. ",
+  "decision.byAssistant": "Asistanın kararı",
+  "agent.bannerLineBuild": "Bu veritabanını kendi AI asistanınla MCP üzerinden kur ya da sorgula.",
+  "itemStatus.assistant": "asistanın kararı (puanlanmaz)"
 }

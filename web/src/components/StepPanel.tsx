@@ -19,11 +19,12 @@ interface StepPanelProps {
   footer?: ReactNode;
 }
 
-type MarkerKind = 'pending' | 'skipped' | 'matched' | 'differs' | 'decided';
+type MarkerKind = 'pending' | 'skipped' | 'matched' | 'differs' | 'decided' | 'assistant';
 
 const markerIcons: Readonly<Record<MarkerKind, IconName>> = {
   pending: 'circle',
   skipped: 'eye',
+  assistant: 'plug',
   matched: 'check',
   differs: 'diamond',
   decided: 'check',
@@ -32,6 +33,7 @@ const markerIcons: Readonly<Record<MarkerKind, IconName>> = {
 function markerKind(item: StepItem): MarkerKind {
   if (item.status === 'pending') return 'pending';
   if (item.status === 'skipped') return 'skipped';
+  if (item.byAssistant === true) return 'assistant';
   if (item.firstAnswerMatched === true) return 'matched';
   if (item.firstAnswerMatched === false) return 'differs';
   return 'decided';

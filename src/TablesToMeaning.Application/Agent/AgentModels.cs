@@ -40,8 +40,10 @@ public sealed class AgentContext
     /// <param name="sampleId">The sample, for sample contexts.</param>
     /// <param name="sessionId">The session, for session contexts.</param>
     /// <param name="openedAt">When it was opened.</param>
-    public AgentContext(string id, string? watchId, AgentContextKind kind, string? sampleId, SessionId? sessionId, DateTimeOffset openedAt)
+    /// <param name="canBuild">The connection code lets the assistant make decisions in steps 1 to 4.</param>
+    public AgentContext(string id, string? watchId, AgentContextKind kind, string? sampleId, SessionId? sessionId, DateTimeOffset openedAt, bool canBuild = false)
     {
+        CanBuild = canBuild;
         Id = id;
         WatchId = watchId;
         Kind = kind;
@@ -67,6 +69,9 @@ public sealed class AgentContext
 
     /// <summary>Gets when the context was opened.</summary>
     public DateTimeOffset OpenedAt { get; }
+
+    /// <summary>Gets a value indicating whether the assistant may make decisions (a session opened with a code that allows building).</summary>
+    public bool CanBuild { get; }
 
     /// <summary>Gets or sets a value indicating whether the session's code was revoked (the context answers with that, not as expired).</summary>
     public bool Revoked { get; set; }

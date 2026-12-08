@@ -186,6 +186,8 @@ export interface StepItem {
   relationship: RelationshipFacts | null;
   answer: DecisionValue | null;
   firstAnswerMatched: boolean | null;
+  /** The current decision was made by the user's AI assistant (MCP build tools). */
+  byAssistant?: boolean;
   reveal: ItemReveal | null;
   metric?: MetricFacts | null;
   /** How a change in an earlier step affected this item, until it is answered again or dismissed. */

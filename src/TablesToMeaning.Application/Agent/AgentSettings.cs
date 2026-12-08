@@ -37,6 +37,9 @@ public sealed class AgentSettings
     /// <summary>Gets or sets queries per context per minute.</summary>
     public int QueriesPerContextPerMinute { get; set; } = 15;
 
+    /// <summary>Gets or sets the build tool calls (read a step, decide, check a metric, complete a step) per context per minute.</summary>
+    public int BuildsPerContextPerMinute { get; set; } = 150;
+
     /// <summary>Gets or sets contexts opened per minute, server-wide.</summary>
     public int GlobalOpensPerMinute { get; set; } = 120;
 

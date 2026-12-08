@@ -4641,3 +4641,42 @@ input[type='file']::file-selector-button:hover {
 .ready-questions__more {
   margin: 4px 0 0 2px;
 }
+
+/* Who decided: the user's assistant (MCP build tools). */
+.source-tag--assistant {
+  border-color: color-mix(in srgb, var(--source-ai) 30%, var(--border));
+  background: color-mix(in srgb, var(--source-ai) 8%, var(--surface));
+  color: var(--source-ai);
+}
+
+/* Creating a code: whether the assistant may also make decisions. */
+.assistant-panel__build {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.assistant-panel__build input {
+  margin-top: 3px;
+}
+
+.assistant-panel__build > span {
+  display: grid;
+  gap: 2px;
+}
+
+.assistant-panel__build > span > span {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+
+.item-marker--assistant {
+  color: var(--source-ai);
+}

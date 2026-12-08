@@ -14,6 +14,9 @@ public enum AgentAction
 
     /// <summary>Running a query.</summary>
     Query,
+
+    /// <summary>A build tool: reading a step, making a decision, checking a metric or completing a step.</summary>
+    Build,
 }
 
 /// <summary>
@@ -49,7 +52,12 @@ public sealed class AgentRateLimiter(AgentSettings settings, TimeProvider time)
             }
         }
 
-        if (contextId is not null)
+        if (contextId is not null && action == AgentAction.Build)
+        {
+            // Building a sample takes dozens of decisions in a row: build calls have their own, larger window per context.
+            checks.Add(($"context:{contextId}:build", settings.BuildsPerContextPerMinute, "context"));
+        }
+        else if (contextId is not null)
         {
             checks.Add(($"context:{contextId}:call", settings.CallsPerContextPerMinute, "context"));
             if (action == AgentAction.Query)
@@ -108,6 +116,7 @@ public sealed class AgentRateLimiter(AgentSettings settings, TimeProvider time)
     {
         AgentAction.Open => "open",
         AgentAction.Query => "run_query",
+        AgentAction.Build => "build",
         _ => "tool",
     };
 

@@ -31,8 +31,9 @@ public sealed class AgentContexts(AgentSettings settings, TimeProvider time)
     /// <param name="kind">Sample or session.</param>
     /// <param name="sampleId">The sample, for sample contexts.</param>
     /// <param name="sessionId">The session, for session contexts.</param>
+    /// <param name="canBuild">The code lets the assistant make decisions.</param>
     /// <returns>The context.</returns>
-    public AgentContext Open(AgentContextKind kind, string? sampleId, SessionId? sessionId)
+    public AgentContext Open(AgentContextKind kind, string? sampleId, SessionId? sessionId, bool canBuild = false)
     {
         Prune();
         if (_byId.Count >= settings.MaxContexts)
@@ -40,7 +41,7 @@ public sealed class AgentContexts(AgentSettings settings, TimeProvider time)
             throw new AgentToolException(UserError.Of("agent.busy"));
         }
 
-        var context = new AgentContext(NewId("ctx_"), kind == AgentContextKind.Sample ? NewId(string.Empty) : null, kind, sampleId, sessionId, time.GetUtcNow());
+        var context = new AgentContext(NewId("ctx_"), kind == AgentContextKind.Sample ? NewId(string.Empty) : null, kind, sampleId, sessionId, time.GetUtcNow(), canBuild);
         _byId[context.Id] = context;
         if (context.WatchId is { } watchId)
         {

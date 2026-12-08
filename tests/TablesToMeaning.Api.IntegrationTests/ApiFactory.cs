@@ -47,14 +47,36 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         DeleteTemporaryFolders();
     }
 
+    /// <summary>
+    /// Deletes the temporary folders. A knowledge graph build started by a test can still be finishing its files when the
+    /// host stops, so a busy folder is retried a few times and then left to the system's temporary cleanup.
+    /// </summary>
     private void DeleteTemporaryFolders()
     {
+        const int attempts = 5;
         foreach (var directory in new[] { _webRoot, _sessions })
         {
-            directory.Refresh();
-            if (directory.Exists)
+            for (var attempt = 1; attempt <= attempts; attempt++)
             {
-                directory.Delete(recursive: true);
+                directory.Refresh();
+                if (!directory.Exists)
+                {
+                    break;
+                }
+
+                try
+                {
+                    directory.Delete(recursive: true);
+                    break;
+                }
+                catch (IOException) when (attempt < attempts)
+                {
+                    Thread.Sleep(TimeSpan.FromMilliseconds(200 * attempt));
+                }
+                catch (IOException)
+                {
+                    // Left for the system's temporary cleanup.
+                }
             }
         }
     }

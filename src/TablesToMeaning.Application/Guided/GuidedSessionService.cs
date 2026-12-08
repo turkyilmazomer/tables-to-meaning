@@ -47,14 +47,42 @@ public sealed class GuidedSessionService(
             : GuidedResult.Success(_views.BuildStep(context, step));
     }
 
+    /// <summary>The rules' suggestion for every item of a step, before any answer (for the assistant's build tools).</summary>
+    /// <param name="sessionId">The session.</param>
+    /// <param name="step">The step.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The step view and the suggestion of each item, or a failure.</returns>
+    public async Task<GuidedResult<StepSuggestions>> GetStepSuggestionsAsync(SessionId sessionId, GuidedStepKind step, CancellationToken cancellationToken)
+    {
+        var (outcome, context) = await LoadAsync(sessionId, cancellationToken);
+        if (context is null)
+        {
+            return GuidedResult.Failure<StepSuggestions>(outcome);
+        }
+
+        var status = StepViewBuilder.StatusOf(context.State, step);
+        if (status is StepStatus.Locked or StepStatus.Unavailable)
+        {
+            return GuidedResult.Failure<StepSuggestions>(GuidedOutcome.StepNotAvailable);
+        }
+
+        var items = GuidedItemCatalog.ItemsFor(step, context.Schema.Schema, context.State);
+        var rules = items.ToDictionary(
+            item => item.TargetId,
+            item => suggestions.Suggest(step, item, context.Schema.Schema, context.State, context.Llm).Rule,
+            StringComparer.Ordinal);
+        return GuidedResult.Success(new StepSuggestions(_views.BuildStep(context, step), rules));
+    }
+
     /// <summary>Records the user's answer for an item and returns the revealed item.</summary>
     /// <param name="sessionId">The session.</param>
     /// <param name="step">The step.</param>
     /// <param name="targetId">The item.</param>
     /// <param name="answer">The answer.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="actor">Who decides: the user, or the user's AI assistant (recorded as such and not scored).</param>
     /// <returns>The item view with its suggestion and notes, or a failure.</returns>
-    public async Task<GuidedResult<StepItemView>> SubmitAsync(SessionId sessionId, GuidedStepKind step, string targetId, DecisionValue answer, CancellationToken cancellationToken)
+    public async Task<GuidedResult<StepItemView>> SubmitAsync(SessionId sessionId, GuidedStepKind step, string targetId, DecisionValue answer, CancellationToken cancellationToken, DecisionActor actor = DecisionActor.User)
     {
         if (step == GuidedStepKind.DefineMetrics && answer.Metric is { } metric)
         {
@@ -67,10 +95,10 @@ public sealed class GuidedSessionService(
             answer = answer with { Metric = computed };
         }
 
-        return await MutateItemAsync(sessionId, step, targetId, (context, item) => Decide(context, item, step, targetId, answer), cancellationToken);
+        return await MutateItemAsync(sessionId, step, targetId, (context, item) => Decide(context, item, step, targetId, answer, actor), cancellationToken);
     }
 
-    private (Decision? Decision, string? Error) Decide(GuidedContext context, GuidedItem item, GuidedStepKind step, string targetId, DecisionValue answer)
+    private (Decision? Decision, string? Error) Decide(GuidedContext context, GuidedItem item, GuidedStepKind step, string targetId, DecisionValue answer, DecisionActor actor)
     {
         var validation = AnswerValidator.Validate(step, item, answer, context.Schema.Schema);
         if (validation is not null)
@@ -80,13 +108,24 @@ public sealed class GuidedSessionService(
 
         var normalized = AnswerValidator.Normalize(answer);
         var value = normalized.Metric is { } metric ? normalized with { Metric = metric with { Result = answer.Metric!.Result } } : normalized;
+        var existing = context.State.Find(step, targetId);
+        var provenance = actor == DecisionActor.Assistant ? AssistantProvenance(step) : UserProvenance(context, item, step, value);
+
+        // The assistant's decision is never scored: a first answer by the assistant counts as skipped.
+        var skipped = existing?.Skipped ?? actor == DecisionActor.Assistant;
+        return (new Decision(step, targetId, value, existing?.FirstValue ?? value, skipped, provenance), null);
+    }
+
+    private static Provenance AssistantProvenance(GuidedStepKind step) =>
+        new(ProvenanceKind.AgentDecided, null, [new Evidence("agent-decision", $"Decided by the user's AI assistant in step {step}.")], null);
+
+    private Provenance UserProvenance(GuidedContext context, GuidedItem item, GuidedStepKind step, DecisionValue value)
+    {
         var pair = suggestions.Suggest(step, item, context.Schema.Schema, context.State, context.Llm);
         var accepted = DecisionMatcher.Match(step, value, context.WithMetricValue(pair.Rule.ProposedValue)).IsMatch
             || (pair.Llm is not null && DecisionMatcher.Match(step, value, pair.Llm.ProposedValue).IsMatch);
         var kind = accepted ? ProvenanceKind.UserAccepted : ProvenanceKind.UserEdited;
-        var existing = context.State.Find(step, targetId);
-        var provenance = new Provenance(kind, null, [new Evidence("guided-decision", $"Decided by the user in step {step}.")], null);
-        return (new Decision(step, targetId, value, existing?.FirstValue ?? value, existing?.Skipped ?? false, provenance), null);
+        return new Provenance(kind, null, [new Evidence("guided-decision", $"Decided by the user in step {step}.")], null);
     }
 
     /// <summary>Adds a metric of the user's own to step 4 (not scored).</summary>

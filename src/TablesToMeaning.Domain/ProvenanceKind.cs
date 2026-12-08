@@ -20,4 +20,7 @@ public enum ProvenanceKind
 
     /// <summary>Proposed by a deterministic rule and applied without user review (the user skipped the item).</summary>
     Suggested,
+
+    /// <summary>Decided by the user's own AI assistant through the MCP build tools.</summary>
+    AgentDecided,
 }

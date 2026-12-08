@@ -22,7 +22,7 @@ Kısaca (resmî dokümanlar, 7 Aralık 2026'da kontrol edildi):
 | Microsoft Copilot Studio | Ajanda MCP aracı, kimlik doğrulama *None* olabilir | Kurumsal lisans |
 | VS Code, Cursor, Claude Code | Yerel ayar | Hepsi |
 
-3. adım tamamlanınca adımlar panelinin üstünde **Kendi AI asistanınla sor** satırı çıkar ve paneli sağda açar: adresi ve claude.ai'de nasıl
+Adımlar panelinin üstündeki **Kendi AI asistanınla sor** satırı (1. adımdan itibaren) paneli sağda açar: adresi ve claude.ai'de nasıl
 ekleneceğini tek satırla gösterir, tek tıkla bağlantı kodu üretir ve arayüz dilinde, hiçbir asistanın adını anmayan hazır
 bir mesajı kopyalamaya sunar: *"Tables to Meaning'e şu bağlantı koduyla bağlan: {kod}. Sonra bu veritabanı hakkında şu
 soruyu yanıtla: "*. VS Code (`vscode:mcp/install?…`, sunucunun JSON'u) ve Cursor
@@ -53,6 +53,39 @@ Metrik yer tutucusunu sunucu, uygulamanın kendi sorularındaki gibi onaylı ifa
 `guard.invalid`, `guard.timeout`…) `error` olarak döner; ajan düzeltip aynı soruyla `run_query`'yi yeniden çağırır,
 uygulama denemeleri tek bir sorunun altında gösterir.
 
+## Ontolojiyi MCP ile kurmak
+
+Kurmaya izin veren bir kodla asistan, kullanıcının uygulamada yaptığı gibi 1–4. adımlardan kendisi geçer.
+
+1. Uygulamada (bir örnek ya da yüklenen bir veritabanı) adımlar panelinin üstündeki **Kendi AI asistanınla sor**'u aç;
+   1. adımdan itibaren oradadır. **Asistan karar da verebilsin** açık kalsın (3. adımdan önce varsayılan olarak açık)
+   ve kod oluştur. Hazır mesaj asistandan ontolojiyi kullanıcıyla birlikte kurmasını ister.
+2. Asistan kodla `open_session`'ı, ardından `get_build_status`'u çağırır ve açık adımdan başlayarak her adımda:
+   `get_step`, her öğe için `submit_decision`, `complete_step`. 4. adımda `check_metric` önce tanımın değerini gösterir.
+3. Uygulama her kararı canlı gösterir (oturumun ajan akışında bir `decision` olayı): adım listesi, graf ve karar kartı
+   güncellenir; kart **Asistanın kararı** der. Kullanıcı her kararı değiştirebilir.
+4. 3. adım tamamlanınca `get_ontology`, `find_paths` ve `run_query` her zamanki gibi çalışır.
+
+| Araç | Girdi | Çıktı |
+|---|---|---|
+| `get_build_status` | `context` | altı adım ve durumları, açık adım, `next` |
+| `get_step` | `context`, `step` (classifyTables, nameConcepts, defineRelationships, defineMetrics) | ne karar verileceği ve her öğe için: kimliği, veritabanının verileri (bir tablonun satırları, kolonları ve anahtarları; bir ilişkinin tabloları ve kolonları; bir metriğin tabloları ve seçenekleri), mevcut karar, kuralların önerisi, kural kodu ve gerekçeleriyle |
+| `submit_decision` | `context`, `step`, `item`, `decision` (yalnızca adımın alanları: `role`; `label`, `description`, `synonyms`; `name`, `direction`, `characteristics`, `inferChain`, `inverse`, `defineValueClasses`; `label`, `grain`, `expression`, `format`) | kaydedilen karar, öneriyle aynı olup olmadığı, kaç öğe kaldığı |
+| `check_metric` | `context`, `grain`, `expression` | değer ve sorgu, ya da neden hesaplanamadığı |
+| `complete_step` | `context`, `step` | üzerinde çalışılacak sonraki adım |
+
+- Salt okunur olmayan araçlar yalnızca `submit_decision` ve `complete_step` (`readOnlyHint: false`); hiçbiri yıkıcı
+  değildir: her karar asistan ya da uygulama tarafından yeniden değiştirilebilir.
+- Kararlar kullanıcının cevaplarıyla aynı doğrulamadan geçer. Yanlış bir alan `agent.invalidDecision` ve nedeniyle
+  döner (örneğin `role must be concept, linkTable or valueList`).
+- Kendi kökenleriyle, `ttm:AgentDecided`, kaydedilir ve puanlanmaz: puan kullanıcının kendi ilk cevaplarıyla ilgilidir.
+- Asistan kuralların önerisini görür ama örneklerdeki rehber notlarını görmez; onlar beklenen cevaplardır (uygulamadaki
+  otomatik doldurma onları uygular).
+- Kurmaya izin vermeyen bir kod, kurma araçlarına `agent.readOnlyCode` döner. Yeni kod oluşturmak eskisinin açtığı
+  bağlamları hemen kapatır; eski kodun izin verdiği her şey onunla biter.
+- Kurma çağrılarının bağlam başına kendi penceresi vardır (`Mcp:BuildsPerContextPerMinute`, 150); bir örnek art arda
+  birkaç düzine karar gerektirir.
+
 ## Kullanıcı ne görür
 
 - **Örnekler:** `watchUrl` (`/watch/{id}`) salt okunur bir sayfa açar: ontoloji grafı, ajanın soruları ve seçilen soru için
@@ -63,7 +96,8 @@ uygulama denemeleri tek bir sorunun altında gösterir.
 
 ## Bağlantı kodları
 
-- 3. adım tamamlanınca çıkan *Kendi AI asistanınla sor* kutusunda (*Bağlantı kodu oluştur*) üretilir: 16 rastgele bayt (22 karakter), bir kez gösterilir, yalnızca sayfanın
+- *Kendi AI asistanınla sor* panelinde (*Bağlantı kodu oluştur*) üretilir; *Asistan karar da verebilsin* seçeneği
+  kodun kurmaya da izin verip vermediğini belirler: 16 rastgele bayt (22 karakter), bir kez gösterilir, yalnızca sayfanın
   belleğinde tutulur. Sunucu yalnızca SHA-256 özetini saklar: oturumların yanında `agent-codes/{özet}.json` ve oturumda özet.
 - Kod oturum kimliği değildir: oturumu tarayıcıda açamaz ya da bir kararı değiştiremez, yalnızca araçlarla okur.
 - Yeni kod oluşturmak eskisini iptal eder; *İptal et* onu hemen bitirir ve o oturumun açık bağlamları bundan sonra

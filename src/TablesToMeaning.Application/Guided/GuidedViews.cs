@@ -162,6 +162,7 @@ public sealed record MetricFacts(bool Custom, MetricValue? Template, IReadOnlyLi
 /// <param name="Metric">Metric facts (step 4).</param>
 /// <param name="Mark">How a change in an earlier step affected this item, until it is answered again or dismissed.</param>
 /// <param name="Impact">After a change in a completed step: what it did to later items (only in that response).</param>
+/// <param name="ByAssistant">The current decision was made by the user's AI assistant (MCP build tools).</param>
 public sealed record StepItemView(
     string TargetId,
     GuidedItemKind Kind,
@@ -173,7 +174,8 @@ public sealed record StepItemView(
     ItemReveal? Reveal,
     MetricFacts? Metric = null,
     ImpactMark? Mark = null,
-    IReadOnlyList<ImpactMark>? Impact = null);
+    IReadOnlyList<ImpactMark>? Impact = null,
+    bool ByAssistant = false);
 
 /// <summary>A step with its items.</summary>
 /// <param name="Step">The step.</param>
@@ -182,6 +184,11 @@ public sealed record StepItemView(
 /// <param name="Counter">Score.</param>
 /// <param name="Items">Items.</param>
 public sealed record StepView(GuidedStepKind Step, StepStatus Status, string? Intro, StepCounter Counter, IReadOnlyList<StepItemView> Items);
+
+/// <summary>A step with the rules' suggestion for each item, before any answer (for the assistant's build tools).</summary>
+/// <param name="View">The step.</param>
+/// <param name="Rules">The rule suggestion by item id.</param>
+public sealed record StepSuggestions(StepView View, IReadOnlyDictionary<string, Suggestion> Rules);
 
 /// <summary>Summary of a step for the step bar.</summary>
 /// <param name="Step">The step.</param>

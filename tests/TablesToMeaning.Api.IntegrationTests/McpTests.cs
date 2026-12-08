@@ -44,12 +44,17 @@ public sealed class McpTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         var tools = await mcp.ListToolsAsync(Token);
 
-        tools.EnumerateArray().Select(tool => tool.GetProperty("name").GetString()).ShouldBe(["open_sample", "open_session", "get_ontology", "find_paths", "get_values", "run_query"], ignoreOrder: true);
+        tools.EnumerateArray().Select(tool => tool.GetProperty("name").GetString()).ShouldBe(
+            ["open_sample", "open_session", "get_ontology", "find_paths", "get_values", "run_query", "get_build_status", "get_step", "submit_decision", "check_metric", "complete_step"],
+            ignoreOrder: true);
         Description(tools, "open_sample").ShouldContain("STEP 1 of 4");
         Description(tools, "get_ontology").ShouldContain("STEP 2 of 4");
         Description(tools, "find_paths").ShouldContain("STEP 3 of 4");
         Description(tools, "run_query").ShouldContain("STEP 4 of 4");
-        tools.EnumerateArray().ShouldAllBe(tool => tool.GetProperty("annotations").GetProperty("readOnlyHint").GetBoolean());
+        var writers = tools.EnumerateArray().Where(tool => !tool.GetProperty("annotations").GetProperty("readOnlyHint").GetBoolean()).Select(tool => tool.GetProperty("name").GetString()).ToList();
+        writers.ShouldBe(["submit_decision", "complete_step"], ignoreOrder: true);
+        tools.EnumerateArray().ShouldAllBe(tool => !tool.GetProperty("annotations").GetProperty("destructiveHint").GetBoolean());
+        Description(tools, "get_build_status").ShouldContain("BUILD");
         await Verify(JsonSerializer.Serialize(tools, Indented), extension: "json");
     }
 
@@ -286,7 +291,7 @@ public sealed class McpTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var tools = await client.ListToolsAsync(cancellationToken: Token);
         var opened = await client.CallToolAsync("open_sample", new Dictionary<string, object?>(StringComparer.Ordinal) { ["sample"] = "aero" }, cancellationToken: Token);
 
-        tools.Count.ShouldBe(6);
+        tools.Count.ShouldBe(11);
         (opened.IsError ?? false).ShouldBeFalse();
     }
 

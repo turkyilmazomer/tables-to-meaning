@@ -194,6 +194,12 @@ describe('DecisionCard', () => {
     rerender(<DecisionCard step="classifyTables" item={changed} editable busy={false} error={null} onSubmit={vi.fn()} onSkip={vi.fn()} />);
     expect(screen.queryByText(/Filled in from/)).not.toBeInTheDocument();
     expect(screen.getByText('Not scored: filled in before you decided')).toBeInTheDocument();
+
+    // Decided by the user's assistant over MCP: said so, whatever the rule suggested.
+    const byAssistant: StepItem = { ...decided, status: 'skipped', byAssistant: true };
+    rerender(<DecisionCard step="classifyTables" item={byAssistant} editable busy={false} error={null} onSubmit={vi.fn()} onSkip={vi.fn()} />);
+    expect(screen.getByText('Decided by your assistant')).toBeInTheDocument();
+    expect(screen.queryByText(/Filled in from|Not scored/)).not.toBeInTheDocument();
   });
 
   it('offers AI column labels as attribute labels in step 2', async () => {

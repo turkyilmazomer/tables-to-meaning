@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { checkMetric, submitDecision, type MetricFacts } from './api/guided';
-import type { BreakRequest, DecisionChange } from './api/query';
+import type { AnswerView, BreakRequest, DecisionChange } from './api/query';
 import { BrandMark } from './components/BrandMark';
 import { AiPanel } from './components/AiPanel';
 import { AnswerCard, useStages } from './components/AnswerCard';
@@ -98,7 +98,18 @@ export function App({ initialUpload = null }: AppProps = {}) {
   const queriesAvailable = guided.overview?.steps.some((candidate) => candidate.step === 'defineMetrics' && candidate.status === 'completed') ?? false;
   const queries = useQueries(sessionId, queriesAvailable);
   // The user's own agent (MCP) asks in this session: its answers arrive live and open at once.
-  useAgentFeed(sessionId && queriesAvailable ? sessionAgentEvents(sessionId) : null, queries.showLive);
+  // The assistant's activity, live: its queries join step 5's answers; its decisions reload the step and the ontology.
+  const showAgentAnswer = useCallback(
+    (answer: AnswerView) => {
+      if (queriesAvailable) queries.showLive(answer);
+    },
+    [queriesAvailable, queries],
+  );
+  const showAgentDecision = useCallback(() => {
+    void reloadGuided();
+    refreshOntology();
+  }, [reloadGuided, refreshOntology]);
+  useAgentFeed(sessionId ? sessionAgentEvents(sessionId) : null, showAgentAnswer, showAgentDecision);
   const answer = queries.answer;
   const { stage, replay } = useStages(answer ? `${answer.id}:${answer.askedAt}` : '');
   const [breakTarget, setBreakTarget] = useState<BreakTarget | null>(null);
@@ -227,8 +238,9 @@ export function App({ initialUpload = null }: AppProps = {}) {
   const guidedPanel =
     guided.overview && step ? (
       <>
-        {mappingAvailable && sessionId && (
+        {sessionId && (
           <AssistantBanner
+            queriesReady={mappingAvailable}
             open={tool === 'assistant'}
             onOpen={() => {
               setTool(tool === 'assistant' ? null : 'assistant');
@@ -327,7 +339,7 @@ export function App({ initialUpload = null }: AppProps = {}) {
         />
       );
     }
-    if (tool === 'assistant' && sessionId && mappingAvailable) return <AssistantPanel sessionId={sessionId} />;
+    if (tool === 'assistant' && sessionId) return <AssistantPanel sessionId={sessionId} queriesReady={mappingAvailable} />;
     return null;
   };
   const toolContent = toolBody();

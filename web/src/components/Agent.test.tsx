@@ -88,6 +88,25 @@ describe('Ask your AI assistant', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/sessions/s1/agent/code', { method: 'DELETE' });
   });
 
+  it('lets the assistant build when the user allows it, which is the default before step 3', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation((_input, init) =>
+      (init?.method ?? 'GET') === 'POST' ? json({ code: 'buildCODE123_secret00' }) : json({ active: false, canBuild: false }),
+    );
+    render(<AssistantPanel sessionId="s1" queriesReady={false} />);
+
+    const allow = screen.getByRole('checkbox', { name: /Let the assistant make decisions/ });
+    expect(allow).toBeChecked();
+    await userEvent.click(allow);
+    expect(screen.getByText(/needs steps 1 to 3 completed/)).toBeInTheDocument();
+    await userEvent.click(allow);
+    await userEvent.click(screen.getByRole('button', { name: 'Create a connection code' }));
+
+    const message = await screen.findByRole('textbox', { name: 'Message for your assistant' });
+    expect((message as HTMLTextAreaElement).value).toMatch(/buildCODE123_secret00\. Then build the ontology of this database with me/);
+    const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST');
+    expect(post?.[1]?.body).toBe(JSON.stringify({ canBuild: true }));
+  });
+
   it('writes the message and the guide link in Turkish, naming no single assistant', () => {
     setLocale('tr');
     try {

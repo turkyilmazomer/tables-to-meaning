@@ -94,9 +94,10 @@ function Facts({ item }: { item: StepItem }) {
 function DecisionHeading({ item }: { item: StepItem }) {
   const reveal = item.reveal;
   const appliedMatch = reveal ? (reveal.appliedSource === 'llm' ? reveal.llmMatch : reveal.suggestionMatch) : null;
-  const filledIn = item.status === 'skipped' && appliedMatch?.isMatch === true;
+  const filledIn = item.status === 'skipped' && appliedMatch?.isMatch === true && item.byAssistant !== true;
   const tag = () => {
     if (item.status === 'pending') return null;
+    if (item.byAssistant === true) return <span className="source-tag source-tag--assistant">{t('decision.byAssistant')}</span>;
     if (filledIn) return <span className="source-tag source-tag--suggestion">{t(reveal?.appliedSource === 'llm' ? 'decision.filledIn.llm' : 'decision.filledIn.rule')}</span>;
     if (item.status === 'skipped') return <span className="source-tag source-tag--suggestion">{t('decision.notScored')}</span>;
     return <span className="source-tag source-tag--you">{t('decision.you')}</span>;

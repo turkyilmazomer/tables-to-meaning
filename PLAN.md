@@ -323,6 +323,13 @@ Davranış, API, MCP ve ontoloji mantığı aynı; yeni paket ve font dosyası y
 - Telefondaki başlık menüsü dışarı dokununca ve Escape ile kapanır (`useDismiss`).
 - Asistan bağlantısı asistan başına sekmeli (`AssistantConnect`): Claude, ChatGPT, kod editörleri (tek tık kurulum, mcp.json, Claude Code komutu), diğerleri (Gemini, Mistral, Copilot Studio); her biri adımlar, kopyalanacak adres ve resmî rehber bağlantısıyla. Anasayfada ve uygulama içi panelde aynı bileşen; anasayfada örnekle denemek için hazır bir istem var.
 
+### M10.6 — Ontolojiyi MCP ile kurmak
+- Kurmaya izin veren bağlantı kodu (*Asistan karar da verebilsin*, 3. adımdan önce varsayılan): asistan `get_build_status`, `get_step`, `submit_decision`, `check_metric`, `complete_step` ile 1–4. adımlardan geçer. Kararlar kullanıcı cevaplarıyla aynı doğrulamadan geçer, `ttm:AgentDecided` kökeniyle kaydedilir ve puanlanmaz; asistan kural önerisini görür, rehber notlarını görmez.
+- Uygulama her kararı canlı gösterir (ajan akışında `decision` olayı); karar kartı "Asistanın kararı" der. Asistan paneli 1. adımdan itibaren açılır.
+- Yeni kod eskisinin açtığı bağlamları hemen kapatır. Kurma çağrılarının bağlam başına kendi hız penceresi var (150/dk).
+- Araç şeması snapshot'ı incelenip kabul edildi; uçtan uca entegrasyon testi Chinook'u MCP ile baştan sona kurar.
+- Analiz düzeltmeleri ayrı commit'te: favicon, paylaşım önizlemesi, HTML 404, kısaltılmış hazır soru listesi, Türkçe kataloğun gecikmeli yüklenmesi, ölü stiller.
+
 ### Hesaplar ve MCP OAuth (taslak, main'de değil)
 E-posta bağlantısıyla hesap, hesapta 3 ontoloji × 20 MB, Resend bildirimi (A) ve MCP için OAuth (B) çalışması `wip/accounts` dalında yedekli; main'e alınmadı. Kararlar: volume (root olarak başla, setpriv ile yetki düşür), DNS proxy kapalı, günlük 90 e-posta, OpenIddict 7.10.1 + EF Core Sqlite 10.0.15 (B için onaylı), redirect URI'de yalnızca birebir eşleşme, yönetici sayfası yok.
 

@@ -118,6 +118,6 @@ public sealed class AgentLimitsTests
         feed.Publish(AgentActivityFeed.SessionKey(session), new AnswerView("q1", null, "mine", null!, null, DateTimeOffset.UnixEpoch, AnswerView.AgentSource));
 
         (await next).ShouldBeTrue();
-        watching.Current.Question.ShouldBe("mine");
+        watching.Current.ShouldBeOfType<AnswerView>().Question.ShouldBe("mine");
     }
 }

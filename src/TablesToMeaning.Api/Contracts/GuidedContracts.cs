@@ -177,6 +177,7 @@ public sealed record StepCounterDto(CounterBasis Basis, int Matched, int Compare
 /// <param name="Metric">Metric facts (step 4).</param>
 /// <param name="Mark">How a change in an earlier step affected this item.</param>
 /// <param name="Impact">After a change in a completed step: what it did to later items.</param>
+/// <param name="ByAssistant">The current decision was made by the user's AI assistant.</param>
 public sealed record StepItemDto(
     string TargetId,
     GuidedItemKind Kind,
@@ -188,7 +189,8 @@ public sealed record StepItemDto(
     ItemRevealDto? Reveal,
     MetricFactsDto? Metric,
     ImpactMark? Mark = null,
-    IReadOnlyList<ImpactMark>? Impact = null)
+    IReadOnlyList<ImpactMark>? Impact = null,
+    bool ByAssistant = false)
 {
     /// <summary>Maps an item view.</summary>
     /// <param name="item">The item.</param>
@@ -204,7 +206,8 @@ public sealed record StepItemDto(
         item.Reveal is null ? null : ItemRevealDto.From(item.Reveal),
         item.Metric is null ? null : MetricFactsDto.From(item.Metric),
         item.Mark,
-        item.Impact);
+        item.Impact,
+        item.ByAssistant);
 }
 
 /// <summary>What a metric card shows before the answer.</summary>

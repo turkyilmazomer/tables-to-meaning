@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
+using TablesToMeaning.Application.Ports;
 using TablesToMeaning.Application.Samples;
 using TablesToMeaning.Application.Sessions;
 using TablesToMeaning.Infrastructure.Sessions;
@@ -32,11 +33,12 @@ public sealed class AgentConnectionStoreTests : IDisposable
         var session = SessionId.New();
         await _sessions.CreateFromSampleAsync(session, Chinook, Token);
 
-        var code = await _codes.CreateAsync(session, Token);
+        var code = await _codes.CreateAsync(session, false, Token);
 
         code.Length.ShouldBe(22);
-        (await _codes.ResolveAsync(code, Token)).ShouldBe(session);
+        (await _codes.ResolveAsync(code, Token)).ShouldBe(new AgentConnection(session, false));
         (await _codes.HasCodeAsync(session, Token)).ShouldBeTrue();
+        (await _codes.GetStatusAsync(session, Token)).ShouldBe(new AgentCodeStatus(true, false));
         (await _codes.ResolveAsync(code + "x", Token)).ShouldBeNull();
         (await _codes.ResolveAsync("../../etc/passwd", Token)).ShouldBeNull();
         Directory.EnumerateFiles(_root.FullName, "*.json", SearchOption.AllDirectories)
@@ -49,15 +51,18 @@ public sealed class AgentConnectionStoreTests : IDisposable
     {
         var session = SessionId.New();
         await _sessions.CreateFromSampleAsync(session, Chinook, Token);
-        var first = await _codes.CreateAsync(session, Token);
+        var first = await _codes.CreateAsync(session, false, Token);
 
-        var second = await _codes.CreateAsync(session, Token);
+        var second = await _codes.CreateAsync(session, true, Token);
+        var secondConnection = await _codes.ResolveAsync(second, Token);
         var firstAfterNew = await _codes.ResolveAsync(first, Token);
         await _codes.RevokeAsync(session, Token);
 
         firstAfterNew.ShouldBeNull();
+        secondConnection.ShouldBe(new AgentConnection(session, true));
         (await _codes.ResolveAsync(second, Token)).ShouldBeNull();
         (await _codes.HasCodeAsync(session, Token)).ShouldBeFalse();
+        (await _codes.GetStatusAsync(session, Token)).ShouldBe(new AgentCodeStatus(false, false));
     }
 
     [Fact]
@@ -65,7 +70,7 @@ public sealed class AgentConnectionStoreTests : IDisposable
     {
         var session = SessionId.New();
         await _sessions.CreateFromSampleAsync(session, Chinook, Token);
-        var code = await _codes.CreateAsync(session, Token);
+        var code = await _codes.CreateAsync(session, true, Token);
 
         await _sessions.DeleteAsync(session, Token);
 

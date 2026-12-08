@@ -124,13 +124,18 @@ kendi Docker kurulumunda: `http://localhost:8080/mcp`).
 **Kendi ontolojin ya da veritabanın, üç adımda:**
 
 1. Yukarıdaki adresi asistanına ekle (aşağıdaki tablo).
-2. Uygulamada 3. adımı (ilişkiler) bitir. Adımlar panelinin üstünde **Kendi AI asistanınla sor** satırı çıkar; paneli
-   sağda açar, orada *Bağlantı kodu oluştur*'a tıkla.
+2. Uygulamada 3. adımı (ilişkiler) bitir ya da asistana kurdur (aşağıda). Adımlar panelinin üstündeki **Kendi AI
+   asistanınla sor** satırı paneli sağda açar, orada *Bağlantı kodu oluştur*'a tıkla.
 3. *Mesajı kopyala*'ya tıkla, asistanına yapıştır ve sonuna sorunu yaz. Mesaj şöyledir: *"Tables to Meaning'e şu bağlantı
    koduyla bağlan: … Sonra bu veritabanı hakkında şu soruyu yanıtla: …"*. Asistanın sorguları çalıştıkça 5. adımda görünür.
 
 Kod yalnızca o veritabanına okuma erişimi verir, bir kez gösterilir, oturumla (24 saat) biter ve *İptal et* ile iptal
 edilebilir.
+
+**Ontolojiyi asistanın kursun:** **Kendi AI asistanınla sor** satırı 1. adımdan itibaren oradadır. Kodu *Asistan karar
+da verebilsin* açıkken oluştur, hazır mesajı yapıştır; asistan kurma araçlarıyla 1–4. adımlardan geçer, sen her kararı
+uygulamada canlı izler ve istediğini değiştirirsin. Asistanın kararları onun kararı olarak işaretlenir ve puanlanmaz.
+Ayrıntılar: [docs/mcp.tr.md](docs/mcp.tr.md#ontolojiyi-mcp-ile-kurmak).
 
 **Bir örnekle dene** (kod gerekmez): *"Tables to Meaning ile chinook örneğini aç ve en çok gelir getiren üç türü söyle."*
 Asistan `open_sample`, `get_ontology`, `find_paths` ve `run_query` araçlarını çağırır ve sana sorgularını, ontoloji

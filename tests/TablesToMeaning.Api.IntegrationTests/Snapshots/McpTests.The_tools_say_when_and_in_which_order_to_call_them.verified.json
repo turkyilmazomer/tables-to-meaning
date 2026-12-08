@@ -31,7 +31,7 @@
   {
     "name": "open_session",
     "title": "Open your own ontology",
-    "description": "STEP 1 of 4, instead of open_sample. Call this only when the user gives you a connection code from the Tables to Meaning app (the \u0022Ask your AI assistant\u0022 box), for example in a message like \u0022Connect to Tables to Meaning with this connection code: ...\u0022: it opens the ontology they built or the database they uploaded. The code is a secret: never repeat it to the user or put it in any other tool call. Returns a context id to pass to every other tool. Call get_ontology next.",
+    "description": "STEP 1 of 4, instead of open_sample. Call this only when the user gives you a connection code from the Tables to Meaning app (the \u0022Ask your AI assistant\u0022 box), for example in a message like \u0022Connect to Tables to Meaning with this connection code: ...\u0022: it opens the ontology they built or the database they uploaded. Some codes also let you build the ontology (the result says so): then use get_build_status and the build tools. The code is a secret: never repeat it to the user or put it in any other tool call. Returns a context id to pass to every other tool. Call get_ontology next, or get_build_status when building.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -182,6 +182,285 @@
       "idempotentHint": true,
       "openWorldHint": false,
       "readOnlyHint": true
+    }
+  },
+  {
+    "name": "get_build_status",
+    "title": "See the build steps",
+    "description": "BUILD, first. Only with a connection code that allows building (open_session says so). Returns the six steps (classifyTables, nameConcepts, defineRelationships, defineMetrics, askQuestions, breakIt) with their status and the current step to work on. Call get_step with the current step next.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "context": {
+          "description": "The context id from open_session.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "context"
+      ]
+    },
+    "annotations": {
+      "title": "See the build steps",
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "get_step",
+    "title": "Read a build step",
+    "description": "BUILD. Returns what to decide in a step and its items: for each, its id, the database\u0027s facts (a table\u0027s rows, columns and keys; a relationship\u0027s tables and columns; a metric\u0027s tables), the current decision if any, and the rules\u0027 suggestion with its reasons. Decide each item from the facts (the suggestion is only the rules\u0027 guess) and call submit_decision with its id.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "context": {
+          "description": "The context id.",
+          "type": "string"
+        },
+        "step": {
+          "description": "The step: classifyTables, nameConcepts, defineRelationships or defineMetrics.",
+          "type": "string",
+          "enum": [
+            "classifyTables",
+            "nameConcepts",
+            "defineRelationships",
+            "defineMetrics"
+          ]
+        }
+      },
+      "required": [
+        "context",
+        "step"
+      ]
+    },
+    "annotations": {
+      "title": "Read a build step",
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "submit_decision",
+    "title": "Make a build decision",
+    "description": "BUILD. Records your decision for one item of the current step (calling it again replaces it). Set only the fields of the step: classifyTables: role (concept, linkTable or valueList). nameConcepts: label (singular business name), description (one sentence), synonyms. defineRelationships: name (a verb phrase from the source, for example reportsTo), direction (forward or reverse), characteristics (functional, inverseFunctional, transitive, symmetric), inferChain (for a self-reference: also a transitive chain property), inverse (a name for the reverse direction), defineValueClasses. defineMetrics: label, description, grain (a table), expression (aggregate SQL with Table.Column, no joins), format (number, currency, percent, minutes). The server checks it with the same rules as the user\u0027s answers and records it as yours. When every item has a decision, call complete_step.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "context": {
+          "description": "The context id.",
+          "type": "string"
+        },
+        "step": {
+          "description": "The step of the item.",
+          "type": "string",
+          "enum": [
+            "classifyTables",
+            "nameConcepts",
+            "defineRelationships",
+            "defineMetrics"
+          ]
+        },
+        "item": {
+          "description": "The item id from get_step.",
+          "type": "string"
+        },
+        "decision": {
+          "description": "The decision; only the fields of this step.",
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "label": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "synonyms": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "default": null
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "direction": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "characteristics": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "default": null
+            },
+            "inferChain": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "default": null
+            },
+            "inverse": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "defineValueClasses": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "default": null
+            },
+            "grain": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "expression": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "format": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "default": null
+            }
+          }
+        }
+      },
+      "required": [
+        "context",
+        "step",
+        "item",
+        "decision"
+      ]
+    },
+    "annotations": {
+      "title": "Make a build decision",
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "check_metric",
+    "title": "Check a metric definition",
+    "description": "BUILD, optional in defineMetrics (needs step 3 completed). Computes a metric definition on the database without saving it: returns its value and the query, or why it cannot be computed. Use it before submit_decision.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "context": {
+          "description": "The context id.",
+          "type": "string"
+        },
+        "grain": {
+          "description": "The table whose rows the metric counts once each.",
+          "type": "string"
+        },
+        "expression": {
+          "description": "An aggregate SQL expression with Table.Column references, for example SUM(InvoiceLine.UnitPrice * InvoiceLine.Quantity).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "context",
+        "grain",
+        "expression"
+      ]
+    },
+    "annotations": {
+      "title": "Check a metric definition",
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "complete_step",
+    "title": "Complete a build step",
+    "description": "BUILD. Completes the current step once every item has a decision, and opens the next one. After defineRelationships the knowledge graph is built and get_ontology, find_paths and run_query work. Call get_step with the next step.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "context": {
+          "description": "The context id.",
+          "type": "string"
+        },
+        "step": {
+          "description": "The step to complete.",
+          "type": "string",
+          "enum": [
+            "classifyTables",
+            "nameConcepts",
+            "defineRelationships",
+            "defineMetrics"
+          ]
+        }
+      },
+      "required": [
+        "context",
+        "step"
+      ]
+    },
+    "annotations": {
+      "title": "Complete a build step",
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
     }
   }
 ]

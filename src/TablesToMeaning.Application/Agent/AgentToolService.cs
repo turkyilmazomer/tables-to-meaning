@@ -20,6 +20,8 @@ public sealed class AgentToolService(AgentRuntime runtime, AgentData data, Query
 
     private const string NextAfterOpen = "Call get_ontology with this context next. Then find_paths, then run_query.";
     private const string SessionNote = "The user sees your queries live in the app, in step 5, marked \"asked by your assistant\".";
+    private const string BuildNote = "This code also lets you build the ontology: the user sees every decision live in the app.";
+    private const string NextAfterBuildOpen = "Call get_build_status to see the steps; build with get_step, submit_decision and complete_step. Once steps 1 to 3 are completed, get_ontology, find_paths and run_query work too.";
     private const int MaxContextAnswers = 50;
     private const int MaxEchoLength = 80;
     private const int MaxExtraAttempts = 4;
@@ -66,17 +68,25 @@ public sealed class AgentToolService(AgentRuntime runtime, AgentData data, Query
         EnsureEnabled();
         limiter.Acquire(AgentAction.Open, caller, null);
         var code = (connectionCode ?? string.Empty).Trim();
-        var sessionId = code.Length is > 0 and <= 64 ? await codes.ResolveAsync(code, cancellationToken) : null;
-        if (sessionId is not { } id)
+        var connection = code.Length is > 0 and <= 64 ? await codes.ResolveAsync(code, cancellationToken) : null;
+        if (connection is null)
         {
             throw new AgentToolException(UserError.Of("agent.codeInvalid"));
         }
 
-        var world = await SessionWorldAsync(id, cancellationToken);
-        var context = contexts.Open(AgentContextKind.Session, null, id);
+        // A code that allows building opens the session before its ontology has relationships: building is what comes next.
+        var world = connection.CanBuild ? await TrySessionWorldAsync(connection.SessionId, cancellationToken) : await SessionWorldAsync(connection.SessionId, cancellationToken);
+        var context = contexts.Open(AgentContextKind.Session, null, connection.SessionId, connection.CanBuild);
         usage.Add(Usage.UsageCounter.AgentSession);
         usage.Add(Usage.UsageCounter.AgentClient(caller.Client));
-        return Opened(context, world, null, SessionNote);
+        if (!connection.CanBuild)
+        {
+            return Opened(context, world!, null, SessionNote);
+        }
+
+        return world is null
+            ? new AgentOpenResult(context.Id, "Your session", "A database whose ontology is still to be built in steps 1 to 4.", 0, 0, 0, null, BuildNote, NextAfterBuildOpen)
+            : Opened(context, world, null, BuildNote) with { Next = NextAfterBuildOpen };
     }
 
     /// <summary>Reads the ontology of a context.</summary>
@@ -222,6 +232,19 @@ public sealed class AgentToolService(AgentRuntime runtime, AgentData data, Query
         }
 
         return (context, await SessionWorldAsync(context.SessionId.Value, cancellationToken));
+    }
+
+    /// <summary>The session's world, or null while its ontology has no relationships yet (steps 1 to 3 not completed).</summary>
+    private async Task<AgentWorld?> TrySessionWorldAsync(SessionId sessionId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await SessionWorldAsync(sessionId, cancellationToken);
+        }
+        catch (AgentToolException exception) when (exception.Error.Code == "agent.stepsIncomplete")
+        {
+            return null;
+        }
     }
 
     private async Task<AgentWorld> SessionWorldAsync(SessionId sessionId, CancellationToken cancellationToken)

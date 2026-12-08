@@ -7,6 +7,9 @@ Gemini, Mistral Le Chat, Copilot Studio, VS Code, Cursor, Claude Code or any MCP
 one SELECT, and the server runs it through the same SQL guard as everything else. The server never calls a model on this
 path and holds no key. Address: `https://ontology.omerturkyilmaz.com/mcp`.
 
+With a code that allows building, the assistant can also build the ontology itself, step by step
+([Building the ontology through MCP](#building-the-ontology-through-mcp)).
+
 ## Assistants and setup
 
 Setup per assistant, with the plans each one supports and the official sources:
@@ -21,7 +24,7 @@ Setup per assistant, with the plans each one supports and the official sources:
 | Microsoft Copilot Studio | MCP tool in an agent, auth *None* allowed | Business licence |
 | VS Code, Cursor, Claude Code | Local configuration | Any |
 
-Once step 3 is completed, an **Ask your AI assistant** line appears at the top of the steps panel and opens the panel on the right: it shows the address with
+An **Ask your AI assistant** line at the top of the steps panel (from step 1) opens the panel on the right: it shows the address with
 one line on adding it in claude.ai, creates a connection code with one click and shows a ready message, in the UI
 language and naming no assistant, to copy: *"Connect to Tables to Meaning with this connection code: {code}. Then answer
 this question about the database: "*. It also has one-click install links for VS Code (`vscode:mcp/install?…`, the
@@ -52,6 +55,40 @@ A metric placeholder is expanded by the server with the certified expression, ex
 (`guard.action`, `guard.invalid`, `guard.timeout`, …) so the agent can fix it and call `run_query` again with the same
 question; the app shows the attempts under one question.
 
+## Building the ontology through MCP
+
+With a code that allows building, the assistant goes through steps 1 to 4 itself, as the user would in the app.
+
+1. In the app (a sample, or an uploaded database), open **Ask your AI assistant** at the top of the steps panel. It is
+   there from step 1. Leave **Let the assistant make decisions** on (it is on by default before step 3) and create a
+   code. The ready message asks the assistant to build the ontology with the user.
+2. The assistant calls `open_session` with the code, then `get_build_status`, and for each step from the current one:
+   `get_step`, `submit_decision` for every item, `complete_step`. In step 4 `check_metric` shows a definition's value first.
+3. The app shows every decision live (a `decision` event on the session's agent feed): the step list, the graph and
+   the decision card update, and the card says **Decided by your assistant**. The user can change any decision.
+4. Once step 3 is completed, `get_ontology`, `find_paths` and `run_query` work as usual.
+
+| Tool | Input | Output |
+|---|---|---|
+| `get_build_status` | `context` | the six steps with their status, the current step, `next` |
+| `get_step` | `context`, `step` (classifyTables, nameConcepts, defineRelationships, defineMetrics) | what to decide, and per item: its id, the database's facts (a table's rows, columns and keys; a relationship's tables and columns; a metric's tables and choices), the current decision, the rules' suggestion with its rule code and reasons |
+| `submit_decision` | `context`, `step`, `item`, `decision` (only the fields of the step: `role`; `label`, `description`, `synonyms`; `name`, `direction`, `characteristics`, `inferChain`, `inverse`, `defineValueClasses`; `label`, `grain`, `expression`, `format`) | the decision as recorded, whether it matches the suggestion, how many items are left |
+| `check_metric` | `context`, `grain`, `expression` | the value and the query, or why it cannot be computed |
+| `complete_step` | `context`, `step` | the next step to work on |
+
+- `submit_decision` and `complete_step` are the only tools that are not read-only (`readOnlyHint: false`); none is
+  destructive: every decision can be changed again, by the assistant or in the app.
+- Decisions go through the same validation as the user's answers. A wrong field comes back as `agent.invalidDecision`
+  with the reason (for example `role must be concept, linkTable or valueList`).
+- They are recorded with their own provenance, `ttm:AgentDecided`, and are not scored: the score is about the user's
+  own first answers.
+- The assistant sees the rules' suggestion but not the walkthrough's notes on the samples, which are the expected
+  answers (Auto mode in the app applies those).
+- A code without building answers `agent.readOnlyCode` to the build tools. Creating a new code closes the contexts of
+  the old one at once, so what it allowed ends with it.
+- Build calls have their own window per context (`Mcp:BuildsPerContextPerMinute`, 150), since a sample takes a few dozen
+  decisions in a row.
+
 ## What the user sees
 
 - **Samples:** `watchUrl` (`/watch/{id}`) opens a read-only page with the ontology graph, the agent's questions and, for
@@ -62,7 +99,7 @@ question; the app shows the attempts under one question.
 
 ## Connection codes
 
-- Created in the *Ask your AI assistant* box (*Create a connection code*), shown once step 3 is completed: 16 random bytes (22 characters), shown once, kept only in the page's
+- Created in the *Ask your AI assistant* panel (*Create a connection code*); *Let the assistant make decisions* sets whether it also allows building. 16 random bytes (22 characters), shown once, kept only in the page's
   memory. The server stores only the SHA-256 hash: `agent-codes/{hash}.json` next to the sessions, and the hash in the
   session.
 - A code is not the session id: it cannot open the session in a browser or change a decision, only read through the tools.

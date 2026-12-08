@@ -119,14 +119,19 @@ your own Docker install: `http://localhost:8080/mcp`).
 **Your own ontology or database, in three steps:**
 
 1. Add the address above to your assistant (table below).
-2. In the app, finish step 3 (relationships). An **Ask your AI assistant** line appears at the top of the steps panel;
-   it opens the panel on the right, where you click *Create a connection code*.
+2. In the app, finish step 3 (relationships), or let the assistant build it (below). The **Ask your AI assistant** line
+   at the top of the steps panel opens the panel on the right, where you click *Create a connection code*.
 3. Click *Copy the message*, paste it into your assistant and finish it with your question. The message reads
    *"Connect to Tables to Meaning with this connection code: … Then answer this question about the database: …"*.
    The assistant's queries appear in step 5 as they run.
 
 The code gives read access to that one database only, is shown once, ends with the session (24 hours) and can be
 revoked with *Revoke*.
+
+**Let your assistant build the ontology:** the **Ask your AI assistant** line is there from step 1. Create the code with
+*Let the assistant make decisions* on, paste the ready message, and the assistant goes through steps 1 to 4 with the
+build tools while you watch every decision live in the app and can change any of them. Its decisions are marked as the
+assistant's and are not scored. Details: [docs/mcp.md](docs/mcp.md#building-the-ontology-through-mcp).
 
 **Try it with a sample** (no code needed): *"With Tables to Meaning, open the chinook sample and tell me which three
 genres brought in the most revenue."* The assistant calls `open_sample`, `get_ontology`, `find_paths` and `run_query`,

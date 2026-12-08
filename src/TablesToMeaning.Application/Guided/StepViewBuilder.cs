@@ -55,8 +55,24 @@ internal sealed class StepViewBuilder(SuggestionMerger suggestions)
         }
 
         var (reveal, firstMatched) = item.IsCustomMetric ? CustomReveal(step, decision) : Reveal(context, step, item, decision);
-        var status = decision.Skipped ? ItemStatus.Skipped : ItemStatus.Decided;
-        return new StepItemView(item.TargetId, item.Kind, status, table, relationship, decision.Value, firstMatched, reveal, metric, mark);
+        var (status, scored) = StatusOf(decision);
+        var byAssistant = decision.Provenance.Kind == ProvenanceKind.AgentDecided;
+        return new StepItemView(item.TargetId, item.Kind, status, table, relationship, decision.Value, scored ? firstMatched : null, reveal, metric, mark, ByAssistant: byAssistant);
+    }
+
+    /// <summary>
+    /// A decided item's status, and whether its first answer is scored. The assistant's own first answer is a decision,
+    /// not a skip, and it is not scored.
+    /// </summary>
+    private static (ItemStatus Status, bool Scored) StatusOf(Decision decision)
+    {
+        var assistantFirst = decision.Skipped && decision.Provenance.Kind == ProvenanceKind.AgentDecided;
+        if (assistantFirst)
+        {
+            return (ItemStatus.Decided, false);
+        }
+
+        return (decision.Skipped ? ItemStatus.Skipped : ItemStatus.Decided, true);
     }
 
     private (ItemReveal Reveal, bool? FirstMatched) Reveal(GuidedContext context, GuidedStepKind step, GuidedItem item, Decision decision)

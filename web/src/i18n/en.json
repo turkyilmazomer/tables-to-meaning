@@ -540,8 +540,8 @@
   "error.agent.disabled": "The MCP tools are turned off on this server.",
   "error.agent.unknownSample": "Unknown sample {sample}. Use chinook, northwind or aero.",
   "error.agent.sampleUnavailable": "The sample {sample} is still being prepared. Try again in a few seconds.",
-  "error.agent.codeInvalid": "This connection code is not valid: it was revoked, its session expired, or it was mistyped. Create a new one in the app (step 5).",
-  "error.agent.stepsIncomplete": "Finish steps 1 to 3 in the app before connecting an assistant to this session.",
+  "error.agent.codeInvalid": "This connection code is not valid: it was revoked, its session expired, or it was mistyped. Create a new one in the app (Ask your AI assistant).",
+  "error.agent.stepsIncomplete": "This session has no relationships yet: finish steps 1 to 3 (in the app, or with the build tools when the code allows building) before reading the ontology or running queries.",
   "error.agent.contextExpired": "This context expired or is unknown. Call open_sample or open_session again.",
   "error.agent.unknownElement": "Unknown ontology element {id}. Use the ids from get_ontology.",
   "error.agent.notValueList": "{id} is a concept, not a value list. Pass one of its attribute ids to get its most frequent values.",
@@ -750,5 +750,16 @@
   "landing.assistant.connectTitle": "Add the app to your assistant",
   "agent.step.add": "Add the app to your assistant as a remote MCP server (connector):",
   "query.showAll": "Show all {count} questions",
-  "query.showFewer": "Show fewer"
+  "query.showFewer": "Show fewer",
+  "error.agent.readOnlyCode": "This connection code lets you read and query only. To make decisions, ask the user to create a code with \"Let the assistant make decisions\" turned on.",
+  "error.agent.notBuildStep": "Decisions are made in steps 1 to 4 (classifyTables, nameConcepts, defineRelationships, defineMetrics).",
+  "error.agent.invalidDecision": "The decision was not accepted: {reason}",
+  "error.agent.notReady": "The database is still being read. Call get_build_status again in a few seconds.",
+  "agent.canBuild": "Let the assistant make decisions",
+  "agent.canBuildHint": "It can build the ontology in steps 1 to 4 for you; you watch every decision here and can change it. Without this, it only reads and queries.",
+  "agent.needsSteps": "To read and query, the assistant needs steps 1 to 3 completed. Finish them here, or let the assistant make the decisions.",
+  "agent.messageBuild": "Connect to Tables to Meaning with this connection code: {code}. Then build the ontology of this database with me: go through steps 1 to 4, decide each item from the database's facts, and tell me briefly why. ",
+  "decision.byAssistant": "Decided by your assistant",
+  "agent.bannerLineBuild": "Build or query this database with your own AI assistant over MCP.",
+  "itemStatus.assistant": "decided by your assistant (not scored)"
 }

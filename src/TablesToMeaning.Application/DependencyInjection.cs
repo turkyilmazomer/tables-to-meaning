@@ -91,6 +91,7 @@ public static class DependencyInjection
         services.AddSingleton<AgentRuntime>();
         services.AddScoped<AgentData>();
         services.AddScoped<AgentToolService>();
+        services.AddScoped<AgentBuildService>();
         return services;
     }
 }

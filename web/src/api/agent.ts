@@ -29,14 +29,27 @@ export function claudeCodeCommand(endpoint: string): string {
   return `claude mcp add --transport http ${serverName} ${endpoint}`;
 }
 
-/** Whether the session has a connection code. */
-export function fetchAgentCode(sessionId: string, signal?: AbortSignal): Promise<{ active: boolean }> {
-  return send<{ active: boolean }>(`${base(sessionId)}/agent/code`, { signal });
+/** Whether the session has a connection code, and whether it lets the assistant make decisions. */
+export interface AgentCodeStatus {
+  active: boolean;
+  canBuild: boolean;
 }
 
-/** Creates a connection code (replacing the previous one); it is shown once and never stored by the server. */
-export function createAgentCode(sessionId: string): Promise<{ code: string }> {
-  return send<{ code: string }>(`${base(sessionId)}/agent/code`, { method: 'POST' });
+/** Whether the session has a connection code. */
+export function fetchAgentCode(sessionId: string, signal?: AbortSignal): Promise<AgentCodeStatus> {
+  return send<AgentCodeStatus>(`${base(sessionId)}/agent/code`, { signal });
+}
+
+/**
+ * Creates a connection code (replacing the previous one and closing what it opened); it is shown once and never stored
+ * by the server. With canBuild the assistant may also make decisions in steps 1 to 4.
+ */
+export function createAgentCode(sessionId: string, canBuild = false): Promise<{ code: string }> {
+  return send<{ code: string }>(`${base(sessionId)}/agent/code`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ canBuild }),
+  });
 }
 
 /** Revokes the session's connection code. */
@@ -47,7 +60,7 @@ export async function revokeAgentCode(sessionId: string): Promise<void> {
   }
 }
 
-/** The live answers of an agent in a session. */
+/** The live answers and decisions of an agent in a session. */
 export const sessionAgentEvents = (sessionId: string) => `${base(sessionId)}/agent/events`;
 
 /** What the read-only watch page of a sample context shows. */
