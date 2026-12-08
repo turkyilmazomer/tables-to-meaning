@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setLocale } from '../i18n';
+import { loadSampleCatalog } from '../i18n/sampleContent';
 import { answer, breakView, questionsView, trace, traceOntology, view } from '../test/queryFixtures';
 import { AnswerCard } from './AnswerCard';
 import { BreakItPanel } from './BreakItPanel';
@@ -49,6 +50,32 @@ describe('QueryPanel', () => {
     rerender(<QueryPanel {...props} questions={questionsView} noDifference />);
     expect(screen.queryByText('Measured: here only the answer with the ontology is right')).not.toBeInTheDocument();
     expect(screen.getByText(/open the Aero sample/)).toBeInTheDocument();
+  });
+
+  it('shows the first questions and those with a measured difference, and the rest on request', async () => {
+    const [first] = questionsView.questions;
+    if (!first) throw new Error('no question in the fixture');
+    const many = Array.from({ length: 8 }, (_, index) => ({ ...first, id: `q${String(index)}`, question: `Question ${String(index)}?` }));
+    render(
+      <QueryPanel
+        questions={{ ...questionsView, questions: many }}
+        selectedAnswerId={null}
+        busy={false}
+        error={null}
+        canContinue={false}
+        onAsk={vi.fn()}
+        onShowAnswer={vi.fn()}
+        onContinue={vi.fn()}
+        differenceIds={new Set(['q7'])}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: /Question 4\?/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Question 5\?/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Question 7\?/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Show all 8 questions' }));
+    expect(screen.getByRole('button', { name: /Question 5\?/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Show fewer' })).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('points to the AI assistant for questions of your own', async () => {
@@ -151,8 +178,9 @@ describe('AnswerCard', () => {
     expect(screen.getByText(/Only the first 1 rows are shown/)).toBeInTheDocument();
   });
 
-  it('shows a ready-made question in Turkish and keeps the English text the model received behind a disclosure', () => {
+  it('shows a ready-made question in Turkish and keeps the English text the model received behind a disclosure', async () => {
     setLocale('tr');
+    await loadSampleCatalog('tr');
     const question = 'What was the total revenue in 2013?';
     const links = [{ text: 'revenue', elementId: 'metric.revenue', kind: 'metric' as const, label: 'Revenue' }];
     const { container } = render(<TraceStages view={view({ freshness: 'live', verdict: null }, { question, links })} ontology={traceOntology} stage={1} />);

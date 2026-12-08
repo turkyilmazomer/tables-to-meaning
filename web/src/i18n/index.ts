@@ -55,6 +55,24 @@ export function setLocale(locale: Locale): void {
   });
 }
 
+let version = 0;
+
+/**
+ * What the UI's texts depend on: the locale, and a counter that moves when a catalog for it finishes loading (the
+ * snapshot for useSyncExternalStore).
+ */
+export function getLocaleSnapshot(): string {
+  return `${current}:${String(version)}`;
+}
+
+/** Tells subscribers that texts changed without a locale change (a catalog finished loading). */
+export function refreshLocale(): void {
+  version += 1;
+  listeners.forEach((listener) => {
+    listener();
+  });
+}
+
 /** Subscribes to locale changes (for useSyncExternalStore). */
 export function subscribeLocale(listener: () => void): () => void {
   listeners.add(listener);

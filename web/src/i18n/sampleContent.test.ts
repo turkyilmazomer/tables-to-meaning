@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setLocale } from './index';
-import { sampleLang, sampleText } from './sampleContent';
+import { loadSampleCatalog, sampleLang, sampleText } from './sampleContent';
 import turkish from './samples.tr.json';
 
 /** The bundled samples' content files, read at test time (the sample folders are the single source). */
@@ -50,9 +50,10 @@ describe('sample content', () => {
     expect(Object.keys(catalog).filter((text) => !texts.has(text))).toEqual([]);
   });
 
-  it('shows the Turkish text in Turkish and leaves other texts as they are', () => {
+  it('shows the Turkish text in Turkish once its catalog is loaded, and leaves other texts as they are', async () => {
     expect(sampleText('How many orders are still open?')).toBe('How many orders are still open?');
     setLocale('tr');
+    await loadSampleCatalog('tr');
     expect(sampleText('How many orders are still open?')).toBe('Kaç sipariş hâlâ açık?');
     expect(sampleLang('How many orders are still open?')).toBe('tr');
     expect(sampleText('A question I typed myself')).toBe('A question I typed myself');

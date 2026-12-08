@@ -1,7 +1,11 @@
+import { useState } from 'react';
 import type { AskRequest, QuestionsView } from '../api/query';
 import { t } from '../i18n';
 import { sampleText } from '../i18n/sampleContent';
 import { Icon } from './Icon';
+
+/** How many ready-made questions show before "Show all" (questions with a measured difference always show). */
+export const shownQuestions = 5;
 
 interface QueryPanelProps {
   questions: QuestionsView | null;
@@ -23,6 +27,7 @@ interface QueryPanelProps {
 
 /** Step 5, left panel: ready-made questions (no AI call), where to ask your own, and the questions asked so far. */
 export function QueryPanel({ questions, selectedAnswerId, busy, error, canContinue, onAsk, onShowAnswer, onContinue, differenceIds = new Set<string>(), noDifference = false, onOpenAssistant }: QueryPanelProps) {
+  const [showAll, setShowAll] = useState(false);
   return (
     <section className="step-panel query-panel" aria-labelledby="query-panel-title">
       <h3 id="query-panel-title" className="step-panel__title">
@@ -40,7 +45,7 @@ export function QueryPanel({ questions, selectedAnswerId, busy, error, canContin
           <p className="panel__hint">{t('query.readyHint')}</p>
           {noDifference && <p className="notice">{t('query.noDifference')}</p>}
           <ul className="item-list">
-            {questions.questions.map((question) => (
+            {questions.questions.filter((question, index) => showAll || index < shownQuestions || differenceIds.has(question.id)).map((question) => (
               <li key={question.id}>
                 <button
                   type="button"
@@ -58,6 +63,18 @@ export function QueryPanel({ questions, selectedAnswerId, busy, error, canContin
               </li>
             ))}
           </ul>
+          {questions.questions.length > shownQuestions && (
+            <button
+              type="button"
+              className="button button--quiet button--small ready-questions__more"
+              aria-expanded={showAll}
+              onClick={() => {
+                setShowAll(!showAll);
+              }}
+            >
+              {showAll ? t('query.showFewer') : t('query.showAll', { count: questions.questions.length })}
+            </button>
+          )}
         </div>
       )}
       <div className="query-panel__own">

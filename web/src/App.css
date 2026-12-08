@@ -354,7 +354,7 @@ textarea {
 }
 
 .help-toggle--on {
-  border-color: var(--accent-line);
+  border-color: transparent;
   background: var(--accent-soft);
   color: var(--accent);
 }
@@ -635,7 +635,6 @@ textarea:disabled {
   text-align: center;
 }
 
-.error-state,
 .pipeline-progress__error,
 .decision-card__error,
 .query-outcome {
@@ -766,10 +765,6 @@ textarea:disabled {
 .app-title__sample {
   color: var(--muted);
   font-weight: 400;
-}
-
-.panel__title--spaced {
-  margin-top: 20px;
 }
 
 /* Sample picker *//* Pipeline stages */
@@ -974,23 +969,7 @@ textarea:disabled {
   font-size: var(--fs-xs);
 }
 
-/* Guided flow */
-.pipeline-summary {
-  margin-bottom: 4px;
-  font-size: var(--fs-sm);
-}
-
-.pipeline-summary summary {
-  cursor: pointer;
-  color: var(--ok);
-  font-weight: 600;
-}
-
-.pipeline-summary .pipeline-progress {
-  margin-top: 8px;
-}
-
-.decision-card__title {
+/* Guided flow */.decision-card__title {
   margin: 0 0 6px;
   font-size: var(--fs-base);
   overflow-wrap: anywhere;
@@ -1095,7 +1074,6 @@ textarea:disabled {
   gap: 4px;
 }
 
-.reveal__reason,
 .reveal__explanation {
   margin: 6px 0 0;
   line-height: 1.5;
@@ -1137,16 +1115,6 @@ textarea:disabled {
 .field-list__item--off::before {
   content: '✗';
   color: var(--bad);
-}
-
-.graph-panel__notice {
-  margin: 0 0 12px;
-  padding: 8px 10px;
-  border: 1px solid color-mix(in srgb, var(--inferred) 30%, var(--border));
-  border-radius: var(--radius-sm);
-  background: var(--warn-soft);
-  color: var(--warn-text);
-  font-size: var(--fs-sm);
 }
 
 .graph-legend__item--enumeration::before {
@@ -1705,13 +1673,6 @@ textarea:disabled {
   line-height: 1.45;
 }
 
-.graph-panel__hint {
-  margin: 0 0 6px;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-  line-height: 1.4;
-}
-
 /* ---------- M7.2 ontology graph legend ---------- */
 
 .graph-legend--ontology {
@@ -1774,13 +1735,6 @@ textarea:disabled {
   color: var(--muted);
   font-size: var(--fs-sm);
   line-height: 1.45;
-}
-
-.english-note {
-  margin: 4px 0;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-  font-style: italic;
 }
 
 /* ---------- M8.1 narrow screens ---------- */
@@ -2175,12 +2129,6 @@ input[type='file']::file-selector-button:hover {
   justify-self: start;
 }
 
-.assistant-panel__hint {
-  color: var(--muted);
-  font-size: var(--fs-sm);
-  line-height: 1.4;
-}
-
 .assistant-panel__message {
   width: 100%;
   box-sizing: border-box;
@@ -2203,43 +2151,6 @@ input[type='file']::file-selector-button:hover {
   margin: 10px 0 0;
   color: var(--muted);
   font-size: var(--fs-sm);
-}
-
-.assistant-panel__editors {
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
-  font-size: var(--fs-sm);
-}
-
-.assistant-panel__editors summary {
-  cursor: pointer;
-}
-
-.agent-connect__row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 6px 0;
-}
-
-.agent-connect__value {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  padding: 6px 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-}
-
-.agent-connect__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 8px 0;
 }
 
 /* The example and watch pages: the workspace's frame (full-width header, flush columns, hairlines) without the steps. */
@@ -2349,10 +2260,6 @@ input[type='file']::file-selector-button:hover {
   .watch-shell__detail {
     padding: 16px;
   }
-}
-
-.agent-connect__actions a.button {
-  text-decoration: none;
 }
 
 .app-title__home {
@@ -2581,15 +2488,6 @@ input[type='file']::file-selector-button:hover {
   border-color: var(--accent);
   color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent-soft);
-}
-
-.step-bar__status {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* Left panel: the assistant line, the step (head and foot stay in view) and the tools. */
@@ -3035,8 +2933,9 @@ input[type='file']::file-selector-button:hover {
   }
 
   .help-toggle {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
   }
 
   .panel {
@@ -4228,38 +4127,6 @@ input[type='file']::file-selector-button:hover {
   font-size: var(--fs-sm);
 }
 
-.landing__assistants {
-  align-self: start;
-  padding: 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  font-size: var(--fs-sm);
-}
-
-.landing__assistants h3 {
-  margin: 0 0 12px;
-  color: var(--muted);
-  font-size: var(--fs-2xs);
-  font-weight: 600;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-.landing__assistants ul {
-  display: grid;
-  gap: 0;
-  margin: 0 0 14px;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--border);
-}
-
-.landing__assistants li {
-  padding: 7px 0;
-  border-bottom: 1px solid var(--border);
-}
-
 .landing__footer {
   display: flex;
   flex-wrap: wrap;
@@ -4769,4 +4636,8 @@ input[type='file']::file-selector-button:hover {
   margin-top: 20px;
   padding-top: 16px;
   border-top: 1px solid var(--border);
+}
+
+.ready-questions__more {
+  margin: 4px 0 0 2px;
 }

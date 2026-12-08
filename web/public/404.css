@@ -1,0 +1,8 @@
+:root { color-scheme: light dark; font-family: ui-sans-serif, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif; background: light-dark(#f6f6f4, #0e0f11); color: light-dark(#1d1e20, #e8e8e6); }
+body { margin: 0; min-height: 100dvh; display: grid; place-items: center; }
+main { max-width: 34rem; padding: 2rem 1.5rem; }
+.code { margin: 0; color: light-dark(#5f6166, #9c9ea4); font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
+h1 { margin: 0.5rem 0 1rem; font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; }
+p { line-height: 1.55; color: light-dark(#5f6166, #9c9ea4); }
+code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: light-dark(#1d1e20, #e8e8e6); }
+a { color: light-dark(#3b4396, #a3aaf0); }

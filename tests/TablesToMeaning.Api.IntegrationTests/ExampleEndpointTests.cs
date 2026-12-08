@@ -38,6 +38,20 @@ public sealed class ExampleEndpointTests(ApiFactory factory) : IClassFixture<Api
     }
 
     [Fact]
+    public async Task A_browser_gets_a_page_for_an_unknown_address()
+    {
+        using var http = factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/no-such-page");
+        request.Headers.Accept.ParseAdd("text/html");
+
+        using var response = await http.SendAsync(request, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        response.Content.Headers.ContentType?.MediaType.ShouldBe("text/html");
+        (await response.Content.ReadAsStringAsync(Token)).ShouldContain(ApiFactory.NotFoundMarker);
+    }
+
+    [Fact]
     public async Task The_vocabulary_address_points_to_its_documentation()
     {
         using var http = factory.CreateClient(new() { AllowAutoRedirect = false });

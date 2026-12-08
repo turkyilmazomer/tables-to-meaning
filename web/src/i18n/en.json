@@ -748,5 +748,7 @@
   "landing.assistant.samplePrompt": "With Tables to Meaning, open the chinook sample and tell me which three genres brought in the most revenue.",
   "landing.assistant.ownTitle": "With your own ontology",
   "landing.assistant.connectTitle": "Add the app to your assistant",
-  "agent.step.add": "Add the app to your assistant as a remote MCP server (connector):"
+  "agent.step.add": "Add the app to your assistant as a remote MCP server (connector):",
+  "query.showAll": "Show all {count} questions",
+  "query.showFewer": "Show fewer"
 }

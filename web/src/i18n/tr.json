@@ -748,5 +748,7 @@
   "landing.assistant.samplePrompt": "Tables to Meaning ile chinook örneğini aç ve en çok geliri getiren üç türü söyle.",
   "landing.assistant.ownTitle": "Kendi ontolojinle",
   "landing.assistant.connectTitle": "Uygulamayı asistanına ekle",
-  "agent.step.add": "Uygulamayı asistanına uzak MCP sunucusu (bağlayıcı) olarak ekle:"
+  "agent.step.add": "Uygulamayı asistanına uzak MCP sunucusu (bağlayıcı) olarak ekle:",
+  "query.showAll": "{count} sorunun tümünü göster",
+  "query.showFewer": "Daha az göster"
 }

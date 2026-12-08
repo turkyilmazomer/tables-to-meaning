@@ -17,10 +17,13 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
     public string SessionsRoot => _sessions.FullName;
 
-    public ApiFactory() =>
-        File.WriteAllText(
-            Path.Combine(_webRoot.FullName, "index.html"),
-            $"<!DOCTYPE html><html><body>{IndexMarker}</body></html>");
+    public const string NotFoundMarker = "tables-to-meaning-test-404";
+
+    public ApiFactory()
+    {
+        File.WriteAllText(Path.Combine(_webRoot.FullName, "index.html"), $"<!DOCTYPE html><html><body>{IndexMarker}</body></html>");
+        File.WriteAllText(Path.Combine(_webRoot.FullName, "404.html"), $"<!DOCTYPE html><html><body>{NotFoundMarker}</body></html>");
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) =>
         builder

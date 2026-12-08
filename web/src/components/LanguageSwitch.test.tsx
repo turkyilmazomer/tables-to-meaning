@@ -2,12 +2,12 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useSyncExternalStore } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { getLocale, setLocale, subscribeLocale, t } from '../i18n';
+import { getLocaleSnapshot, setLocale, subscribeLocale, t } from '../i18n';
 import { sampleText } from '../i18n/sampleContent';
 import { LanguageSwitch } from './LanguageSwitch';
 
 function Page() {
-  useSyncExternalStore(subscribeLocale, getLocale);
+  useSyncExternalStore(subscribeLocale, getLocaleSnapshot);
   return (
     <>
       <LanguageSwitch />
@@ -33,7 +33,7 @@ describe('LanguageSwitch', () => {
     expect(screen.getByRole('heading')).toHaveTextContent('Adımı tamamla');
     expect(screen.getByRole('button', { name: 'Türkçe' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('group', { name: 'Dil' })).toBeInTheDocument();
-    expect(screen.getByText("2013'teki toplam gelir neydi?")).toBeInTheDocument();
+    expect(await screen.findByText("2013'teki toplam gelir neydi?")).toBeInTheDocument();
     expect(localStorage.getItem('ttm.lang')).toBe('tr');
 
     await userEvent.click(screen.getByRole('button', { name: 'English' }));

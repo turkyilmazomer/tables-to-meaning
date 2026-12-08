@@ -5,7 +5,7 @@ import { LandingPage } from './components/LandingPage';
 import { WatchView } from './components/WatchView';
 import { exampleSample, routeOf } from './routes';
 import './App.css';
-import { getLocale, subscribeLocale } from './i18n';
+import { getLocaleSnapshot, subscribeLocale } from './i18n';
 import { initTheme } from './state/theme';
 
 /**
@@ -13,7 +13,7 @@ import { initTheme } from './state/theme';
  * A file chosen on the start page opens the workspace in place, so the file itself can be handed over.
  */
 function Root() {
-  useSyncExternalStore(subscribeLocale, getLocale);
+  useSyncExternalStore(subscribeLocale, getLocaleSnapshot);
   const [upload, setUpload] = useState<File | null>(null);
   const [, rerender] = useReducer((count: number) => count + 1, 0);
   useEffect(() => {
