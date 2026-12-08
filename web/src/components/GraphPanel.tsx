@@ -196,12 +196,12 @@ export function GraphPanel(props: GraphPanelProps) {
       return <div className="empty-state">{t('graph.building')}</div>;
     }
     const toggle = instancesAvailable && onViewChange ? (
-      <div className="graph-view-toggle" role="group" aria-label={t('instances.view')}>
+      <div className="segmented graph-view-toggle" role="group" aria-label={t('instances.view')}>
         {(['concepts', 'instances'] as const).map((candidate) => (
           <button
             key={candidate}
             type="button"
-            className={`chip${view === candidate ? ' chip--active' : ''}`}
+            className={`segmented__option${view === candidate ? ' segmented__option--active' : ''}`}
             aria-pressed={view === candidate}
             onClick={() => {
               onViewChange(candidate);

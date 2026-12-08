@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import type { ItemReveal, MatchResult, Suggestion } from '../api/guided';
-import { t } from '../i18n';
+import { getLocale, t } from '../i18n';
+import { sampleLang, sampleText } from '../i18n/sampleContent';
 import { describeAssumption, describeField, evidenceText, formatAnswer, sameProposal, servedModel } from '../guided/format';
-import { EnglishContentNote } from './LanguageSwitch';
 
 function FieldList({ match }: { match: MatchResult }) {
   return (
@@ -61,7 +61,12 @@ function AiSuggestion({ suggestion, match, applied }: { suggestion: Suggestion; 
       match={match}
       applied={applied}
     >
-      {suggestion.provenance.rationale && <p className="suggestion__why">{suggestion.provenance.rationale}</p>}
+      {suggestion.provenance.rationale && (
+        <p className="suggestion__why" lang="en">
+          {suggestion.provenance.rationale}
+          {getLocale() !== 'en' && <span className="suggestion__own-words" lang={getLocale()}> {t('reveal.aiOwnWords')}</span>}
+        </p>
+      )}
       {confidence !== null && (
         <p className="suggestion__confidence">
           <meter min={0} max={1} value={confidence} aria-hidden="true" />
@@ -127,10 +132,13 @@ export function RevealPanel({ reveal }: { reveal: ItemReveal }) {
           answer={note.available && note.expected ? formatAnswer(note.expected) : '—'}
           match={note.available ? note.match : null}
         >
-          <EnglishContentNote />
           {note.available && note.expected && note.match ? (
             <>
-              <p className="suggestion__why">{note.explanation}</p>
+              {note.explanation && (
+                <p className="suggestion__why" lang={sampleLang(note.explanation)}>
+                  {sampleText(note.explanation)}
+                </p>
+              )}
               {note.assumptions.map((assumption) => (
                 <p key={`${assumption.step}:${assumption.targetId}`} className="reveal__assumption">
                   {describeAssumption(assumption)}

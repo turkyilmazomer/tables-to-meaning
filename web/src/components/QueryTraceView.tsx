@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import type { QueryPath, QueryRows, QueryTrace, TraceView } from '../api/query';
 import type { Ontology } from '../api/types';
 import { errorText, t } from '../i18n';
+import { sampleLang } from '../i18n/sampleContent';
 import { diffSql, type DiffToken } from '../guided/sqlDiff';
 import { layoutSql, sqlTokens } from '../guided/sqlFormat';
 import { formatValue, highlightPhrases, pathCandidates, pathText } from '../guided/queryFormat';
@@ -169,7 +170,8 @@ export function TraceStages({ view, ontology, stage }: TraceStagesProps) {
       <ol className="trace__timeline">
         {ontologyCondition && (
           <Stage number={1} reached title={t('query.stage.conceptsTitle')} meta={t('query.linkedCount', { count: trace.links.length })}>
-            <p className="trace__question">
+            {sampleLang(trace.question) !== 'en' && <p className="facts__meta">{t('query.askedInEnglish')}</p>}
+            <p className="trace__question" lang="en">
               {highlightPhrases(trace.question, trace.links).map((part, index) =>
                 part.link ? (
                   <mark key={index} className={`concept concept--${part.link.kind}`} title={`${t(`linkKind.${part.link.kind}`)}: ${part.link.label}`}>

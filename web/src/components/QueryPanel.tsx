@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { AskRequest, QuestionsView } from '../api/query';
 import { t } from '../i18n';
-import { EnglishContentNote } from './LanguageSwitch';
+import { sampleText } from '../i18n/sampleContent';
 
 interface QueryPanelProps {
   questions: QuestionsView | null;
@@ -33,7 +33,6 @@ export function QueryPanel({ questions, selectedAnswerId, busy, error, canContin
         <div className="ready-questions">
           <h4 className="query-panel__heading">{t('query.ready')}</h4>
           <p className="panel__hint">{t('query.readyHint')}</p>
-          <EnglishContentNote />
           <ul className="item-list">
             {questions.questions.map((question) => (
               <li key={question.id}>
@@ -46,7 +45,7 @@ export function QueryPanel({ questions, selectedAnswerId, busy, error, canContin
                   }}
                 >
                   <span className="item-list__text">
-                    <span className="item-list__name">{question.question}</span>
+                    <span className="item-list__name">{sampleText(question.question)}</span>
                   </span>
                 </button>
               </li>
@@ -71,7 +70,7 @@ export function QueryPanel({ questions, selectedAnswerId, busy, error, canContin
                   }}
                 >
                   <span className="item-list__text">
-                    <span className="item-list__name">{answer.question}</span>
+                    <span className="item-list__name">{sampleText(answer.question)}</span>
                     {answer.source === 'agent' && <span className="item-list__caption">{t('agent.fromAgent')}</span>}
                   </span>
                 </button>

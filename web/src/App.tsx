@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { checkMetric, submitDecision, type MetricFacts } from './api/guided';
 import type { BreakRequest, DecisionChange } from './api/query';
 import type { Sample } from './api/types';
+import { BrandMark } from './components/BrandMark';
 import { AiPanel } from './components/AiPanel';
 import { AnswerCard, useStages } from './components/AnswerCard';
 import { BreakCard } from './components/BreakCard';
@@ -29,6 +30,7 @@ import { WhyPanel } from './components/WhyPanel';
 import { edgeIdsForItem } from './graph/toCytoscapeElements';
 import { decisionOf, pathHighlights } from './guided/queryFormat';
 import { formatNumber, t } from './i18n';
+import { sampleText } from './i18n/sampleContent';
 import { decisionSteps, newMetricTarget, useGuided } from './state/useGuided';
 import { useInstances, useWhy } from './state/useInferences';
 import { useKnowledgeGraph } from './state/useKnowledgeGraph';
@@ -398,7 +400,8 @@ export function App() {
       />
     ) : null;
   const breakEdit = breakTarget?.kind === 'edit' ? decisionOf(state.ontology, breakTarget.elementId) : null;
-  const breakTitle = queries.broken?.question ?? queries.questions?.history.find((candidate) => candidate.id === breakAskedId)?.question ?? t('guidedStep.breakIt');
+  const breakQuestion = queries.broken?.question ?? queries.questions?.history.find((candidate) => candidate.id === breakAskedId)?.question;
+  const breakTitle = breakQuestion === undefined ? t('guidedStep.breakIt') : sampleText(breakQuestion);
   const breakCard =
     step?.step === 'breakIt' && sessionId && breakTarget ? (
       <BreakCard
@@ -457,6 +460,7 @@ export function App() {
           <div className="app-header__brand">
             <h1 className="app-title">
               <a className="app-title__home" href="/">
+                <BrandMark />
                 {t('app.title')}
               </a>
               {state.sample && <span className="app-title__sample"> · {state.sample.title}</span>}
@@ -468,8 +472,9 @@ export function App() {
               </p>
             )}
             {state.sample?.synthetic && (
-              <p className="synthetic-banner" role="note">
-                {t('samples.syntheticBanner')}
+              <p className="synthetic-banner" role="note" title={t('samples.syntheticBanner')}>
+                <span aria-hidden="true">{t('samples.synthetic')}</span>
+                <span className="visually-hidden">{t('samples.syntheticBanner')}</span>
               </p>
             )}
           </div>

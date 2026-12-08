@@ -45,76 +45,87 @@ const edgeKindSelectors: Readonly<Record<EdgeKind, string>> = {
   chain: 'edge[?chainEdge]',
 };
 
+/** Font stacks for the canvas (Cytoscape draws text itself, so it needs the names, not the CSS variables). */
+const sansFont = '-apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif';
+const monoFont = 'ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", "Cascadia Mono", Menlo, Consolas, monospace';
+
 /**
- * The graph's look (M7 design): concepts and value lists differ in colour and shape, relationships are calm grey
- * (dashed when found from the data), labels sit on a background, the transitive chain is a faint dotted loop without a
- * label, and hovering a node keeps its neighbourhood while the rest fades.
+ * The graph's look: a concept is a white card with an indigo hairline, a value list a teal tag; relationships are thin
+ * grey lines (dashed when found from the data) labelled in monospace like the property names they are; the transitive
+ * chain is a faint dotted loop without a label. Selection adds a soft halo, the query's path turns indigo, and
+ * hovering a node keeps its neighbourhood while the rest fades.
  */
 function createStyle(): StylesheetJson {
-  const text = resolveColor('--text', '#1c2430');
+  const text = resolveColor('--text', '#1d1e20');
+  const muted = resolveColor('--muted', '#5f6166');
   const surface = resolveColor('--surface', '#ffffff');
-  const accent = resolveColor('--accent', '#3b6fd8');
-  const conceptFill = resolveColor('--graph-concept', '#eef3fd');
-  const enumFill = resolveColor('--graph-enum', '#fff4e0');
-  const enumBorder = resolveColor('--graph-enum-border', '#c77700');
-  const edge = resolveColor('--graph-edge', '#8a96a8');
-  const edgeText = resolveColor('--graph-edge-text', '#4a5666');
+  const accent = resolveColor('--accent', '#3b4396');
+  const accentSoft = resolveColor('--accent-soft', '#eceef8');
+  const conceptFill = resolveColor('--graph-concept', '#ffffff');
+  const conceptBorder = resolveColor('--graph-concept-border', '#3b4396');
+  const enumFill = resolveColor('--graph-enum', '#eef5f3');
+  const enumBorder = resolveColor('--graph-enum-border', '#2f7d76');
+  const edge = resolveColor('--graph-edge', '#a3a49e');
+  const edgeText = resolveColor('--graph-edge-text', '#55575c');
   return [
     {
       selector: 'node',
       style: {
         shape: 'round-rectangle',
+        'corner-radius': '6',
         'background-color': conceptFill,
-        'border-color': accent,
-        'border-width': 2,
+        'border-color': conceptBorder,
+        'border-width': 1.25,
         label: 'data(display)',
         'text-wrap': 'wrap',
         'text-max-width': '150px',
-        'line-height': 1.35,
+        'line-height': 1.3,
         color: text,
-        'font-size': 16,
+        'font-family': sansFont,
+        'font-size': 14,
         'font-weight': 600,
         'text-valign': 'center',
         'text-halign': 'center',
         width: 'label',
         height: 'label',
-        padding: '12px',
+        padding: '11px',
       },
     },
-    { selector: 'node.enumeration', style: { shape: 'round-tag', 'background-color': enumFill, 'border-color': enumBorder, padding: '20px', 'text-margin-x': -8 } },
+    { selector: 'node.enumeration', style: { shape: 'round-tag', 'background-color': enumFill, 'border-color': enumBorder, color: text, padding: '18px', 'text-margin-x': -7 } },
     // Selection: a halo around the node, its fill unchanged, so the concept keeps its look (concept or list).
-    { selector: 'node:selected', style: { 'border-width': 3, 'border-color': accent, 'underlay-color': accent, 'underlay-opacity': 0.2, 'underlay-padding': 7, 'underlay-shape': 'round-rectangle' } },
+    { selector: 'node:selected', style: { 'border-width': 2, 'border-color': accent, 'underlay-color': accent, 'underlay-opacity': 0.14, 'underlay-padding': 6, 'underlay-shape': 'round-rectangle' } },
     { selector: '.hidden-kind', style: { display: 'none' } },
     {
       selector: 'edge',
       style: {
-        width: 1.6,
+        width: 1.25,
         'line-color': edge,
         'target-arrow-color': edge,
         'target-arrow-shape': 'triangle',
-        'arrow-scale': 0.9,
+        'arrow-scale': 0.8,
         'curve-style': 'bezier',
         'control-point-step-size': 46,
         label: 'data(label)',
-        'font-size': 12.5,
+        'font-family': monoFont,
+        'font-size': 11.5,
         color: edgeText,
         'text-background-color': surface,
-        'text-background-opacity': 0.94,
+        'text-background-opacity': 1,
         'text-background-padding': '3px',
         'text-background-shape': 'roundrectangle',
       },
     },
     { selector: 'edge:loop', style: { 'control-point-step-size': 60, 'loop-direction': '0deg', 'loop-sweep': '-50deg' } },
-    { selector: 'edge.inferred', style: { 'line-style': 'dashed', 'line-dash-pattern': [6, 4] } },
+    { selector: 'edge.inferred', style: { 'line-style': 'dashed', 'line-dash-pattern': [5, 4] } },
     {
       selector: 'edge.chain',
-      style: { 'line-style': 'dotted', width: 1.2, opacity: 0.6, label: '', 'control-point-step-size': 56, 'loop-direction': '-150deg', 'loop-sweep': '-50deg', 'target-arrow-shape': 'triangle-backcurve' },
+      style: { 'line-style': 'dotted', width: 1, opacity: 0.55, label: '', 'line-color': muted, 'target-arrow-color': muted, 'control-point-step-size': 56, 'loop-direction': '-150deg', 'loop-sweep': '-50deg', 'target-arrow-shape': 'triangle-backcurve' },
     },
-    { selector: 'node.faded, edge.faded', style: { opacity: 0.18 } },
-    { selector: 'node.hovered', style: { 'border-width': 3.5 } },
-    { selector: 'edge.near', style: { 'line-color': accent, 'target-arrow-color': accent, color: accent, width: 2.4, 'z-index': 10 } },
-    { selector: 'node.highlighted', style: { 'border-width': 3.5, 'border-color': accent, 'background-color': resolveColor('--accent-soft', '#dbe6fb') } },
-    { selector: 'edge.highlighted', style: { width: 3.5, 'line-color': accent, 'target-arrow-color': accent, color: accent, opacity: 1, 'z-index': 10 } },
+    { selector: 'node.faded, edge.faded', style: { opacity: 0.16 } },
+    { selector: 'node.hovered', style: { 'border-width': 2, 'border-color': accent } },
+    { selector: 'edge.near', style: { 'line-color': accent, 'target-arrow-color': accent, color: accent, width: 1.75, 'z-index': 10 } },
+    { selector: 'node.highlighted', style: { 'border-width': 2, 'border-color': accent, 'background-color': accentSoft } },
+    { selector: 'edge.highlighted', style: { width: 2.5, 'line-color': accent, 'target-arrow-color': accent, color: accent, 'font-weight': 600, opacity: 1, 'z-index': 10 } },
   ];
 }
 

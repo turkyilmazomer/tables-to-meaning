@@ -1,6 +1,7 @@
 import type { AnswerView } from '../api/query';
 import type { Ontology } from '../api/types';
 import { t } from '../i18n';
+import { sampleText } from '../i18n/sampleContent';
 import { Icon } from './Icon';
 import { Comparison, contribution, TraceStages, useStages, VerdictChip } from './QueryTraceView';
 
@@ -31,7 +32,7 @@ export function AnswerCard({ answer, ontology, busy, stage, onReplay, onAskAgain
         <div className="answer-card__heading">
           <p className="section-label">{t('query.answerEyebrow')}</p>
           <h3 id="answer-card-title" className="decision-card__title">
-            {answer.question}
+            {sampleText(answer.question)}
           </h3>
         </div>
         <button type="button" className="icon-button" aria-label={t('query.close')} title={t('query.close')} onClick={onClose}>

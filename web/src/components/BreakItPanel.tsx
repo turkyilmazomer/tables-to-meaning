@@ -2,7 +2,7 @@ import type { QuestionsView } from '../api/query';
 import type { Ontology } from '../api/types';
 import { decisionOf } from '../guided/queryFormat';
 import { t } from '../i18n';
-import { EnglishContentNote } from './LanguageSwitch';
+import { sampleText } from '../i18n/sampleContent';
 
 /** What Break it runs: a prepared scenario of a ready-made question, or a change to one element of an asked question. */
 export type BreakTarget = { kind: 'scenario'; questionId: string; scenarioId: string } | { kind: 'edit'; askedId: string; elementId: string };
@@ -48,7 +48,6 @@ export function BreakItPanel({ questions, ontology, selectedAskedId, busy, error
       {scenarios.length > 0 && (
         <>
           <h4 className="query-panel__heading">{t('breakIt.scenarios')}</h4>
-          <EnglishContentNote />
           <ul className="item-list">
             {scenarios.map(({ scenario, questionId, question }) => (
               <li key={`${scenario.id}:${questionId}`}>
@@ -65,8 +64,8 @@ export function BreakItPanel({ questions, ontology, selectedAskedId, busy, error
                   }}
                 >
                   <span className="item-list__text">
-                    <span className="item-list__name">{scenario.title}</span>
-                    <span className="item-list__caption">{question}</span>
+                    <span className="item-list__name">{sampleText(scenario.title)}</span>
+                    <span className="item-list__caption">{sampleText(question)}</span>
                   </span>
                 </button>
               </li>
@@ -91,7 +90,7 @@ export function BreakItPanel({ questions, ontology, selectedAskedId, busy, error
             </option>
             {[...asked].reverse().map((answer) => (
               <option key={answer.id} value={answer.id}>
-                {answer.question}
+                {sampleText(answer.question)}
               </option>
             ))}
           </select>

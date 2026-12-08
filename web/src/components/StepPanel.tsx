@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import { guidedSteps, type SessionOverview, type StepItem, type StepView } from '../api/guided';
 import { nextAction } from '../guided/guide';
 import { t } from '../i18n';
+import { sampleLang, sampleText } from '../i18n/sampleContent';
 import { Icon, type IconName } from './Icon';
-import { EnglishContentNote } from './LanguageSwitch';
 
 interface StepPanelProps {
   step: StepView;
@@ -90,8 +90,7 @@ export function StepPanel({ step, selectedTarget, busy, onSelect, onComplete, on
       {step.intro && (
         <details className="step-panel__intro">
           <summary>{t('step.introSummary')}</summary>
-          <EnglishContentNote />
-          <p lang="en">{step.intro}</p>
+          <p lang={sampleLang(step.intro)}>{sampleText(step.intro)}</p>
         </details>
       )}
       {metrics && step.items.length === 0 && <p className="panel__hint">{t('metric.empty')}</p>}

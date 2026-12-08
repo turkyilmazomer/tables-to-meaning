@@ -1,8 +1,8 @@
 import type { Sample } from '../api/types';
 import { t } from '../i18n';
+import { sampleLang, sampleText } from '../i18n/sampleContent';
 import { HowItWorks } from './HowItWorks';
 import { UploadCard } from './UploadCard';
-import { EnglishContentNote } from './LanguageSwitch';
 
 /** The sample a newcomer should open first: a familiar domain with readable names and declared relationships. */
 export const recommendedSampleId = 'chinook';
@@ -36,7 +36,6 @@ export function SamplePicker({ samples, error, onSelect, onUpload }: SamplePicke
         {t('samples.title')}
       </h2>
       <p className="panel__hint">{t('samples.intro')}</p>
-      <EnglishContentNote />
       <ul className="sample-picker__list">
         {orderSamples(samples).map((sample) => (
           <li key={sample.id} className={sample.id === recommendedSampleId ? 'sample-picker__recommended' : undefined}>
@@ -54,8 +53,8 @@ export function SamplePicker({ samples, error, onSelect, onUpload }: SamplePicke
                 {sample.synthetic && <span className="badge badge--muted"> {t('samples.synthetic')}</span>}
               </span>
               {sample.id === recommendedSampleId && <span className="sample-card__why">{t('samples.recommendedWhy')}</span>}
-              <span className="sample-card__description" lang="en">
-                {sample.description}
+              <span className="sample-card__description" lang={sampleLang(sample.description)}>
+                {sampleText(sample.description)}
               </span>
               <span className="sample-card__license">
                 {t('samples.license', { license: sample.license, attribution: sample.attribution })}

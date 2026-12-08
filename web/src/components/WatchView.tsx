@@ -3,7 +3,9 @@ import { fetchExample, fetchWatch, watchEvents, type WatchView as WatchData } fr
 import type { AnswerView } from '../api/query';
 import { pathHighlights } from '../guided/queryFormat';
 import { t } from '../i18n';
+import { sampleText } from '../i18n/sampleContent';
 import { useAgentFeed } from '../state/useAgentFeed';
+import { BrandMark } from './BrandMark';
 import { AnswerCard, useStages } from './AnswerCard';
 import { LanguageSwitch } from './LanguageSwitch';
 import { ThemeSwitch } from './ThemeSwitch';
@@ -65,6 +67,7 @@ export function WatchView({ watchId, exampleId }: WatchViewProps) {
         <div className="app-header__top">
           <div className="app-header__brand">
             <h1 className="app-title">
+              <BrandMark />
               {t(watchId ? 'watch.title' : 'example.title')}
               {data && <span className="app-title__sample"> · {data.title}</span>}
             </h1>
@@ -106,7 +109,7 @@ export function WatchView({ watchId, exampleId }: WatchViewProps) {
                     >
                       <span className={`item-marker item-marker--${answer.ontology.trace.outcome === 'answered' ? 'matched' : 'differs'}`} aria-hidden="true" />
                       <span className="item-list__text">
-                        <span className="item-list__name">{answer.question}</span>
+                        <span className="item-list__name">{sampleText(answer.question)}</span>
                         <span className="item-list__caption">{t('watch.attempts', { count: answer.ontology.trace.attempts.length })}</span>
                       </span>
                     </button>

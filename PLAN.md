@@ -297,6 +297,16 @@ Denetim ve tasarım önerisi onaylandıktan sonra altı aşamada; mimari, Cytosc
 - **UX6:** tanıtım sayfası ürün görüntüsü, iki başlangıç yolu (örnek / kendi SQLite), altı adım şeridi ve ikincil MCP bölümüyle; `/app?sample=<id>` örneği doğrudan açar; telefonda başlık menüsü ve SVG sekme simgeleri.
 - **Not:** "Reports-to is not a chain" senaryosunda sonuç değişmez; hazır "sonra" izi gerçek bir modelle üretildi ve model zincir kapalıyken de özyinelemeli sorgu yazdı. Hazır veriyi yenilemek ücretli model çalıştırması ister (kullanıcı çalıştırır).
 
+### M10.3 — Görsel tasarım yenilemesi (tasarım sistemi)
+Davranış, API, MCP ve ontoloji mantığı aynı; yeni paket ve font dosyası yok (sistem sans + mono yığını).
+- **Renk:** nötr gri skala (kırık beyaz zemin, beyaz yüzey, kömür metin), tek vurgu derin indigo, veri ve değer listeleri için sınırlı teal; durum renkleri düşük doygunlukta ve yalnızca anlam taşıdığında. Koyu tema ayrı ayarlanmış değerlerle. Gradient, blur ve renkli gölge yok.
+- **Token'lar:** `App.css` başındaki tek set: renkler, yazı ölçeği (`--fs-*`, `--fs-display`), 4 px boşluk ölçeği, kontrol yükseklikleri (28/32/40), yarıçaplar (3/4/6/8), süre ve eğri.
+- **Bileşenler:** buton (birincil, ikincil, ghost, danger; hover/active/disabled/busy), segmented kontrol (görünüm, mod, dil, tema), chip, rozet, kaynak etiketi, karar çipi, alanlar, boş ve hata durumu tek bölümde.
+- **Çalışma alanı:** 48 px başlık ve logo işareti; adım şeridinde renkli dolgu yerine nötr onay ve indigo alt çizgi; sağ panelde iç içe kartlar düz bölümlere (öneriler, kolonlar, hazır sorular) döndü; sonuç tablosu ve SQL bloğu mono ve hizalı.
+- **Graf:** beyaz kavram kartı + indigo ince çizgi, teal değer listesi etiketi, mono ilişki etiketleri, daha küçük yazı; davranış aynı.
+- **Örnek içerikleri Türkçe:** rehber notları, adım girişleri, hazır sorular, Boz ve gör senaryoları ve örnek açıklamaları Türkçe arayüzde Türkçe (`web/src/i18n/samples.tr.json`, İngilizce metne göre anahtarlı; örnek dosyaları tek kaynak, bir test her metnin karşılığını denetler). API değişmedi. Modelin kendi metinleri (AI gerekçeleri, modele giden soru) İngilizce kalır ve öyle olduğu belirtilir.
+- **Tanıtım sayfası:** "Bir veritabanından ontolojiye." başlığı, numaralı editoryal bölümler (başlangıç, süreç, AI ile), eşit ağırlıkta iki başlangıç yolu, MCP deneyimin bir parçası olarak; ürün ve README görüntüleri yeniden üretildi.
+
 ### Hesaplar ve MCP OAuth (taslak, main'de değil)
 E-posta bağlantısıyla hesap, hesapta 3 ontoloji × 20 MB, Resend bildirimi (A) ve MCP için OAuth (B) çalışması `wip/accounts` dalında yedekli; main'e alınmadı. Kararlar: volume (root olarak başla, setpriv ile yetki düşür), DNS proxy kapalı, günlük 90 e-posta, OpenIddict 7.10.1 + EF Core Sqlite 10.0.15 (B için onaylı), redirect URI'de yalnızca birebir eşleşme, yönetici sayfası yok.
 

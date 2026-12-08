@@ -25,18 +25,21 @@ describe('Landing page and routes', () => {
     expect(routeOf('/unknown')).toEqual({ page: 'app' });
   });
 
-  it('starts with a sample or your own file, shows the product, the six steps and asking with an AI assistant', () => {
+  it('starts with a sample or your own file, shows the product, the six steps and trying the ontology with an AI assistant', () => {
     render(<LandingPage />);
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/See what your tables mean/);
-    expect(screen.getByRole('link', { name: /Start with the Chinook sample/ })).toHaveAttribute('href', '/app?sample=chinook');
-    expect(screen.getByRole('link', { name: 'Use your own SQLite file' })).toHaveAttribute('href', '/app');
-    expect(screen.getByRole('link', { name: /look at a finished example/ })).toHaveAttribute('href', '/example');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('From a database to an ontology.');
+    expect(screen.getByRole('link', { name: /Explore a sample database/ })).toHaveAttribute('href', '/app?sample=chinook');
+    expect(screen.getByRole('link', { name: 'Work with your own SQLite file' })).toHaveAttribute('href', '/app');
+    expect(screen.getByRole('link', { name: 'See a finished example' })).toHaveAttribute('href', '/example');
     expect(screen.getAllByRole('img', { name: /The workspace in step 5/ })).toHaveLength(2);
     expect(screen.getByRole('link', { name: /Aero/ })).toHaveAttribute('href', '/app?sample=aero');
     expect(screen.getAllByRole('listitem').filter((item) => item.closest('.landing__steps'))).toHaveLength(6);
-    expect(screen.getByRole('heading', { name: 'Ask your AI assistant' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Try your ontology with an AI assistant' })).toBeInTheDocument();
     expect(screen.getByText(/ontology\.omerturkyilmaz\.com\/mcp/)).toBeInTheDocument();
+    expect(screen.getByText(/You do not need to enter an AI API key/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Choose a sample' })).toHaveAttribute('href', '/app');
+    expect(screen.getByRole('link', { name: 'Upload a SQLite file' })).toHaveAttribute('href', '/app');
     for (const name of ['Claude', 'ChatGPT', 'Gemini', 'Mistral Le Chat']) {
       expect(screen.getByText(name)).toBeInTheDocument();
     }

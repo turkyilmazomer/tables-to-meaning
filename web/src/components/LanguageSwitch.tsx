@@ -22,8 +22,3 @@ export function LanguageSwitch() {
     </div>
   );
 }
-
-/** Shown in another language above content that is still English (walkthrough notes, sample questions and texts). */
-export function EnglishContentNote() {
-  return getLocale() === 'en' ? null : <p className="english-note">{t('language.englishContent')}</p>;
-}
