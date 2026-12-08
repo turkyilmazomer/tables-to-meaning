@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { answer, traceOntology } from '../test/queryFixtures';
 import { routeOf } from '../routes';
@@ -26,11 +27,12 @@ describe('Landing page and routes', () => {
   });
 
   it('starts with a sample or your own file, shows the product, the six steps and trying the ontology with an AI assistant', () => {
-    render(<LandingPage />);
+    const onUpload = vi.fn();
+    render(<LandingPage onUpload={onUpload} />);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('From a database to an ontology.');
     expect(screen.getByRole('link', { name: /Explore a sample database/ })).toHaveAttribute('href', '/app?sample=chinook');
-    expect(screen.getByRole('link', { name: 'Work with your own SQLite file' })).toHaveAttribute('href', '/app');
+    expect(screen.getByRole('link', { name: 'Work with your own SQLite file' })).toHaveAttribute('href', '#upload');
     expect(screen.getByRole('link', { name: 'See a finished example' })).toHaveAttribute('href', '/example');
     expect(screen.getAllByRole('img', { name: /The workspace in step 5/ })).toHaveLength(2);
     expect(screen.getByRole('link', { name: /Aero/ })).toHaveAttribute('href', '/app?sample=aero');
@@ -38,13 +40,28 @@ describe('Landing page and routes', () => {
     expect(screen.getByRole('heading', { name: 'Try your ontology with an AI assistant' })).toBeInTheDocument();
     expect(screen.getByText(/ontology\.omerturkyilmaz\.com\/mcp/)).toBeInTheDocument();
     expect(screen.getByText(/You do not need to enter an AI API key/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Choose a sample' })).toHaveAttribute('href', '/app');
-    expect(screen.getByRole('link', { name: 'Upload a SQLite file' })).toHaveAttribute('href', '/app');
+    expect(screen.getByText(/Sample data: Chinook \(MIT/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Aero.*Synthetic data/ })).toHaveAttribute('href', '/app?sample=aero');
     for (const name of ['Claude', 'ChatGPT', 'Gemini', 'Mistral Le Chat']) {
       expect(screen.getByText(name)).toBeInTheDocument();
     }
     expect(screen.getByRole('link', { name: /Setup for each assistant/ })).toHaveAttribute('href', assistantGuideUrl('en'));
     expect(screen.getByText(/Do not upload a database with personal data/)).toBeInTheDocument();
+  });
+
+  it('opens the workspace with the chosen SQLite file, and says when a session has expired', async () => {
+    window.history.replaceState(null, '', '/?expired=1');
+    const onUpload = vi.fn();
+    render(<LandingPage onUpload={onUpload} />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('That session has expired');
+    const upload = screen.getByRole('button', { name: 'Upload a SQLite file' });
+    expect(upload).toBeDisabled();
+    const file = new File(['SQLite format 3'], 'shop.sqlite');
+    await userEvent.upload(screen.getByLabelText('SQLite file'), file);
+    await userEvent.click(upload);
+    expect(onUpload).toHaveBeenCalledWith(file);
+    window.history.replaceState(null, '', '/');
   });
 
   it('shows the read-only example with its prepared answers and no live feed', async () => {
@@ -57,7 +74,7 @@ describe('Landing page and routes', () => {
 
     expect(await screen.findByRole('heading', { name: answer.question })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Example · Chinook');
-    expect(screen.getByRole('link', { name: 'Open the app' })).toHaveAttribute('href', '/app');
+    expect(screen.getByRole('link', { name: 'Open the app' })).toHaveAttribute('href', '/app?sample=chinook');
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/example/chinook');
     expect(eventSource).not.toHaveBeenCalled();
     vi.unstubAllGlobals();

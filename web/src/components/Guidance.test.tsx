@@ -5,7 +5,6 @@ import type { GuidedStep, SessionOverview, StepView } from '../api/guided';
 import { guidedSteps } from '../api/guided';
 import { availableArtifacts, BehindTheScenes, technicalDocsUrl } from './BehindTheScenes';
 import { DetailPanel } from './DetailPanel';
-import { HowItWorks } from './HowItWorks';
 import { StepGuide } from './StepGuide';
 import { StepPanel } from './StepPanel';
 import { Term } from './Term';
@@ -32,16 +31,6 @@ function step(answered: number, total = 2, name: GuidedStep = 'classifyTables'):
 }
 
 describe('Guidance', () => {
-  it('explains the app and both paths on the start screen', () => {
-    render(<HowItWorks />);
-
-    expect(screen.getByRole('heading', { name: 'How it works' })).toBeInTheDocument();
-    expect(screen.getAllByRole('listitem')).toHaveLength(3);
-    expect(screen.getByText('Explore a sample')).toBeInTheDocument();
-    expect(screen.getByText('Build with your own database')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /technical/i })).toHaveAttribute('href', expect.stringMatching(/docs\/how-it-works\.md$/) as string);
-  });
-
   it('says what to do in the step, what comes next and lets the tips be hidden', async () => {
     const onHide = vi.fn();
     render(<StepGuide step={step(0)} overview={overview} onHide={onHide} />);

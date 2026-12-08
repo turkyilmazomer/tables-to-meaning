@@ -831,66 +831,7 @@ textarea:disabled {
   margin-top: 20px;
 }
 
-/* Sample picker */
-.sample-picker {
-  margin: auto;
-  max-width: 720px;
-  width: 100%;
-}
-
-.sample-picker__title {
-  margin: 0 0 6px;
-  font-size: var(--fs-xl);
-  font-weight: 600;
-}
-
-.sample-picker__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: var(--gap);
-}
-
-.sample-card {
-  position: relative;
-  display: grid;
-  gap: 6px;
-  width: 100%;
-  height: 100%;
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color var(--duration) var(--ease);
-}
-
-.sample-card:hover,
-.sample-card:focus-visible {
-  border-color: var(--border-strong);
-}
-
-.sample-card__title {
-  font-size: var(--fs-base);
-  font-weight: 600;
-}
-
-.sample-card__description {
-  font-size: var(--fs-md);
-  line-height: 1.45;
-}
-
-.sample-card__license {
-  font-size: var(--fs-xs);
-  color: var(--muted);
-}
-
-/* Pipeline stages */
+/* Sample picker *//* Pipeline stages */
 .stage-list {
   list-style: none;
   margin: 0;
@@ -1255,12 +1196,6 @@ textarea:disabled {
 .field-list__item--off::before {
   content: '✗';
   color: var(--bad);
-}
-
-.graph-panel__picker {
-  margin: auto;
-  width: 100%;
-  max-width: 720px;
 }
 
 .graph-panel__notice {
@@ -1721,90 +1656,7 @@ textarea:disabled {
   background: color-mix(in srgb, var(--bad) 20%, transparent);
 }
 
-/* Build path: upload card */
-.upload-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  cursor: default;
-  text-align: left;
-}
-
-.upload-card input[type='file'] {
-  font: inherit;
-}
-
-/* ---------- M7.1 guidance ---------- */
-
-.how-it-works {
-  max-width: 980px;
-  margin: 0 auto 20px;
-  padding: 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-}
-
-.how-it-works__title {
-  margin: 0 0 6px;
-  font-size: var(--fs-lg);
-}
-
-.how-it-works__lead {
-  margin: 0 0 12px;
-  color: var(--muted);
-  line-height: 1.45;
-}
-
-.how-it-works__steps {
-  display: grid;
-  gap: 8px;
-  margin: 0 0 14px;
-  padding: 0;
-  list-style: none;
-}
-
-.how-it-works__step {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-  line-height: 1.45;
-}
-
-.how-it-works__number {
-  display: inline-grid;
-  flex: none;
-  width: 22px;
-  height: 22px;
-  place-items: center;
-  border: 1px solid var(--border-strong);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  font-weight: 600;
-}
-
-.how-it-works__paths {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin: 0;
-}
-
-.how-it-works__paths dt {
-  font-weight: 600;
-}
-
-.how-it-works__paths dd {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: var(--fs-md);
-  line-height: 1.4;
-}
-
-.step-guide {
+/* Build path: upload card *//* ---------- M7.1 guidance ---------- */.step-guide {
   position: relative;
   padding: 14px 16px;
   border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
@@ -2201,17 +2053,7 @@ textarea:disabled {
   .chip,
   .button {
     min-height: 44px;
-  }
-
-  .how-it-works__paths {
-    grid-template-columns: 1fr;
-  }
-
-  .sample-picker__list {
-    grid-template-columns: 1fr;
-  }
-
-  .graph-legend {
+  }  .graph-legend {
     position: static;
     flex-wrap: wrap;
     gap: 8px 12px;
@@ -2301,11 +2143,6 @@ textarea:disabled {
   font-size: var(--fs-md);
 }
 
-.how-it-works__technical {
-  margin: 10px 0 0;
-  font-size: var(--fs-md);
-}
-
 /* ---------- M9 calm design: one task at a time, fewer lines, more room ---------- */
 
 /* The help on the right: plain text, no box in a box. */
@@ -2319,45 +2156,7 @@ textarea:disabled {
   font-size: var(--fs-lg);
 }
 
-/* Start screen: the samples first, centred. */
-.sample-picker {
-  max-width: 980px;
-}
-
-.graph-panel__picker {
-  max-width: 980px;
-  margin: 0 auto;
-  display: grid;
-  gap: 28px;
-  align-content: start;
-}
-
-.sample-card--recommended {
-  border-color: var(--accent-line);
-  padding-top: 36px;
-}
-
-.sample-card__ribbon {
-  position: absolute;
-  top: 14px;
-  left: 16px;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--accent);
-  font-size: var(--fs-2xs);
-  font-weight: 600;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-.sample-card__why {
-  font-size: var(--fs-md);
-  line-height: 1.45;
-  font-weight: 500;
-}
-
-@media (min-width: 1101px) {
+/* Start screen: the samples first, centred. */@media (min-width: 1101px) {
   .app-shell {
     grid-template-columns: minmax(280px, 320px) minmax(0, 1fr) minmax(340px, 420px);
   }
@@ -2433,10 +2232,6 @@ textarea:disabled {
   accent-color: var(--accent);
 }
 
-.upload-card input[type='file'] {
-  max-width: 100%;
-}
-
 /* The legend sits under the graph, not over it. */
 
 @media (max-width: 760px) {
@@ -2445,17 +2240,7 @@ textarea:disabled {
   }
 }
 
-/* A file input's own minimum width must not push it out of the card. */
-.upload-card .answer-form__field {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.upload-card input[type='file'] {
-  width: 100%;
-  min-width: 0;
-}
-
-input[type='file']::file-selector-button {
+/* A file input's own minimum width must not push it out of the card. */input[type='file']::file-selector-button {
   min-height: var(--control-sm);
   margin-right: 10px;
   padding: 0 10px;
@@ -4455,7 +4240,7 @@ input[type='file']::file-selector-button:hover {
 
 .landing__samples a {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) auto;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
   padding: 10px 2px;
@@ -4777,9 +4562,87 @@ input[type='file']::file-selector-button:hover {
   fill: var(--on-accent);
 }
 
-
 /* A note that the model's reason is shown as the model wrote it. */
 .suggestion__own-words {
   color: var(--muted);
   font-size: var(--fs-xs);
+}
+
+/* The English question a ready-made answer was prepared with, behind a disclosure in other languages. */
+.trace__original {
+  font-size: var(--fs-xs);
+}
+
+.trace__original summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.trace__original .trace__question {
+  margin: 6px 0 0;
+  font-size: var(--fs-sm);
+}
+
+/* The start page: an expired session notice, the upload form and the sample licences. */
+.landing__notice {
+  margin: 0 0 24px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--inferred) 30%, var(--border));
+  border-left: 2px solid var(--inferred);
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+  color: var(--warn-text);
+  font-size: var(--fs-sm);
+}
+
+.landing__upload {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.landing__file {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.landing__file input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+}
+
+.landing__path .landing__licenses {
+  margin: 0;
+  color: var(--faint);
+  font-size: var(--fs-2xs);
+  line-height: 1.5;
+}
+
+.landing__samples strong {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+.landing__samples .badge {
+  margin-left: 0;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.landing__section,
+#upload {
+  scroll-margin-top: 64px;
 }

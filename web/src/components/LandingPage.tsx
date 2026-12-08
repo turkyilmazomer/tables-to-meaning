@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode, type SyntheticEvent } from 'react';
 import { guidedSteps } from '../api/guided';
 import { t, type MessageKey } from '../i18n';
 import { assistantGuideUrl } from './AssistantPanel';
@@ -10,10 +10,10 @@ import { ThemeSwitch } from './ThemeSwitch';
 const repositoryUrl = 'https://github.com/turkyilmazomer/tables-to-meaning';
 
 /** The bundled samples, each opened straight from here. */
-const samples: readonly { id: string; name: string; note: MessageKey }[] = [
+const samples: readonly { id: string; name: string; note: MessageKey; synthetic?: boolean }[] = [
   { id: 'chinook', name: 'Chinook', note: 'landing.sample.chinook' },
   { id: 'northwind', name: 'Northwind', note: 'landing.sample.northwind' },
-  { id: 'aero', name: 'Aero', note: 'landing.sample.aero' },
+  { id: 'aero', name: 'Aero', note: 'landing.sample.aero', synthetic: true },
 ];
 
 /** What working with your own database involves. */
@@ -25,10 +25,39 @@ const assistants: readonly string[] = ['Claude', 'ChatGPT', 'Gemini', 'Mistral L
 /** Two digits, as the section and step numbers are set. */
 const twoDigits = (value: number) => String(value).padStart(2, '0');
 
-/** One section of the page: a numbered label in the left column, the content on the right. */
-function Section({ number, label, title, id, children }: { number: number; label: MessageKey; title: MessageKey; id: string; children: ReactNode }) {
+/** The file types the upload accepts. */
+const sqliteTypes = '.sqlite,.sqlite3,.db,application/vnd.sqlite3,application/x-sqlite3';
+
+/** Your own database: pick a SQLite file and open the workspace with it. */
+function UploadForm({ onUpload }: { onUpload: (file: File) => void }) {
+  const [file, setFile] = useState<File | null>(null);
+  const submit = (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (file) onUpload(file);
+  };
   return (
-    <section className="landing__section" aria-labelledby={id}>
+    <form className="landing__upload" onSubmit={submit}>
+      <label className="landing__file">
+        <span>{t('upload.choose')}</span>
+        <input
+          type="file"
+          accept={sqliteTypes}
+          onChange={(event) => {
+            setFile(event.target.files?.[0] ?? null);
+          }}
+        />
+      </label>
+      <button type="submit" className="button" disabled={file === null}>
+        {t('landing.build.cta')}
+      </button>
+    </form>
+  );
+}
+
+/** One section of the page: a numbered label in the left column, the content on the right. */
+function Section({ number, label, title, id, anchor, children }: { number: number; label: MessageKey; title: MessageKey; id: string; anchor?: string; children: ReactNode }) {
+  return (
+    <section id={anchor} className="landing__section" aria-labelledby={id}>
       <p className="landing__section-label">
         <span className="landing__section-number">{twoDigits(number)}</span>
         {t(label)}
@@ -47,7 +76,8 @@ function Section({ number, label, title, id, children }: { number: number; label
  * The start page: what the app does, a picture of it, the two ways to start, the six steps, and trying the ontology
  * with an AI assistant over MCP as one part of the experience. Plain statements, no slogans.
  */
-export function LandingPage() {
+export function LandingPage({ onUpload }: { onUpload: (file: File) => void }) {
+  const expired = new URLSearchParams(window.location.search).has('expired');
   return (
     <div className="landing">
       <header className="landing__header">
@@ -58,13 +88,18 @@ export function LandingPage() {
         <div className="landing__actions">
           <LanguageSwitch />
           <ThemeSwitch />
-          <a className="button button--primary button--small" href="/app">
+          <a className="button button--primary button--small" href="#start">
             {t('landing.openApp')}
           </a>
         </div>
       </header>
       <main className="landing__main">
         <section className="landing__hero">
+          {expired && (
+            <p role="alert" className="landing__notice">
+              {t('session.expired')}
+            </p>
+          )}
           <h1 className="landing__title">{t('landing.title')}</h1>
           <p className="landing__lead">{t('landing.lead')}</p>
           <div className="landing__cta">
@@ -72,7 +107,7 @@ export function LandingPage() {
               {t('landing.startSample')}
               <Icon name="arrow" size={15} />
             </a>
-            <a className="button" href="/app">
+            <a className="button" href="#upload">
               {t('landing.try')}
             </a>
             <a className="landing__link" href="/example">
@@ -89,7 +124,7 @@ export function LandingPage() {
             {t('landing.shotCaption')}
           </figcaption>
         </figure>
-        <Section number={1} label="landing.section.start" title="landing.pathsTitle" id="landing-paths-title">
+        <Section number={1} label="landing.section.start" title="landing.pathsTitle" id="landing-paths-title" anchor="start">
           <div className="landing__paths">
             <div className="landing__path">
               <h3>{t('landing.explore.title')}</h3>
@@ -98,18 +133,19 @@ export function LandingPage() {
                 {samples.map((sample) => (
                   <li key={sample.id}>
                     <a href={`/app?sample=${sample.id}`}>
-                      <strong>{sample.name}</strong>
+                      <strong>
+                        {sample.name}
+                        {sample.synthetic && <span className="badge badge--muted">{t('samples.synthetic')}</span>}
+                      </strong>
                       <span>{t(sample.note)}</span>
                       <Icon name="chevron" size={14} />
                     </a>
                   </li>
                 ))}
               </ul>
-              <a className="button" href="/app">
-                {t('landing.explore.cta')}
-              </a>
+              <p className="landing__licenses">{t('landing.licenses')}</p>
             </div>
-            <div className="landing__path">
+            <div className="landing__path" id="upload">
               <h3>{t('landing.build.title')}</h3>
               <p>{t('landing.build.text')}</p>
               <ul className="landing__rows landing__facts">
@@ -117,9 +153,7 @@ export function LandingPage() {
                   <li key={fact}>{t(fact)}</li>
                 ))}
               </ul>
-              <a className="button" href="/app">
-                {t('landing.build.cta')}
-              </a>
+              <UploadForm onUpload={onUpload} />
             </div>
           </div>
         </Section>

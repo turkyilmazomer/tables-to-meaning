@@ -1,4 +1,4 @@
-import { StrictMode, useSyncExternalStore } from 'react';
+import { StrictMode, useEffect, useReducer, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { LandingPage } from './components/LandingPage';
@@ -8,19 +8,37 @@ import './App.css';
 import { getLocale, subscribeLocale } from './i18n';
 import { initTheme } from './state/theme';
 
-/** Re-renders the app when the UI language changes (state is kept: only the texts change). */
+/**
+ * Picks the page for the address and re-renders when the UI language changes (state is kept: only the texts change).
+ * A file chosen on the start page opens the workspace in place, so the file itself can be handed over.
+ */
 function Root() {
   useSyncExternalStore(subscribeLocale, getLocale);
+  const [upload, setUpload] = useState<File | null>(null);
+  const [, rerender] = useReducer((count: number) => count + 1, 0);
+  useEffect(() => {
+    window.addEventListener('popstate', rerender);
+    return () => {
+      window.removeEventListener('popstate', rerender);
+    };
+  }, []);
   const route = routeOf(window.location.pathname, window.location.hash);
   switch (route.page) {
     case 'landing':
-      return <LandingPage />;
+      return (
+        <LandingPage
+          onUpload={(file) => {
+            window.history.pushState(null, '', '/app');
+            setUpload(file);
+          }}
+        />
+      );
     case 'example':
       return <WatchView exampleId={exampleSample} />;
     case 'watch':
       return <WatchView watchId={route.watchId} />;
     default:
-      return <App />;
+      return <App initialUpload={upload} />;
   }
 }
 

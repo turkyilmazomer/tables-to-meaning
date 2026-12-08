@@ -1,11 +1,10 @@
 import { lazy, Suspense, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { InstanceGraph } from '../api/knowledgeGraph';
-import type { Ontology, Sample } from '../api/types';
+import type { Ontology } from '../api/types';
 import { t } from '../i18n';
 import { GraphOutline } from './GraphOutline';
 import { GraphToolbar, type GraphMode } from './GraphToolbar';
 import type { EdgeKind, GraphControls } from './OntologyGraph';
-import { SamplePicker } from './SamplePicker';
 
 // Cytoscape + ELK are large; load them only when a graph is shown.
 const OntologyGraph = lazy(async () => ({ default: (await import('./OntologyGraph')).OntologyGraph }));
@@ -14,19 +13,14 @@ const InstanceGraphView = lazy(async () => ({ default: (await import('./Instance
 export type GraphView = 'concepts' | 'instances';
 
 interface GraphPanelProps {
-  samples: Sample[] | null;
   samplesError: string | null;
   sessionActive: boolean;
   ontology: Ontology | null;
   error: string | null;
-  expired: boolean;
   selectedClassId: string | null;
   highlightedEdgeIds: string[];
   /** Classes to highlight (the path of a query trace). */
   highlightedNodeIds?: string[];
-  onSelectSample: (sample: Sample) => void;
-  /** The Build path: upload a database of your own. */
-  onUpload?: (file: File) => void;
   onSelectClass: (classId: string | null) => void;
   /** The knowledge graph is built, so individuals can be shown. */
   instancesAvailable?: boolean;
@@ -157,7 +151,7 @@ function InstancesContent({ ontology, instances, selectedClassId, onSelectClass,
 
 /** Center panel: sample picker before a session, then the ontology graph. */
 export function GraphPanel(props: GraphPanelProps) {
-  const { samples, samplesError, sessionActive, ontology, error, expired, selectedClassId, highlightedEdgeIds, highlightedNodeIds, onSelectSample, onUpload, onSelectClass } = props;
+  const { samplesError, sessionActive, ontology, error, selectedClassId, highlightedEdgeIds, highlightedNodeIds, onSelectClass } = props;
   const { instancesAvailable = false, view = 'concepts', onViewChange, instances = null, onSelectInference, hint = null, whyTripleIds = [] } = props;
   const showInstances = instancesAvailable && view === 'instances';
   const [mode, setMode] = useState<GraphMode>('graph');
@@ -179,13 +173,9 @@ export function GraphPanel(props: GraphPanelProps) {
   const content = () => {
     if (!sessionActive) {
       return (
-        <div className="graph-panel__picker">
-          {expired && (
-            <p role="alert" className="graph-panel__notice">
-              {t('session.expired')}
-            </p>
-          )}
-          <SamplePicker samples={samples} error={samplesError} onSelect={onSelectSample} onUpload={onUpload} />
+        <div className="empty-state">
+          {samplesError ? <p role="alert">{samplesError}</p> : <p>{t('session.opening')}</p>}
+          <a href="/">{t('session.backToStart')}</a>
         </div>
       );
     }

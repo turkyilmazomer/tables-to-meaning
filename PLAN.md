@@ -307,6 +307,9 @@ Davranış, API, MCP ve ontoloji mantığı aynı; yeni paket ve font dosyası y
 - **Örnek içerikleri Türkçe:** rehber notları, adım girişleri, hazır sorular, Boz ve gör senaryoları ve örnek açıklamaları Türkçe arayüzde Türkçe (`web/src/i18n/samples.tr.json`, İngilizce metne göre anahtarlı; örnek dosyaları tek kaynak, bir test her metnin karşılığını denetler). API değişmedi. Modelin kendi metinleri (AI gerekçeleri, modele giden soru) İngilizce kalır ve öyle olduğu belirtilir.
 - **Tanıtım sayfası:** "Bir veritabanından ontolojiye." başlığı, numaralı editoryal bölümler (başlangıç, süreç, AI ile), eşit ağırlıkta iki başlangıç yolu, MCP deneyimin bir parçası olarak; ürün ve README görüntüleri yeniden üretildi.
 
+- **Tek başlangıç noktası:** `/app`'in kendi başlangıç ekranı (örnek seçici, yükleme kartı, "Nasıl çalışır") kaldırıldı; `/app` yalnızca bir oturumla açılır (adresteki oturum, `?sample=` ya da başlangıç sayfasında seçilen dosya), yoksa başlangıç sayfasına döner. Dosya yükleme ve örnek lisansları başlangıç sayfasında; süresi dolan oturum `/?expired=1` ile orada bildirilir; "Örneği değiştir" başlangıç sayfasına götürür.
+- **Hazır cevapta soru:** Türkçe arayüzde soru Türkçe gösterilir; hazır cevabın üretildiği İngilizce metin (kavram işaretleriyle) açılır bir ayrıntıda kalır.
+
 ### Hesaplar ve MCP OAuth (taslak, main'de değil)
 E-posta bağlantısıyla hesap, hesapta 3 ontoloji × 20 MB, Resend bildirimi (A) ve MCP için OAuth (B) çalışması `wip/accounts` dalında yedekli; main'e alınmadı. Kararlar: volume (root olarak başla, setpriv ile yetki düşür), DNS proxy kapalı, günlük 90 e-posta, OpenIddict 7.10.1 + EF Core Sqlite 10.0.15 (B için onaylı), redirect URI'de yalnızca birebir eşleşme, yönetici sayfası yok.
 

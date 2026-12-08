@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { checkMetric, submitDecision, type MetricFacts } from './api/guided';
 import type { BreakRequest, DecisionChange } from './api/query';
-import type { Sample } from './api/types';
 import { BrandMark } from './components/BrandMark';
 import { AiPanel } from './components/AiPanel';
 import { AnswerCard, useStages } from './components/AnswerCard';
@@ -45,7 +44,16 @@ import { AutoModeCard } from './components/AutoModeCard';
 import { narrowLayoutQuery, useMediaQuery } from './state/useMediaQuery';
 import { LanguageSwitch } from './components/LanguageSwitch';
 
-export function App() {
+/** Where the app sends a visitor who has no session: the start page, which offers the samples and the upload. */
+export const startPage = '/';
+
+interface AppProps {
+  /** A database chosen on the start page: uploaded as soon as the workspace opens. */
+  initialUpload?: File | null;
+}
+
+/** The workspace. It always has a session: one from the address, a sample from ?sample=, or a file from the start page. */
+export function App({ initialUpload = null }: AppProps = {}) {
   const { samples, error: samplesError } = useSamples();
   const { state, start, startUpload, resume, reset, refreshOntology } = useSession();
   const guided = useGuided(state.sessionId, state.ontology !== null, refreshOntology);
@@ -98,42 +106,40 @@ export function App() {
   }, [state.ontology, state.schema]);
 
   useEffect(() => {
-    if (resumed.current || samples === null) return;
-    resumed.current = true;
+    if (resumed.current) return;
     const sessionId = sessionIdFromHash(window.location.hash);
+    // A file from the start page, unless the address already holds the session it started (back, then forward).
+    if (!sessionId && initialUpload) {
+      resumed.current = true;
+      startUpload(initialUpload);
+      return;
+    }
+    if (samples === null && samplesError === null) return;
+    resumed.current = true;
     if (sessionId) {
-      resume(sessionId, (sampleId) => samples.find((sample) => sample.id === sampleId));
+      resume(sessionId, (sampleId) => samples?.find((sample) => sample.id === sampleId));
       return;
     }
     // The start page links to /app?sample=chinook: open that sample at once, then drop the parameter.
     const requested = new URLSearchParams(window.location.search).get('sample');
-    const sample = samples.find((candidate) => candidate.id === requested);
+    const sample = samples?.find((candidate) => candidate.id === requested);
     if (sample) {
       window.history.replaceState(null, '', window.location.pathname);
       start(sample);
+      return;
     }
-  }, [samples, resume, start]);
+    if (samplesError === null) window.location.replace(startPage);
+  }, [initialUpload, samples, samplesError, resume, start, startUpload]);
 
-  const selectSample = (sample: Sample) => {
-    setSelectedClassId(null);
-    setTool(null);
-    setWhyTripleId(null);
-    setGraphView('concepts');
-    start(sample);
-  };
-  const uploadDatabase = (file: File) => {
-    setSelectedClassId(null);
-    setTool(null);
-    setWhyTripleId(null);
-    setGraphView('concepts');
-    startUpload(file);
-  };
+  // A session that expired while away: back to the start page, which says so.
+  useEffect(() => {
+    if (state.expired && state.sample === null) window.location.replace(`${startPage}?expired=1`);
+  }, [state.expired, state.sample]);
+
+  /** Ends the session here and goes back to the start page to pick another sample or upload a file. */
   const changeSample = () => {
-    setSelectedClassId(null);
-    setTool(null);
-    setWhyTripleId(null);
-    setGraphView('concepts');
     reset();
+    window.location.assign(startPage);
   };
 
   const step = guided.step;
@@ -530,17 +536,13 @@ export function App() {
       </header>
       <PipelinePanel pipeline={state.pipeline} connectionLost={state.connectionLost} guided={guidedPanel} />
       <GraphPanel
-        samples={samples}
         samplesError={samplesError}
         sessionActive={state.sample !== null}
         ontology={state.ontology}
         error={state.error}
-        expired={state.expired}
         selectedClassId={itemClassId ?? selectedClassId}
         highlightedEdgeIds={highlightedEdgeIds}
         highlightedNodeIds={traceHighlights?.nodeIds}
-        onSelectSample={selectSample}
-        onUpload={uploadDatabase}
         onSelectClass={selectClass}
         instancesAvailable={instancesAvailable}
         view={graphView}

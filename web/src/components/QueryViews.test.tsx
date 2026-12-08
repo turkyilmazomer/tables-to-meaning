@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { setLocale } from '../i18n';
 import { answer, breakView, questionsView, trace, traceOntology, view } from '../test/queryFixtures';
 import { AnswerCard } from './AnswerCard';
 import { BreakItPanel } from './BreakItPanel';
@@ -9,6 +10,10 @@ import { ImpactList } from './ImpactList';
 import { QueryBar } from './QueryBar';
 import { QueryPanel } from './QueryPanel';
 import { contribution, Outcome, TraceStages } from './QueryTraceView';
+
+afterEach(() => {
+  setLocale('en');
+});
 
 describe('QueryPanel', () => {
   it('asks ready-made questions without a key, points to the bar for your own and continues', async () => {
@@ -132,6 +137,19 @@ describe('AnswerCard', () => {
     expect(screen.getByText('(2 equally short paths)')).toBeInTheDocument();
     expect(screen.getByText('Track · Employee: not connected')).toBeInTheDocument();
     expect(screen.getByText(/Only the first 1 rows are shown/)).toBeInTheDocument();
+  });
+
+  it('shows a ready-made question in Turkish and keeps the English text the model received behind a disclosure', () => {
+    setLocale('tr');
+    const question = 'What was the total revenue in 2013?';
+    const links = [{ text: 'revenue', elementId: 'metric.revenue', kind: 'metric' as const, label: 'Revenue' }];
+    const { container } = render(<TraceStages view={view({ freshness: 'live', verdict: null }, { question, links })} ontology={traceOntology} stage={1} />);
+
+    expect(screen.getByText("2013'teki toplam gelir neydi?")).toHaveAttribute('lang', 'tr');
+    const original = container.querySelector('details.trace__original');
+    expect(original).not.toBeNull();
+    expect(original).toHaveTextContent('Hazır cevap İngilizce soruyla hazırlandı');
+    expect(original?.querySelector('mark')).toHaveTextContent('revenue');
   });
 
   it('shows the path the query used, or every alternative when its tables do not tell', () => {

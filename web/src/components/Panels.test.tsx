@@ -32,21 +32,21 @@ const schema: Schema = {
   foreignKeys: [],
 };
 const graphProps = {
-  samples: [],
   samplesError: null,
   error: null,
-  expired: false,
   selectedClassId: null,
   highlightedEdgeIds: [],
-  onSelectSample: vi.fn(),
   onSelectClass: vi.fn(),
 };
 
 describe('GraphPanel', () => {
-  it('shows the sample picker before a session starts', () => {
-    render(<GraphPanel {...graphProps} sessionActive={false} ontology={null} />);
+  it('opens the workspace with a session, and links back to the start page when none can be opened', () => {
+    const { rerender } = render(<GraphPanel {...graphProps} sessionActive={false} ontology={null} />);
+    expect(screen.getByText('Opening the workspace…')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to the start page' })).toHaveAttribute('href', '/');
 
-    expect(screen.getByRole('heading', { name: 'Explore a sample database' })).toBeInTheDocument();
+    rerender(<GraphPanel {...graphProps} samplesError="Network down" sessionActive={false} ontology={null} />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Network down');
   });
 
   it('shows progress while the ontology is being built, then the graph', async () => {
@@ -58,12 +58,6 @@ describe('GraphPanel', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'graph with 1 classes' }));
 
     expect(onSelectClass).toHaveBeenCalledWith('Artist');
-  });
-
-  it('tells the user when a resumed session has expired', () => {
-    render(<GraphPanel {...graphProps} sessionActive={false} ontology={null} expired />);
-
-    expect(screen.getByRole('alert')).toHaveTextContent('That session has expired');
   });
 
   it('shows errors', () => {

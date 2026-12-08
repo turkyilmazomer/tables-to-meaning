@@ -74,7 +74,7 @@ export function WatchView({ watchId, exampleId }: WatchViewProps) {
             <p className="app-tagline">{t(watchId ? 'watch.tagline' : 'example.tagline')}</p>
           </div>
           <div className="app-header__actions">
-            <a className="button button--ghost" href="/app">
+            <a className="button button--ghost" href={watchId ? '/' : `/app?sample=${exampleId ?? 'chinook'}`}>
               {t('watch.openApp')}
             </a>
             <LanguageSwitch />
