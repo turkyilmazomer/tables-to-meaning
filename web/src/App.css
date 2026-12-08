@@ -2171,19 +2171,6 @@ input[type='file']::file-selector-button:hover {
   line-height: 1.45;
 }
 
-.assistant-panel__steps {
-  margin: 0;
-  padding-left: 20px;
-  display: grid;
-  gap: 10px;
-  font-size: var(--fs-md);
-}
-
-.assistant-panel__steps li {
-  display: grid;
-  gap: 6px;
-}
-
 .assistant-panel__steps li > .button {
   justify-self: start;
 }
@@ -2255,25 +2242,55 @@ input[type='file']::file-selector-button:hover {
   margin: 8px 0;
 }
 
-/* The watch page: questions, graph and trace side by side. */
+/* The example and watch pages: the workspace's frame (full-width header, flush columns, hairlines) without the steps. */
 .watch-shell {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  gap: var(--gap);
-  height: 100vh;
-  padding: 0 var(--gap) var(--gap);
+  height: 100dvh;
+  background: var(--bg);
+}
+
+.watch-shell > .app-header {
+  grid-area: auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'brand actions';
+  padding: 8px 12px 8px 16px;
+}
+
+.watch-shell .app-header__brand .app-tagline {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
 }
 
 .watch-shell__body {
   display: grid;
-  grid-template-columns: minmax(240px, 320px) 1fr minmax(320px, 420px);
-  gap: var(--gap);
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr) minmax(340px, 440px);
   min-height: 0;
+}
+
+.watch-shell .panel {
+  grid-area: auto;
+}
+
+.watch-shell__list {
+  border-right: 1px solid var(--border);
+}
+
+.watch-shell__list .step-panel__title {
+  margin: 0 0 8px;
 }
 
 .watch-shell__graph {
   display: flex;
   flex-direction: column;
+}
+
+.watch-shell__detail {
+  padding: 20px;
+  border-left: 1px solid var(--border);
 }
 
 .watch-shell__error {
@@ -2288,19 +2305,50 @@ input[type='file']::file-selector-button:hover {
   }
 
   .watch-shell__body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .watch-shell__graph {
-    min-height: 420px;
+  .watch-shell__list,
+  .watch-shell__detail {
+    border: 0;
+  }
+
+  .watch-shell .watch-shell__graph {
+    min-height: 380px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
   }
 }
 
-/* The watch page reuses the app's header and graph panel without the app's named grid areas. */
-.watch-shell > .app-header,
-.watch-shell .panel--graph,
-.watch-shell .panel {
-  grid-area: auto;
+@media (max-width: 760px) {
+  /* Phones: the title and its line, then the actions on a row of their own. */
+  .watch-shell > .app-header {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'brand'
+      'actions';
+    gap: 10px;
+    padding: 12px 16px;
+  }
+
+  .watch-shell .app-header .app-title {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  .watch-shell .app-header__actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .watch-shell .app-header__actions .button {
+    flex: 1 1 100%;
+    border-color: var(--border-strong);
+  }
+
+  .watch-shell__detail {
+    padding: 16px;
+  }
 }
 
 .agent-connect__actions a.button {
@@ -4163,34 +4211,21 @@ input[type='file']::file-selector-button:hover {
 /* Trying it with an AI assistant: one part of the experience, set as plainly as the rest. */
 .landing__assistant {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: 40px;
+  gap: 12px;
+  max-width: 760px;
+  margin-top: 24px;
 }
 
-.landing__flow {
-  display: grid;
-  gap: 10px;
-  margin: 20px 0 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: flow;
-  font-size: var(--fs-md);
-  line-height: 1.55;
-  overflow-wrap: anywhere;
+.landing__subtitle {
+  margin: 16px 0 0;
+  font-size: var(--fs-lg);
+  font-weight: 600;
 }
 
-.landing__flow li {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  counter-increment: flow;
-}
-
-.landing__flow li::before {
-  content: counter(flow);
+.landing__label {
+  margin: 8px 0 0;
   color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  line-height: 1.9;
+  font-size: var(--fs-sm);
 }
 
 .landing__assistants {
@@ -4263,10 +4298,6 @@ input[type='file']::file-selector-button:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .landing__assistant {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-  }
 }
 
 @media (max-width: 760px) {
@@ -4507,4 +4538,209 @@ input[type='file']::file-selector-button:hover {
   display: inline-block;
   margin-top: 4px;
   font-size: var(--fs-xs);
+}
+
+/* ---------- Connecting an AI assistant: a tab per assistant, numbered steps, values to copy ---------- */
+
+.connect {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.connect-tabs {
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: none;
+}
+
+.connect-tab {
+  position: relative;
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--duration) var(--ease);
+}
+
+.connect-tab:hover {
+  color: var(--text);
+}
+
+.connect-tab--active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.connect-tab--active::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  bottom: -1px;
+  left: 12px;
+  height: 2px;
+  background: var(--accent);
+}
+
+.connect-panel {
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px 20px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.connect-plans {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.connect-steps {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: connect-step;
+}
+
+.connect-steps > li {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding-left: 34px;
+  counter-increment: connect-step;
+}
+
+.connect-steps > li::before {
+  content: counter(connect-step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--accent-line);
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.connect-copy {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+
+.connect-copy__value {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.connect-copy--block {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.connect-copy--block .connect-copy__value {
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+.connect-copy--block .connect-copy__button {
+  align-self: flex-start;
+}
+
+.connect-copy__button {
+  flex: none;
+}
+
+.connect-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.connect-label {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.connect-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  font-size: var(--fs-xs);
+}
+
+.connect-others {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.connect-others li {
+  display: grid;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.connect-others span {
+  color: var(--muted);
+}
+
+/* Inside the app's panel the steps are already in a card: the tabs sit flush. */
+.assistant-panel .connect-panel {
+  padding: 14px 14px 16px;
+}
+
+.assistant-panel__steps > li > span:first-child {
+  font-weight: 500;
+}
+
+@media (max-width: 760px) {
+  .connect-panel {
+    padding: 14px 14px 16px;
+  }
+
+  .connect-steps > li {
+    padding-left: 30px;
+  }
+
+  .connect-tab {
+    padding: 0 12px;
+  }
 }

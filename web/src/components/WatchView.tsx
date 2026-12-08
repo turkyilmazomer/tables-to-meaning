@@ -67,9 +67,15 @@ export function WatchView({ watchId, exampleId }: WatchViewProps) {
         <div className="app-header__top">
           <div className="app-header__brand">
             <h1 className="app-title">
-              <BrandMark />
-              {t(watchId ? 'watch.title' : 'example.title')}
-              {data && <span className="app-title__sample"> · {data.title}</span>}
+              <a className="app-title__home" href="/" title={t('session.backToStart')}>
+                <BrandMark />
+                {t('app.title')}
+              </a>
+              <span className="app-title__sample">
+                {' · '}
+                {t(watchId ? 'watch.title' : 'example.title')}
+                {data && ` · ${data.title}`}
+              </span>
             </h1>
             <p className="app-tagline">{t(watchId ? 'watch.tagline' : 'example.tagline')}</p>
           </div>
@@ -110,7 +116,9 @@ export function WatchView({ watchId, exampleId }: WatchViewProps) {
                       <span className={`item-marker item-marker--${answer.ontology.trace.outcome === 'answered' ? 'matched' : 'differs'}`} aria-hidden="true" />
                       <span className="item-list__text">
                         <span className="item-list__name">{sampleText(answer.question)}</span>
-                        <span className="item-list__caption">{t('watch.attempts', { count: answer.ontology.trace.attempts.length })}</span>
+                        {answer.ontology.trace.attempts.length > 1 && (
+                          <span className="item-list__caption">{t('watch.attempts', { count: answer.ontology.trace.attempts.length })}</span>
+                        )}
                       </span>
                     </button>
                   </li>

@@ -68,8 +68,9 @@ describe('Ask your AI assistant', () => {
 
     expect(screen.getByRole('heading', { name: 'Ask your AI assistant' })).toBeInTheDocument();
     expect(screen.getByText(mcpEndpoint())).toBeInTheDocument();
-    expect(screen.getByText(/Settings → Connectors → Add custom connector/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Setup for each assistant' })).toHaveAttribute('href', assistantGuideUrl('en'));
+    expect(screen.getByRole('tab', { name: 'Claude', selected: true })).toBeInTheDocument();
+    expect(screen.getByText(/Choose Add custom connector/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Official setup guide/ })).toHaveAttribute('href', expect.stringContaining('support.claude.com') as string);
     await userEvent.click(screen.getByRole('button', { name: 'Create a connection code' }));
 
     const message = await screen.findByRole('textbox', { name: 'Message for your assistant' });
@@ -128,7 +129,7 @@ describe('Ask your AI assistant', () => {
       FakeEventSource.last?.emit('answer', agentAnswer('a1', 'Which genre sells most?', 2));
     });
 
-    expect(await screen.findByText('2 attempt(s)')).toBeInTheDocument();
+    expect(await screen.findByText('2 SQL attempts (repaired)')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Which genre sells most\?/ })).toHaveLength(1);
     expect(screen.getByText(/Written by your own AI assistant through the MCP tools/)).toBeInTheDocument();
   });
@@ -154,13 +155,23 @@ describe('Ask your AI assistant', () => {
     expect(claudeCodeCommand(endpoint)).toBe(`claude mcp add --transport http tables-to-meaning ${endpoint}`);
   });
 
-  it('offers the install links in the assistant panel', () => {
+  it('has a tab per assistant, with one-click installs and the configuration for the editors', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => json({ active: false }));
     render(<AssistantPanel sessionId="s1" />);
+
+    await userEvent.click(screen.getByRole('tab', { name: 'ChatGPT' }));
+    expect(screen.getByText(/turn on developer mode/)).toBeInTheDocument();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(screen.getByRole('tab', { name: 'Code editors', selected: true })).toHaveFocus();
 
     expect(screen.getByRole('link', { name: 'Install in VS Code' })).toHaveAttribute('href', vscodeInstallUrl(mcpEndpoint()));
     expect(screen.getByRole('link', { name: 'Install in Cursor' })).toHaveAttribute('href', cursorInstallUrl(mcpEndpoint()));
     expect(screen.getByText(claudeCodeCommand(mcpEndpoint()))).toBeInTheDocument();
+    expect(screen.getByText(/"mcpServers"/)).toHaveTextContent(mcpEndpoint());
+    await userEvent.click(screen.getByRole('tab', { name: 'Others' }));
+    for (const name of ['Gemini', 'Mistral Le Chat', 'Microsoft Copilot Studio']) {
+      expect(screen.getByText(name)).toBeInTheDocument();
+    }
   });
 
   it('reads watch addresses and merges answers by id', () => {

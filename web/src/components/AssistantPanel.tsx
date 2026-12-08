@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { claudeCodeCommand, createAgentCode, cursorInstallUrl, fetchAgentCode, mcpEndpoint, revokeAgentCode, vscodeInstallUrl } from '../api/agent';
+import { createAgentCode, fetchAgentCode, revokeAgentCode } from '../api/agent';
 import { getLocale, t } from '../i18n';
+import { AssistantConnect } from './AssistantConnect';
 import { Icon } from './Icon';
 
 const repositoryUrl = 'https://github.com/turkyilmazomer/tables-to-meaning';
@@ -19,11 +20,11 @@ interface AssistantPanelProps {
   sessionId: string;
 }
 
-type Copied = 'address' | 'message' | 'command' | null;
+type Copied = 'message' | null;
 
 /**
- * "Ask your AI assistant", once step 3 is completed: the MCP address with one line on adding it, a connection code made
- * with one click and a ready message to paste into any assistant. The code lives only in this component's memory, ends
+ * "Ask your AI assistant", once step 3 is completed: how to add the app to each assistant, a connection code made with
+ * one click and a ready message to paste into any assistant. The code lives only in this component's memory, ends
  * with the session (24 hours) and can be revoked.
  */
 export function AssistantPanel({ sessionId }: AssistantPanelProps) {
@@ -32,7 +33,6 @@ export function AssistantPanel({ sessionId }: AssistantPanelProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<Copied>(null);
-  const endpoint = mcpEndpoint();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -80,21 +80,10 @@ export function AssistantPanel({ sessionId }: AssistantPanelProps) {
         {t('agent.title')}
       </h3>
       <p className="assistant-panel__lead">{t('agent.lead')}</p>
-      <ol className="assistant-panel__steps">
+      <ol className="connect-steps assistant-panel__steps">
         <li>
-          <span>{t('agent.step.address')}</span>
-          <span className="agent-connect__row">
-            <code className="agent-connect__value">{endpoint}</code>
-            <button type="button" className="button button--small" onClick={() => { copy(endpoint, 'address'); }}>
-              {copied === 'address' ? t('agent.copied') : t('agent.copy')}
-            </button>
-          </span>
-          <span className="assistant-panel__hint">
-            {t('agent.claudeAi')}{' '}
-            <a href={assistantGuideUrl()} target="_blank" rel="noopener noreferrer">
-              {t('agent.guide')}
-            </a>
-          </span>
+          <span>{t('agent.step.add')}</span>
+          <AssistantConnect idPrefix="app-connect" />
         </li>
         <li>
           <span>{t('agent.step.code')}</span>
@@ -148,23 +137,6 @@ export function AssistantPanel({ sessionId }: AssistantPanelProps) {
           {error}
         </p>
       )}
-      <details className="assistant-panel__editors">
-        <summary>{t('agent.install')}</summary>
-        <div className="agent-connect__actions">
-          <a className="button button--small" href={vscodeInstallUrl(endpoint)}>
-            {t('agent.installVsCode')}
-          </a>
-          <a className="button button--small" href={cursorInstallUrl(endpoint)}>
-            {t('agent.installCursor')}
-          </a>
-        </div>
-        <span className="agent-connect__row">
-          <code className="agent-connect__value">{claudeCodeCommand(endpoint)}</code>
-          <button type="button" className="button button--small" onClick={() => { copy(claudeCodeCommand(endpoint), 'command'); }}>
-            {copied === 'command' ? t('agent.copied') : t('agent.copy')}
-          </button>
-        </span>
-      </details>
     </section>
   );
 }

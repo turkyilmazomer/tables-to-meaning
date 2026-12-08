@@ -35,6 +35,7 @@ import { useInstances, useWhy } from './state/useInferences';
 import { useKnowledgeGraph } from './state/useKnowledgeGraph';
 import { useLlm } from './state/useLlm';
 import { useQueries } from './state/useQueries';
+import { useDismiss } from './state/useDismiss';
 import { useSamples } from './state/useSamples';
 import { sessionIdFromHash, useSession } from './state/useSession';
 import { setTipsHidden, tipsHidden } from './guided/guide';
@@ -73,6 +74,14 @@ export function App({ initialUpload = null }: AppProps = {}) {
   // The details panel widened for a side-by-side comparison (answers and Break it).
   const [wideDetail, setWideDetail] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
+  // The phone header menu closes on a tap outside it and on Escape (focus goes back to its button).
+  const menuParts = useMemo(() => [menuToggleRef, menuRef], []);
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false);
+  }, []);
+  useDismiss(menuOpen, menuParts, closeMenu);
   const [hideTips, setHideTips] = useState(() => tipsHidden());
   const narrow = useMediaQuery(narrowLayoutQuery);
   const [mobileView, setMobileView] = useState<MobileView>('steps');
@@ -471,6 +480,7 @@ export function App({ initialUpload = null }: AppProps = {}) {
           <div className="app-header__actions">
             <ApiStatus />
             <button
+              ref={menuToggleRef}
               type="button"
               className="icon-button header-menu__toggle"
               aria-expanded={menuOpen}
@@ -484,7 +494,7 @@ export function App({ initialUpload = null }: AppProps = {}) {
               <Icon name="more" size={18} />
             </button>
             {/* On phones these sit behind the menu button; on wider screens they are always shown. */}
-            <div id="header-menu" className={`header-menu${menuOpen ? ' header-menu--open' : ''}`}>
+            <div ref={menuRef} id="header-menu" className={`header-menu${menuOpen ? ' header-menu--open' : ''}`}>
               {state.sample && (
                 <button
                   type="button"

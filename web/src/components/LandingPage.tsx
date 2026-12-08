@@ -1,6 +1,7 @@
 import { useState, type ReactNode, type SyntheticEvent } from 'react';
 import { guidedSteps } from '../api/guided';
 import { t, type MessageKey } from '../i18n';
+import { AssistantConnect, CopyRow } from './AssistantConnect';
 import { assistantGuideUrl } from './AssistantPanel';
 import { BrandMark } from './BrandMark';
 import { Icon } from './Icon';
@@ -18,9 +19,6 @@ const samples: readonly { id: string; name: string; note: MessageKey; synthetic?
 
 /** What working with your own database involves. */
 const buildFacts: readonly MessageKey[] = ['landing.build.limits', 'landing.build.export', 'landing.build.privacy'];
-
-/** Assistants whose remote MCP support was checked in their official docs (details and sources in the guide). */
-const assistants: readonly string[] = ['Claude', 'ChatGPT', 'Gemini', 'Mistral Le Chat', 'Microsoft Copilot Studio', 'VS Code · Cursor · Claude Code'];
 
 /** Two digits, as the section and step numbers are set. */
 const twoDigits = (value: number) => String(value).padStart(2, '0');
@@ -170,27 +168,21 @@ export function LandingPage({ onUpload }: { onUpload: (file: File) => void }) {
           </ol>
         </Section>
         <Section number={3} label="landing.section.ai" title="landing.ai.title" id="landing-assistant-title">
+          <p className="landing__text">{t('landing.ai.text')}</p>
           <div className="landing__assistant">
-            <div>
-              <p className="landing__text">{t('landing.ai.text')}</p>
-              <ol className="landing__flow">
-                <li>{t('landing.assistant.flow1')}</li>
-                <li>{t('landing.assistant.flow2')}</li>
-                <li>{t('landing.assistant.flow3')}</li>
-              </ol>
-              <p className="landing__note">{t('landing.assistant.safety')}</p>
-            </div>
-            <div className="landing__assistants">
-              <h3>{t('landing.assistant.listTitle')}</h3>
-              <ul>
-                {assistants.map((name) => (
-                  <li key={name}>{name}</li>
-                ))}
-              </ul>
-              <a href={assistantGuideUrl()} target="_blank" rel="noopener noreferrer">
-                {t('landing.assistant.guide')}
-              </a>
-            </div>
+            <h3 className="landing__subtitle">{t('landing.assistant.connectTitle')}</h3>
+            <AssistantConnect idPrefix="landing-connect" />
+            <p className="landing__label">{t('landing.assistant.trySample')}</p>
+            <CopyRow value={t('landing.assistant.samplePrompt')} label={t('landing.assistant.trySample')} block />
+            <h3 className="landing__subtitle">{t('landing.assistant.ownTitle')}</h3>
+            <ol className="connect-steps landing__own-steps">
+              <li>{t('landing.assistant.flow2')}</li>
+              <li>{t('landing.assistant.flow3')}</li>
+            </ol>
+            <p className="landing__note">{t('landing.assistant.safety')}</p>
+            <a href={assistantGuideUrl()} target="_blank" rel="noopener noreferrer">
+              {t('landing.assistant.guide')}
+            </a>
           </div>
         </Section>
       </main>

@@ -318,6 +318,11 @@ Davranış, API, MCP ve ontoloji mantığı aynı; yeni paket ve font dosyası y
 - **IRI'ler:** yalnızca uygulama sayfaları (`/`, `/app`, `/example`, `/watch/*`) SPA'yı döndürür; ontoloji IRI'leri ve bilinmeyen yollar 404, `/vocab` `docs/vocabulary.md`'ye yönlenir (`Ontology:VocabularyUrl`). `ttm:` sözlüğü belgelendi.
 - **Metinler:** İngilizcede tek terim "value list"; geçişli ve fonksiyonel tanımları uygulamanın tasarımıyla uyumlu (ayrı zincir özelliği, OWL'da fonksiyonelin denetim olmaması); grain tanımı; terim örnekleri örneklerin adlarıyla; doluluk oranı notunda iki ondalık; Türkçede "uçuş ayağı"; kural kodları tablosu dokümanda ve arayüzden bağlantılı; README'ler güncel.
 
+### M10.5 — Örnek sayfası, telefon menüsü ve asistan bağlantısı
+- Örnek ve izleme sayfası çalışma alanının çerçevesine geçti (tam genişlik başlık, bitişik sütunlar); telefonda başlık iki satır, graf 380 px; logo ve ad anasayfaya döner.
+- Telefondaki başlık menüsü dışarı dokununca ve Escape ile kapanır (`useDismiss`).
+- Asistan bağlantısı asistan başına sekmeli (`AssistantConnect`): Claude, ChatGPT, kod editörleri (tek tık kurulum, mcp.json, Claude Code komutu), diğerleri (Gemini, Mistral, Copilot Studio); her biri adımlar, kopyalanacak adres ve resmî rehber bağlantısıyla. Anasayfada ve uygulama içi panelde aynı bileşen; anasayfada örnekle denemek için hazır bir istem var.
+
 ### Hesaplar ve MCP OAuth (taslak, main'de değil)
 E-posta bağlantısıyla hesap, hesapta 3 ontoloji × 20 MB, Resend bildirimi (A) ve MCP için OAuth (B) çalışması `wip/accounts` dalında yedekli; main'e alınmadı. Kararlar: volume (root olarak başla, setpriv ile yetki düşür), DNS proxy kapalı, günlük 90 e-posta, OpenIddict 7.10.1 + EF Core Sqlite 10.0.15 (B için onaylı), redirect URI'de yalnızca birebir eşleşme, yönetici sayfası yok.
 

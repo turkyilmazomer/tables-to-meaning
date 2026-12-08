@@ -38,12 +38,13 @@ describe('Landing page and routes', () => {
     expect(screen.getByRole('link', { name: /Aero/ })).toHaveAttribute('href', '/app?sample=aero');
     expect(screen.getAllByRole('listitem').filter((item) => item.closest('.landing__steps'))).toHaveLength(6);
     expect(screen.getByRole('heading', { name: 'Try your ontology with an AI assistant' })).toBeInTheDocument();
-    expect(screen.getByText(/ontology\.omerturkyilmaz\.com\/mcp/)).toBeInTheDocument();
+    expect(screen.getByText(`${window.location.origin}/mcp`)).toBeInTheDocument();
+    expect(screen.getByText(/open the chinook sample/)).toBeInTheDocument();
     expect(screen.getByText(/You do not need to enter an AI API key/)).toBeInTheDocument();
     expect(screen.getByText(/Sample data: Chinook \(MIT/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Aero.*Synthetic data/ })).toHaveAttribute('href', '/app?sample=aero');
-    for (const name of ['Claude', 'ChatGPT', 'Gemini', 'Mistral Le Chat']) {
-      expect(screen.getByText(name)).toBeInTheDocument();
+    for (const name of ['Claude', 'ChatGPT', 'Code editors', 'Others']) {
+      expect(screen.getByRole('tab', { name })).toBeInTheDocument();
     }
     expect(screen.getByRole('link', { name: /Setup for each assistant/ })).toHaveAttribute('href', assistantGuideUrl('en'));
     expect(screen.getByText(/Do not upload a database with personal data/)).toBeInTheDocument();
@@ -73,7 +74,8 @@ describe('Landing page and routes', () => {
     render(<WatchView exampleId="chinook" />);
 
     expect(await screen.findByRole('heading', { name: answer.question })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Example · Chinook');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Tables to Meaning · Example · Chinook');
+    expect(screen.getByRole('link', { name: 'Tables to Meaning' })).toHaveAttribute('href', '/');
     expect(screen.getByRole('link', { name: 'Open the app' })).toHaveAttribute('href', '/app?sample=chinook');
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/example/chinook');
     expect(eventSource).not.toHaveBeenCalled();
