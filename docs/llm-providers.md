@@ -32,8 +32,10 @@ environment variables (`Llm__Provider`, `Llm__Model`, and so on).
 | `ApiKeyEnvironmentVariable` | `OPENAI_API_KEY` | Where the `OpenAICompatible` key is read from |
 | `InputPricePerMillion`, `OutputPricePerMillion` | known Claude price | USD per million tokens of the default model, used for the cost estimate in the preview (0 when unknown) |
 
-With `Provider: None`, users can still paste their own Claude API key in the app. The key is sent in the
-`X-Llm-Api-Key` header of that one request, used for that request only, and never stored or logged.
+With `Provider: None` the server generates no AI suggestions; the samples still show their stored ones. The app's
+interface never asks a user for a key: questions of your own go through your AI assistant over MCP. (For scripts, the
+API still accepts a Claude key in the `X-Llm-Api-Key` header of one request; it is used for that request only and never
+stored or logged.)
 
 ### Claude (Anthropic)
 

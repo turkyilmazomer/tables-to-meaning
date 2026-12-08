@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
 import type { AskRequest, QuestionsView } from '../api/query';
 import { t } from '../i18n';
 import { sampleText } from '../i18n/sampleContent';
+import { Icon } from './Icon';
 
 interface QueryPanelProps {
   questions: QuestionsView | null;
@@ -13,11 +13,16 @@ interface QueryPanelProps {
   onShowAnswer: (id: string) => void;
   onContinue: () => void;
   /** The question bar, when it is shown here (narrow screens) rather than under the columns. */
-  composer?: ReactNode;
+  /** Questions where the ontology made the measured difference. */
+  differenceIds?: ReadonlySet<string>;
+  /** The sample was measured and no ready-made question showed a difference. */
+  noDifference?: boolean;
+  /** Opens the panel for asking with your own AI assistant over MCP. */
+  onOpenAssistant?: () => void;
 }
 
 /** Step 5, left panel: ready-made questions (no AI call), where to ask your own, and the questions asked so far. */
-export function QueryPanel({ questions, selectedAnswerId, busy, error, canContinue, onAsk, onShowAnswer, onContinue, composer = null }: QueryPanelProps) {
+export function QueryPanel({ questions, selectedAnswerId, busy, error, canContinue, onAsk, onShowAnswer, onContinue, differenceIds = new Set<string>(), noDifference = false, onOpenAssistant }: QueryPanelProps) {
   return (
     <section className="step-panel query-panel" aria-labelledby="query-panel-title">
       <h3 id="query-panel-title" className="step-panel__title">
@@ -33,6 +38,7 @@ export function QueryPanel({ questions, selectedAnswerId, busy, error, canContin
         <div className="ready-questions">
           <h4 className="query-panel__heading">{t('query.ready')}</h4>
           <p className="panel__hint">{t('query.readyHint')}</p>
+          {noDifference && <p className="notice">{t('query.noDifference')}</p>}
           <ul className="item-list">
             {questions.questions.map((question) => (
               <li key={question.id}>
@@ -46,6 +52,7 @@ export function QueryPanel({ questions, selectedAnswerId, busy, error, canContin
                 >
                   <span className="item-list__text">
                     <span className="item-list__name">{sampleText(question.question)}</span>
+                    {differenceIds.has(question.id) && <span className="item-list__caption item-list__caption--difference">{t('query.differs')}</span>}
                   </span>
                 </button>
               </li>
@@ -54,7 +61,13 @@ export function QueryPanel({ questions, selectedAnswerId, busy, error, canContin
         </div>
       )}
       <h4 className="query-panel__heading">{t('query.own')}</h4>
-      {composer ?? <p className="panel__hint">{t('query.ownBelow')}</p>}
+      <p className="panel__hint">{t('query.ownWithAssistant')}</p>
+      {onOpenAssistant && (
+        <button type="button" className="button" onClick={onOpenAssistant}>
+          <Icon name="plug" size={14} />
+          {t('query.openAssistant')}
+        </button>
+      )}
       {questions && questions.history.length > 0 && (
         <>
           <h4 className="query-panel__heading">{t('query.asked')}</h4>

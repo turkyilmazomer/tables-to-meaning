@@ -305,7 +305,7 @@
             "inferChain": false,
             "inverse": null
           },
-          "explanation": "Genre is an enumeration, so the target is a concept from the Genre scheme. \"Has genre\" is the standard name.",
+          "explanation": "Genre is a value list, so the target is a concept from the Genre scheme. \"Has genre\" is the standard name.",
           "dependsOn": [
             {
               "step": "ClassifyTables",

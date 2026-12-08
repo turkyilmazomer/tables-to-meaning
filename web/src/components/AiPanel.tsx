@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { DataPolicy, LlmModel, LlmPreview, LlmStatus } from '../api/llm';
 import { formatNumber, t } from '../i18n';
-import { KeyField } from './KeyField';
 import type { LlmProgress } from '../state/useLlm';
 
 interface AiPanelProps {
@@ -15,7 +14,7 @@ interface AiPanelProps {
   walkthrough: boolean;
   onPreview: (dataPolicy: DataPolicy, model: string | null) => void;
   onClosePreview: () => void;
-  onGenerate: (dataPolicy: DataPolicy, model: string | null, apiKey: string | null) => void;
+  onGenerate: (dataPolicy: DataPolicy, model: string | null) => void;
   onAuto: () => void;
 }
 
@@ -73,10 +72,9 @@ function PreviewDialog({ preview, onClose }: { preview: LlmPreview; onClose: () 
   );
 }
 
-/** Who produced the AI suggestions, what is sent, generation with an optional own key, and Auto mode. */
+/** Who produced the AI suggestions, what is sent, generation with the server's provider when one is configured, and Auto mode. */
 export function AiPanel({ status, preview, progress, busy, error, autoAvailable, walkthrough, onPreview, onClosePreview, onGenerate, onAuto }: AiPanelProps) {
   const [dataPolicy, setDataPolicy] = useState<DataPolicy>('full');
-  const [apiKey, setApiKey] = useState('');
   const [model, setModel] = useState<string | null>(null);
   const chosenModel = model ?? status.models.find((candidate) => candidate.isDefault)?.model ?? null;
 
@@ -91,9 +89,7 @@ export function AiPanel({ status, preview, progress, busy, error, autoAvailable,
           className="answer-form"
           onSubmit={(event) => {
             event.preventDefault();
-            const key = apiKey.trim();
-            setApiKey('');
-            onGenerate(dataPolicy, chosenModel, key === '' ? null : key);
+            onGenerate(dataPolicy, chosenModel);
           }}
         >
           <p className="panel__hint">
@@ -133,7 +129,6 @@ export function AiPanel({ status, preview, progress, busy, error, autoAvailable,
                 <span className="panel__hint">{t('ai.modelHint')}</span>
               </label>
             )}
-            <KeyField apiKey={apiKey} onChange={setApiKey} need={t('key.need.suggestions')} />
           </fieldset>
           <div className="ai-panel__actions">
             <button
@@ -146,7 +141,7 @@ export function AiPanel({ status, preview, progress, busy, error, autoAvailable,
             >
               {t('ai.preview')}
             </button>
-            <button type="submit" className="button button--primary" disabled={busy || (!status.configured && apiKey.trim() === '')}>
+            <button type="submit" className="button button--primary" disabled={busy || !status.configured}>
               {t('ai.generate')}
             </button>
           </div>

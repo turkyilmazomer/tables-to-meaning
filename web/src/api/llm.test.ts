@@ -28,26 +28,25 @@ describe('llm api', () => {
     expect(rest).toBe('event: llm.completed\ndata: {"type"');
   });
 
-  it('streams progress from a POST and sends a user key only in a header', async () => {
+  it('streams progress from a POST and never sends a key of the user', async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(stream([`event: llm.table\r\ndata: ${table}\r\n\r\nevent: llm.com`, `pleted\r\ndata: ${completed}\r\n\r\n`]), { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
     const events: LlmEvent[] = [];
 
-    await generateLlmSuggestions('s 1', 'schemaOnly', 'claude-opus-5-5', 'sk-user', (event) => events.push(event));
+    await generateLlmSuggestions('s 1', 'schemaOnly', 'claude-opus-5-5', (event) => events.push(event));
 
     expect(events.map((event) => event.type)).toEqual(['llm.table', 'llm.completed']);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('/api/sessions/s%201/llm/suggestions');
-    expect(new Headers(init.headers).get('X-Llm-Api-Key')).toBe('sk-user');
+    expect(new Headers(init.headers).has('X-Llm-Api-Key')).toBe(false);
     expect(init.body).toBe(JSON.stringify({ dataPolicy: 'schemaOnly', model: 'claude-opus-5-5' }));
   });
 
-  it('omits the key header without a key and reports HTTP failures', async () => {
+  it('reports HTTP failures', async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(stream([]), { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
-    await generateLlmSuggestions('s', 'full', null, null, vi.fn());
-    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(new Headers(init.headers).has('X-Llm-Api-Key')).toBe(false);
+    await generateLlmSuggestions('s', 'full', null, vi.fn());
+    expect(fetchMock).toHaveBeenCalledOnce();
 
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ title: 'Session not found or expired.' }), { status: 404 })));
     await expect(fetchLlmPreview('s', 'full', null)).rejects.toThrow('Session not found or expired.');

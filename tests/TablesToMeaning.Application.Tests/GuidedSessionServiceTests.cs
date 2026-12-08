@@ -27,7 +27,7 @@ public sealed class GuidedSessionServiceTests
             new WalkthroughItem(
                 "Track.GenreId",
                 Answers.Relationship("hasGenre", [PropertyCharacteristic.Functional]),
-                "Genre is an enumeration.",
+                "Genre is a value list.",
                 [new WalkthroughAssumption(GuidedStepKind.ClassifyTables, "Genre", TableRole.Enumeration, null)]),
         ]),
     ]);

@@ -13,7 +13,7 @@ beforeEach(() => {
 });
 
 describe('useQueries', () => {
-  it('loads the questions once step 5 is available and sends the key only with requests', async () => {
+  it('loads the questions once step 5 is available, asks and runs Break it', async () => {
     query.askQuestion.mockResolvedValue(answer);
     query.breakIt.mockResolvedValue(breakView);
     const { result, rerender } = renderHook(({ available }) => useQueries('s1', available), { initialProps: { available: false } });
@@ -24,15 +24,12 @@ describe('useQueries', () => {
       expect(result.current.questions).toEqual(questionsView);
     });
 
-    act(() => {
-      result.current.setApiKey(' sk-1 ');
-    });
     await act(() => result.current.ask({ question: 'Q?', ablation: true }));
-    expect(query.askQuestion).toHaveBeenCalledWith('s1', { question: 'Q?', ablation: true }, 'sk-1');
+    expect(query.askQuestion).toHaveBeenCalledWith('s1', { question: 'Q?', ablation: true });
     expect(result.current.answer).toEqual(answer);
 
     await act(() => result.current.runBreak({ askedId: 'q1', scenarioId: 'x' }));
-    expect(query.breakIt).toHaveBeenCalledWith('s1', { askedId: 'q1', scenarioId: 'x' }, 'sk-1');
+    expect(query.breakIt).toHaveBeenCalledWith('s1', { askedId: 'q1', scenarioId: 'x' });
     expect(result.current.broken).toEqual(breakView);
 
     act(() => {
@@ -57,7 +54,7 @@ describe('useQueries', () => {
 
     await act(() => result.current.ask({ questionId: 'c2', ablation: true }));
     expect(result.current.error).toBe('No free questions are left today.');
-    expect(query.askQuestion).toHaveBeenCalledWith('s1', { questionId: 'c2', ablation: true }, null);
+    expect(query.askQuestion).toHaveBeenCalledWith('s1', { questionId: 'c2', ablation: true });
 
     rerender({ session: null });
     expect(result.current.questions).toBeNull();

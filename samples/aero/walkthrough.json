@@ -407,7 +407,7 @@
             "format": "Percent",
             "description": "Passengers as a share of the seats offered, per leg."
           },
-          "explanation": "Passengers divided by seats, summed over all legs. The seats are not on the leg: the server joins FLT_LEG to ACT (flownBy) and ACT_TYP (ofType) using the relationships from step 3, which is what an ontology adds to a query. The average of per-leg percentages is 78.7% here, close but different: it weighs a half-empty regional jet like a half-empty widebody. Airlines measure load factor weighted by distance (RPK/ASK); this database has no distances, so this metric is the leg-based seat load factor.",
+          "explanation": "Passengers divided by seats, summed over all legs. The seats are not on the leg: the server joins FLT_LEG to ACT (flownBy) and ACT_TYP (ofType) using the relationships from step 3, which is what an ontology adds to a query. Here the metric gives 78.65% and the average of per-leg percentages 78.73%: close on this data, but not the same, because the average weighs a half-empty regional jet like a half-empty widebody. Airlines measure load factor weighted by distance (RPK/ASK); this database has no distances, so this metric is the leg-based seat load factor.",
           "alternatives": [
             {
               "label": "Average of per-leg load factors",

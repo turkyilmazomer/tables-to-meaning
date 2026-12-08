@@ -150,25 +150,18 @@ export interface BreakView {
   resultChanged: boolean;
 }
 
-/** Header carrying a key the user brings; sent with one request, never stored. */
-export const userKeyHeader = 'X-Llm-Api-Key';
-
-function post<T>(url: string, body: unknown, apiKey: string | null): Promise<T> {
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
-  if (apiKey) headers[userKeyHeader] = apiKey;
-  return send<T>(url, { method: 'POST', headers, body: JSON.stringify(body) });
+function post<T>(url: string, body: unknown): Promise<T> {
+  return send<T>(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 }
 
 export function fetchQuestions(sessionId: string, signal?: AbortSignal): Promise<QuestionsView> {
   return send<QuestionsView>(`${base(sessionId)}/questions`, { signal });
 }
 
-export function askQuestion(sessionId: string, request: AskRequest, apiKey: string | null): Promise<AnswerView> {
-  return post<AnswerView>(`${base(sessionId)}/query`, request, apiKey);
+export function askQuestion(sessionId: string, request: AskRequest): Promise<AnswerView> {
+  return post<AnswerView>(`${base(sessionId)}/query`, request);
 }
 
-export function breakIt(sessionId: string, request: BreakRequest, apiKey: string | null): Promise<BreakView> {
-  return post<BreakView>(`${base(sessionId)}/break`, request, apiKey);
+export function breakIt(sessionId: string, request: BreakRequest): Promise<BreakView> {
+  return post<BreakView>(`${base(sessionId)}/break`, request);
 }

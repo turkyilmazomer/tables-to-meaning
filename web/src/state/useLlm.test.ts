@@ -34,7 +34,7 @@ describe('useLlm', () => {
 
   it('reports progress while generating, then reloads status and the guided flow', async () => {
     const onChanged = vi.fn().mockResolvedValue(undefined);
-    llm.generateLlmSuggestions.mockImplementation((_session: string, _policy: string, _model: string | null, _key: string | null, onEvent: (event: LlmEvent) => void) => {
+    llm.generateLlmSuggestions.mockImplementation((_session: string, _policy: string, _model: string | null, onEvent: (event: LlmEvent) => void) => {
       onEvent(event('llm.table', { done: 1, total: 2 }));
       onEvent(event('llm.completed'));
       return Promise.resolve();
@@ -44,9 +44,9 @@ describe('useLlm', () => {
       expect(result.current.status).not.toBeNull();
     });
 
-    await act(() => result.current.generate('schemaOnly', 'claude-opus-5-5', 'sk-user'));
+    await act(() => result.current.generate('schemaOnly', 'claude-opus-5-5'));
 
-    expect(llm.generateLlmSuggestions).toHaveBeenCalledWith('s1', 'schemaOnly', 'claude-opus-5-5', 'sk-user', expect.any(Function));
+    expect(llm.generateLlmSuggestions).toHaveBeenCalledWith('s1', 'schemaOnly', 'claude-opus-5-5', expect.any(Function));
     expect(result.current.progress).toBeNull();
     expect(result.current.error).toBeNull();
     expect(llm.fetchLlmStatus).toHaveBeenCalledTimes(2);
@@ -55,13 +55,13 @@ describe('useLlm', () => {
 
   it('shows the server message when generation fails', async () => {
     const onChanged = vi.fn();
-    llm.generateLlmSuggestions.mockImplementation((_s: string, _p: string, _m: string | null, _k: string | null, onEvent: (event: LlmEvent) => void) => {
+    llm.generateLlmSuggestions.mockImplementation((_s: string, _p: string, _m: string | null, onEvent: (event: LlmEvent) => void) => {
       onEvent(event('llm.failed', { message: 'No AI provider is configured.' }));
       return Promise.resolve();
     });
     const { result } = renderHook(() => useLlm('s1', true, onChanged));
 
-    await act(() => result.current.generate('full', null, null));
+    await act(() => result.current.generate('full', null));
 
     expect(result.current.error).toBe('No AI provider is configured.');
     expect(onChanged).not.toHaveBeenCalled();

@@ -13,7 +13,6 @@ import { ExportPanel } from './components/ExportPanel';
 import { GraphPanel, type GraphView } from './components/GraphPanel';
 import { KnowledgeGraphPanel } from './components/KnowledgeGraphPanel';
 import { PipelinePanel } from './components/PipelinePanel';
-import { QueryBar } from './components/QueryBar';
 import { QueryPanel } from './components/QueryPanel';
 import { AssistantBanner, AssistantPanel } from './components/AssistantPanel';
 import { ToolCard } from './components/ToolCard';
@@ -30,6 +29,7 @@ import { edgeIdsForItem } from './graph/toCytoscapeElements';
 import { decisionOf, pathHighlights } from './guided/queryFormat';
 import { formatNumber, t } from './i18n';
 import { sampleText } from './i18n/sampleContent';
+import { differenceQuestions, measuredWithoutDifference } from './guided/ontologyDifference';
 import { decisionSteps, newMetricTarget, useGuided } from './state/useGuided';
 import { useInstances, useWhy } from './state/useInferences';
 import { useKnowledgeGraph } from './state/useKnowledgeGraph';
@@ -173,28 +173,6 @@ export function App({ initialUpload = null }: AppProps = {}) {
     queries.clearBreak();
     setBreakTarget(null);
   };
-  const askFromBar = (question: string, ablation: boolean) => {
-    setWhyTripleId(null);
-    guided.selectStep('askQuestions');
-    void queries.ask({ question, ablation });
-  };
-  // The one place to ask a question of your own: under the columns on wide screens, in the steps panel on narrow ones.
-  const queryBar = (inline: boolean) => {
-    const freeText = queries.questions?.freeText;
-    return (
-      <QueryBar
-        inline={inline}
-        enabled={queriesAvailable}
-        busy={queries.busy}
-        serverModel={freeText?.serverModel ?? false}
-        remaining={freeText?.serverModel ? { remaining: freeText.remaining ?? 0, limit: freeText.limit ?? 0 } : null}
-        apiKey={queries.apiKey}
-        onApiKey={queries.setApiKey}
-        onAsk={askFromBar}
-      />
-    );
-  };
-
   const selectClass = (classId: string | null) => {
     const sourceTable = state.ontology?.classes.find((candidate) => candidate.id === classId)?.sourceTable;
     const matchingItem = step?.step !== 'defineRelationships' ? step?.items.find((candidate) => candidate.targetId === sourceTable) : undefined;
@@ -264,7 +242,15 @@ export function App({ initialUpload = null }: AppProps = {}) {
               queries.showAnswer(answerId);
             }}
             onContinue={() => void guided.complete()}
-            composer={narrow ? queryBar(true) : null}
+            differenceIds={differenceQuestions(state.sample?.id)}
+            noDifference={measuredWithoutDifference(state.sample?.id)}
+            onOpenAssistant={
+              mappingAvailable
+                ? () => {
+                    setTool('assistant');
+                  }
+                : undefined
+            }
           />
         )}
         {step.step === 'breakIt' && (
@@ -326,7 +312,7 @@ export function App({ initialUpload = null }: AppProps = {}) {
           autoAvailable={false}
           onPreview={(dataPolicy, model) => void llm.openPreview(dataPolicy, model)}
           onClosePreview={llm.closePreview}
-          onGenerate={(dataPolicy, model, apiKey) => void llm.generate(dataPolicy, model, apiKey)}
+          onGenerate={(dataPolicy, model) => void llm.generate(dataPolicy, model)}
           walkthrough={guided.overview.hasWalkthrough}
           onAuto={() => void llm.auto()}
         />
@@ -417,8 +403,6 @@ export function App({ initialUpload = null }: AppProps = {}) {
         edit={breakEdit}
         result={queries.broken}
         busy={queries.busy}
-        apiKey={queries.apiKey}
-        onApiKey={queries.setApiKey}
         onRun={(change) => {
           if (change && breakTarget.kind === 'edit') runBreak({ askedId: breakTarget.askedId, changes: [change] }, [change]);
           else if (breakRun) runBreak(breakRun.request, breakRun.changes);
@@ -553,7 +537,6 @@ export function App({ initialUpload = null }: AppProps = {}) {
         hint={hideTips ? null : graphHint}
       />
       <DetailPanel ontology={state.ontology} schema={state.schema} selectedClassId={selectedClassId} card={card} guide={guide} />
-      {step?.step === 'askQuestions' && !narrow && queryBar(false)}
       {narrow && state.sample && <MobileTabs view={mobileView} onChange={setMobileView} detailBadge={card !== null} />}
     </div>
   );

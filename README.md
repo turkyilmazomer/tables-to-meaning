@@ -9,8 +9,8 @@ uses it to answer questions with real SQL.
 
 Pick a sample database (or upload your own SQLite file) and go through six steps. At each step you decide first; then
 you see what the system suggests and why: the rule that fired, its evidence, and where an AI model was involved, its
-confidence and rationale. At the end you ask questions in plain English and see the same question answered with and
-without the ontology.
+confidence and rationale. At the end you pick ready-made questions, or ask your own through your AI assistant over MCP,
+and see the same question answered with and without the ontology.
 
 **Live demo:** https://ontology.omerturkyilmaz.com
 
@@ -43,7 +43,9 @@ an R2RML mapping, the materialized triples, rule-based inferences you can ask "W
 ## Languages
 
 The interface is in English and Turkish: it follows the browser's language, and the switch in the header remembers a
-choice. The samples' walkthrough notes and ready-made questions are still in English.
+choice. The samples' walkthrough notes, step intros, ready-made questions and descriptions are shown in Turkish too.
+The model's own texts (the reasons of AI suggestions, the English question a ready-made answer was prepared with) stay
+in English, and the app says so.
 
 <a id="install"></a>
 
@@ -74,8 +76,8 @@ the container and disappear when it stops; to keep them, add `-v ttm-sessions:/d
    ```
 
 4. **Open http://localhost:8080** in your browser when the terminal shows `Now listening on: http://[::]:8080`.
-5. **Pick a sample** and follow the steps. The ready-made questions need no API key. For your own questions, paste a
-   Claude API key in step 5; it stays in that browser tab and is never stored.
+5. **Pick a sample** and follow the steps. No API key is needed anywhere in the app. Ask your own questions with
+   your AI assistant over MCP (see [Ask your AI assistant](#ask-your-ai-assistant)).
 6. **To stop**, go back to the terminal and press Ctrl+C. **To update** later, run
    `docker pull ghcr.io/turkyilmazomer/tables-to-meaning:1` and start it again.
 
@@ -96,9 +98,10 @@ For development (.NET 10 SDK and Node 22):
 dotnet run --project src/TablesToMeaning.AppHost     # API + Vite dev server, with the Aspire dashboard
 ```
 
-No API key is needed for the samples: their ready-made questions work without one. To get AI suggestions on your own database or to ask free-text questions, see
-[docs/llm-providers.md](docs/llm-providers.md) (Claude, a local model through Ollama, or any OpenAI-compatible
-endpoint). In the browser you can also bring your own key: it is sent with each request and never stored or logged.
+The app asks for no API key: the ready-made questions are precomputed, and questions of your own go through your AI
+assistant over MCP. To have the server generate AI suggestions on uploaded databases, its operator configures a
+provider: see [docs/llm-providers.md](docs/llm-providers.md) (Claude, a local model through Ollama, or any
+OpenAI-compatible endpoint).
 
 <a id="ask-your-ai-assistant"></a>
 <a id="ask-with-your-own-agent"></a>

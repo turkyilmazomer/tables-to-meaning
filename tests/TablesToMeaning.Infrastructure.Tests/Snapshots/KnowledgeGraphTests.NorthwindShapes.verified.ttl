@@ -163,6 +163,9 @@ shape:Customers.17 sh:datatype xsd:string;
                    ttm:constraintId "Customers.17";
                    ttm:constraintSource "DeclaredType".
 shape:Customers.18 sh:class skos:Concept;
+                   sh:node [a sh:NodeShape ; 
+                            sh:property [sh:path skos:inScheme ; 
+                                         sh:hasValue <https://ontology.omerturkyilmaz.com/northwind/CustomerDemographics>]];
                    sh:path <https://ontology.omerturkyilmaz.com/northwind/Customers.hasCustomerType>;
                    sh:severity sh:Violation;
                    ttm:constraintId "Customers.18";
@@ -868,6 +871,9 @@ shape:Territories.06 sh:datatype xsd:integer;
                      ttm:constraintId "Territories.06";
                      ttm:constraintSource "DeclaredType".
 shape:Territories.07 sh:class skos:Concept;
+                     sh:node [a sh:NodeShape ; 
+                              sh:property [sh:path skos:inScheme ; 
+                                           sh:hasValue <https://ontology.omerturkyilmaz.com/northwind/Regions>]];
                      sh:path <https://ontology.omerturkyilmaz.com/northwind/Territories.inRegion>;
                      sh:severity sh:Violation;
                      ttm:constraintId "Territories.07";

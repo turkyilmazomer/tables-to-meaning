@@ -38,7 +38,7 @@ public static partial class ReasonTexts
         ["relationship.nameFromColumn"] = "'{column}' minus its id suffix gives '{stem}'.",
         ["relationship.chain"] = "It references its own table, so it is proposed as transitive (a chain).",
         ["relationship.functional"] = "Each row holds one value, so it is proposed as functional.",
-        ["relationship.enumerationTarget"] = "The target {target} is an enumeration, so the range is its concept scheme (R6).",
+        ["relationship.enumerationTarget"] = "The target {target} is a value list, so the range is its concept scheme (R6).",
         ["relationship.linkTable"] = "'{table}' links {from} and {to}: a many-to-many relationship, so neither direction is functional.",
         ["metric.revenue"] = "{table} has a price ({price}) and a quantity ({quantity}): revenue is their product summed over its rows.",
         ["metric.revenueNet"] = "{table} has a price ({price}) and a quantity ({quantity}): revenue is their product summed over its rows, minus {discount}.",

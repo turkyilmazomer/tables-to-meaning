@@ -22,6 +22,11 @@ export function technicalDocsUrl(step: GuidedStep | null, locale = getLocale()):
   return step ? `${page}#step-${String(guidedSteps.indexOf(step) + 1)}` : page;
 }
 
+/** The table of the rules' codes (C1–C3, N1–N4, R1–R6, MT1–MT6) in the technical documentation. */
+export function rulesDocsUrl(locale = getLocale()): string {
+  return `${repositoryUrl}/blob/main/docs/${locale === 'tr' ? 'how-it-works.tr.md' : 'how-it-works.md'}#rules`;
+}
+
 /** The artifacts of a step that can be downloaded now. */
 export function availableArtifacts(step: GuidedStep, mappingAvailable: boolean): readonly Artifact[] {
   return stepArtifacts[step].filter((artifact) => artifact === 'ontology' || mappingAvailable);

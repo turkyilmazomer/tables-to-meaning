@@ -78,6 +78,6 @@ app.MapAgentEndpoints();
 app.MapUsageEndpoints();
 app.MapExampleEndpoints();
 app.MapApiFallback();
-app.MapFallbackToFile("index.html");
+app.MapSpa(app.Configuration["Ontology:VocabularyUrl"]);
 
 await app.RunAsync();

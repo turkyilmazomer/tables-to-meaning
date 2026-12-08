@@ -310,6 +310,14 @@ Davranış, API, MCP ve ontoloji mantığı aynı; yeni paket ve font dosyası y
 - **Tek başlangıç noktası:** `/app`'in kendi başlangıç ekranı (örnek seçici, yükleme kartı, "Nasıl çalışır") kaldırıldı; `/app` yalnızca bir oturumla açılır (adresteki oturum, `?sample=` ya da başlangıç sayfasında seçilen dosya), yoksa başlangıç sayfasına döner. Dosya yükleme ve örnek lisansları başlangıç sayfasında; süresi dolan oturum `/?expired=1` ile orada bildirilir; "Örneği değiştir" başlangıç sayfasına götürür.
 - **Hazır cevapta soru:** Türkçe arayüzde soru Türkçe gösterilir; hazır cevabın üretildiği İngilizce metin (kavram işaretleriyle) açılır bir ayrıntıda kalır.
 
+### M10.4 — İçerik düzeltmeleri ve yalnızca MCP ile kendi soru
+- **Uygulama içinde API anahtarı yok:** soru çubuğu, anahtar alanı, Boz ve gör'deki anahtar isteği ve AI önerisi üretiminde kendi anahtarla çalıştırma kaldırıldı. Kendi soru yalnızca kullanıcının AI asistanıyla (MCP); 5. adımda "Asistanını bağla" asistan panelini açar. AI önerisi üretimi yalnızca sunucuda bir sağlayıcı ayarlıysa çalışır. API, betikler için `X-Llm-Api-Key` başlığını kabul etmeye devam eder (dokümanda belirtildi).
+- **Ölçülen fark:** hazır sorular listesi, son ölçümde yalnızca ontolojili cevabın doğru olduğu soruları işaretler (`web/src/guided/ontologyDifference.ts`; bir test listeyi `docs/query-evaluation.md` ile aynı tutar). Fark çıkmayan örneklerde Aero'ya yönlendiren bir not var; landing Aero'yu farkın görüldüğü örnek olarak anar.
+- **Boz ve gör:** sonuç değişmediğinde nedenini açıklayan metin (modelin tanımı kendi sorgusuyla telafi etmesi dahil). `questions.json` ön-kayıt SHA'sı yüzünden değiştirilmedi.
+- **Ontoloji mantığı:** değer listesine giden ilişkilerin SHACL şekli değerin o listede olduğunu (`skos:inScheme`) da denetler; snapshot farkı incelenip kabul edildi, kalite raporu değişmedi.
+- **IRI'ler:** yalnızca uygulama sayfaları (`/`, `/app`, `/example`, `/watch/*`) SPA'yı döndürür; ontoloji IRI'leri ve bilinmeyen yollar 404, `/vocab` `docs/vocabulary.md`'ye yönlenir (`Ontology:VocabularyUrl`). `ttm:` sözlüğü belgelendi.
+- **Metinler:** İngilizcede tek terim "value list"; geçişli ve fonksiyonel tanımları uygulamanın tasarımıyla uyumlu (ayrı zincir özelliği, OWL'da fonksiyonelin denetim olmaması); grain tanımı; terim örnekleri örneklerin adlarıyla; doluluk oranı notunda iki ondalık; Türkçede "uçuş ayağı"; kural kodları tablosu dokümanda ve arayüzden bağlantılı; README'ler güncel.
+
 ### Hesaplar ve MCP OAuth (taslak, main'de değil)
 E-posta bağlantısıyla hesap, hesapta 3 ontoloji × 20 MB, Resend bildirimi (A) ve MCP için OAuth (B) çalışması `wip/accounts` dalında yedekli; main'e alınmadı. Kararlar: volume (root olarak başla, setpriv ile yetki düşür), DNS proxy kapalı, günlük 90 e-posta, OpenIddict 7.10.1 + EF Core Sqlite 10.0.15 (B için onaylı), redirect URI'de yalnızca birebir eşleşme, yönetici sayfası yok.
 

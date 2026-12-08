@@ -58,7 +58,7 @@
         {
           "target": "Shippers",
           "expected": "Concept",
-          "explanation": "Only 3 rows, but each shipper is a company with a phone number, and orders are shipped via them. Few rows alone do not make an enumeration."
+          "explanation": "Only 3 rows, but each shipper is a company with a phone number, and orders are shipped via them. Few rows alone do not make a value list."
         },
         {
           "target": "Suppliers",
@@ -369,7 +369,7 @@
             "inferChain": false,
             "inverse": null
           },
-          "explanation": "Region is an enumeration, so the target is a concept from the Region scheme.",
+          "explanation": "Region is a value list, so the target is a concept from the Region scheme.",
           "dependsOn": [
             {
               "step": "ClassifyTables",

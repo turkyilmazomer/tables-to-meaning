@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { LlmPreview, LlmStatus } from '../api/llm';
@@ -6,6 +6,7 @@ import { AiPanel } from './AiPanel';
 
 const claudeModels: LlmStatus['models'] = [{ model: 'claude-sonnet-5-5', inputPricePerMillion: 2, outputPricePerMillion: 10, isDefault: true }, { model: 'claude-opus-5-5', inputPricePerMillion: 4, outputPricePerMillion: 20, isDefault: false }];
 const noProvider: LlmStatus = { configured: null, run: null, aiTables: 0, aiReferences: 0, canGenerate: true, models: claudeModels };
+const withProvider: LlmStatus = { ...noProvider, configured: { provider: 'Anthropic', model: 'claude-sonnet-5-5' } };
 const precomputed: LlmStatus = {
   configured: null,
   run: {
@@ -51,17 +52,16 @@ describe('AiPanel', () => {
     expect(screen.queryByRole('button', { name: 'Generate AI suggestions' })).not.toBeInTheDocument();
   });
 
-  it('needs a key when the server has no provider, sends it once and clears the field', async () => {
-    const props = renderPanel(noProvider);
-    const generate = screen.getByRole('button', { name: 'Generate AI suggestions' });
-    expect(generate).toBeDisabled();
+  it('generates only with the provider of the server and never asks for a key', async () => {
+    renderPanel(noProvider);
+    expect(screen.getByRole('button', { name: 'Generate AI suggestions' })).toBeDisabled();
+    expect(screen.queryByLabelText(/API key/)).not.toBeInTheDocument();
+    cleanup();
 
+    const props = renderPanel(withProvider);
     await userEvent.click(screen.getByLabelText('Schema only (no values)'));
-    await userEvent.type(screen.getByLabelText(/Your Claude API key/), ' sk-test ');
-    await userEvent.click(generate);
-
-    expect(props.onGenerate).toHaveBeenCalledWith('schemaOnly', 'claude-sonnet-5-5', 'sk-test');
-    expect(screen.getByLabelText(/Your Claude API key/)).toHaveValue('');
+    await userEvent.click(screen.getByRole('button', { name: 'Generate AI suggestions' }));
+    expect(props.onGenerate).toHaveBeenCalledWith('schemaOnly', 'claude-sonnet-5-5');
   });
 
   it('previews the exact messages with an estimate, and runs Auto mode', async () => {
@@ -80,18 +80,17 @@ describe('AiPanel', () => {
   });
 
   it('offers the larger model as an option, with prices, and uses the choice for preview and generation', async () => {
-    const props = renderPanel(noProvider);
+    const props = renderPanel(withProvider);
     const select = screen.getByLabelText(/^Model/);
 
     expect(select).toHaveValue('claude-sonnet-5-5');
     expect(screen.getByRole('option', { name: /claude-sonnet-5-5 · default · \$2 \/ \$10/ })).toBeInTheDocument();
     await userEvent.selectOptions(select, 'claude-opus-5-5');
     await userEvent.click(screen.getByRole('button', { name: 'Preview what is sent' }));
-    await userEvent.type(screen.getByLabelText(/Your Claude API key/), 'sk-test');
     await userEvent.click(screen.getByRole('button', { name: 'Generate AI suggestions' }));
 
     expect(props.onPreview).toHaveBeenCalledWith('full', 'claude-opus-5-5');
-    expect(props.onGenerate).toHaveBeenCalledWith('full', 'claude-opus-5-5', 'sk-test');
+    expect(props.onGenerate).toHaveBeenCalledWith('full', 'claude-opus-5-5');
   });
 
   it('shows no model choice when the server offers a single model', () => {

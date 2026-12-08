@@ -25,9 +25,34 @@ public sealed class ExampleEndpointTests(ApiFactory factory) : IClassFixture<Api
     }
 
     [Theory]
+    [InlineData("/chinook/Album")]
+    [InlineData("/aero/data/ACT_STS/MNT")]
+    [InlineData("/no-such-page")]
+    public async Task Ontology_iris_and_unknown_paths_are_not_answered_with_the_start_page(string path)
+    {
+        using var http = factory.CreateClient();
+
+        using var response = await http.GetAsync(path, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task The_vocabulary_address_points_to_its_documentation()
+    {
+        using var http = factory.CreateClient(new() { AllowAutoRedirect = false });
+
+        using var response = await http.GetAsync("/vocab", Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        response.Headers.Location?.ToString().ShouldEndWith("docs/vocabulary.md");
+    }
+
+    [Theory]
     [InlineData("/")]
     [InlineData("/app")]
     [InlineData("/example")]
+    [InlineData("/watch/abcdefgh12345678")]
     public async Task The_start_page_the_app_and_the_example_are_served_by_the_single_page_app(string path)
     {
         using var http = factory.CreateClient();

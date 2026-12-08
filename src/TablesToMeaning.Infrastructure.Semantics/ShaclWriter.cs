@@ -82,6 +82,11 @@ internal sealed class ShaclWriter : IShapeGenerator
                 Assert(property, Uri(Sh + "class"), Uri(classIri));
             }
 
+            if (constraint.SchemeIri is { } scheme)
+            {
+                AddInScheme(property, scheme);
+            }
+
             if (constraint.Pattern is { } pattern)
             {
                 Assert(property, Uri(Sh + "pattern"), Text(pattern));
@@ -91,6 +96,18 @@ internal sealed class ShaclWriter : IShapeGenerator
             {
                 AddUnique(property, constraint.PathIri);
             }
+        }
+
+        /// <summary>The value must be a concept of the given scheme: <c>sh:node [ sh:property [ sh:path skos:inScheme; sh:hasValue scheme ] ]</c>.</summary>
+        private void AddInScheme(INode property, string scheme)
+        {
+            var node = graph.CreateBlankNode();
+            var inScheme = graph.CreateBlankNode();
+            Assert(property, Uri(Sh + "node"), node);
+            Assert(node, Uri(RdfVocabulary.Type), Uri(Sh + "NodeShape"));
+            Assert(node, Uri(Sh + "property"), inScheme);
+            Assert(inScheme, Uri(Sh + "path"), Uri(RdfVocabulary.SkosInScheme));
+            Assert(inScheme, Uri(Sh + "hasValue"), Uri(scheme));
         }
 
         /// <summary>A SPARQL-based constraint: no other individual has the same value.</summary>

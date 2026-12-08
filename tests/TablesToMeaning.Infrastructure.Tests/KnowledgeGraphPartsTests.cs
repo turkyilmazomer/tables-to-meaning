@@ -53,6 +53,31 @@ public sealed class KnowledgeGraphPartsTests
     }
 
     [Fact]
+    public async Task A_value_from_another_value_list_is_a_violation()
+    {
+        var schema = await WalkthroughSchemas.ReadAsync(SampleDatabases.Chinook, Token);
+        var ontology = OntologyBuilder.Build(schema, null, BaseIri);
+        var constraint = new PropertyConstraint("Track.hasGenre", BaseIri + "Track.hasGenre", null, ConstraintSource.ForeignKey, ShapeSeverity.Violation, ClassIri: RdfVocabulary.SkosConcept, SchemeIri: BaseIri + "Genre");
+        var shapes = new ShapeModel(BaseIri + "shapes#", [new NodeShape("Track", "Track", BaseIri + "Track", null, "Track", [constraint])]);
+        static GraphTriple Fact(string subject, string predicate, string value) => new(subject, predicate, GraphTerm.Iri(value));
+        IReadOnlyList<GraphTriple> data =
+        [
+            Fact(Data + "Track/1", RdfVocabulary.Type, BaseIri + "Track"),
+            Fact(Data + "Track/1", BaseIri + "Track.hasGenre", Data + "Genre/1"),
+            Fact(Data + "Genre/1", RdfVocabulary.Type, RdfVocabulary.SkosConcept),
+            Fact(Data + "Genre/1", RdfVocabulary.SkosInScheme, BaseIri + "Genre"),
+            Fact(Data + "Track/2", RdfVocabulary.Type, BaseIri + "Track"),
+            Fact(Data + "Track/2", BaseIri + "Track.hasGenre", Data + "MediaType/1"),
+            Fact(Data + "MediaType/1", RdfVocabulary.Type, RdfVocabulary.SkosConcept),
+            Fact(Data + "MediaType/1", RdfVocabulary.SkosInScheme, BaseIri + "MediaType"),
+        ];
+
+        var outcome = await new ShaclValidator().ValidateAsync(shapes, ontology, data, [], Token);
+
+        outcome.Findings.Select(finding => (finding.ConstraintId, finding.FocusNode)).ShouldBe([("Track.hasGenre", Data + "Track/2")]);
+    }
+
+    [Fact]
     public async Task Materialization_stops_at_the_limit()
     {
         var graph = await SampleKnowledgeGraph.GetAsync(SampleDatabases.Chinook);

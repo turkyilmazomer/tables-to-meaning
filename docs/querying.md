@@ -79,7 +79,8 @@ the result (extra columns are allowed), rows match as a multiset, numbers within
 
 ## Free-text questions
 
-Free text needs a model, and by default only a key the user brings answers it:
+The app's interface has no box for free text: a question of your own goes through the user's AI assistant over MCP
+([mcp.md](mcp.md)). The `/query` endpoint still answers free text for scripts and self-hosted instances, with a model:
 
 - **A key the user brings.** Sent in the `X-Llm-Api-Key` header of that request only; never stored or logged. It does
   not count against any quota.
@@ -119,7 +120,7 @@ the change affects, and what the change does to later decisions.
 | A prepared scenario, and the session's answer is the precomputed one | The precomputed scenario trace (no model) |
 | Does not touch the elements the answer relies on | The same query, run again (no model) |
 | Only metric definitions | The same query, expanded again (no model) |
-| Anything else | A new answer from a model (a key the user brings, or a free question) |
+| Anything else | Not run in the app: the user tries a prepared change, or keeps the change and asks again through their assistant (the API can still answer with a model) |
 
 **Steps 1–4 (keep the change).** Completed steps stay editable. A changed decision rebuilds the ontology from all
 decisions, computes the metric values again, rebuilds the knowledge graph, and marks later items:

@@ -724,6 +724,9 @@ shape:Track.19 sh:maxCount 1 ;
                ttm:constraintId "Track.19";
                ttm:constraintSource "Functional".
 shape:Track.20 sh:class skos:Concept;
+               sh:node [a sh:NodeShape ; 
+                        sh:property [sh:path skos:inScheme ; 
+                                     sh:hasValue <https://ontology.omerturkyilmaz.com/chinook/Genre>]];
                sh:path <https://ontology.omerturkyilmaz.com/chinook/Track.hasGenre>;
                sh:severity sh:Violation;
                ttm:constraintId "Track.20";
@@ -734,6 +737,9 @@ shape:Track.21 sh:maxCount 1 ;
                ttm:constraintId "Track.21";
                ttm:constraintSource "Functional".
 shape:Track.22 sh:class skos:Concept;
+               sh:node [a sh:NodeShape ; 
+                        sh:property [sh:path skos:inScheme ; 
+                                     sh:hasValue <https://ontology.omerturkyilmaz.com/chinook/MediaType>]];
                sh:path <https://ontology.omerturkyilmaz.com/chinook/Track.hasFormat>;
                sh:severity sh:Violation;
                ttm:constraintId "Track.22";

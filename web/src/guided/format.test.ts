@@ -36,7 +36,7 @@ describe('format', () => {
 
   it('describes assumptions about roles and labels', () => {
     expect(describeAssumption({ step: 'classifyTables', targetId: 'Genre', expected: 'Enumeration', actual: 'Concept' })).toBe(
-      'This note assumes Genre is Enumeration; you chose Concept.',
+      'This note assumes Genre is classified as “Value list”; you chose “Concept”.',
     );
     expect(describeAssumption({ step: 'nameConcepts', targetId: 'MediaType', expected: 'File Format', actual: 'Media Type' })).toBe(
       'This note assumes MediaType is labelled “File Format”; you chose “Media Type”.',

@@ -7,7 +7,6 @@ import { AnswerCard } from './AnswerCard';
 import { BreakItPanel } from './BreakItPanel';
 import { BreakResult } from './BreakCard';
 import { ImpactList } from './ImpactList';
-import { QueryBar } from './QueryBar';
 import { QueryPanel } from './QueryPanel';
 import { contribution, Outcome, TraceStages } from './QueryTraceView';
 
@@ -16,7 +15,7 @@ afterEach(() => {
 });
 
 describe('QueryPanel', () => {
-  it('asks ready-made questions without a key, points to the bar for your own and continues', async () => {
+  it('asks ready-made questions and continues', async () => {
     const onAsk = vi.fn();
     const onContinue = vi.fn();
     render(
@@ -32,9 +31,8 @@ describe('QueryPanel', () => {
       />,
     );
 
-    expect(screen.getByRole('heading', { name: 'Ready-made questions · no key needed' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Ready-made questions' })).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('Boom');
-    expect(screen.getByText(/Type your own question in the bar under the graph/)).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     await userEvent.click(screen.getAllByRole('button', { name: /Which genres brought in the most revenue\?/ })[0] ?? document.body);
     expect(onAsk).toHaveBeenCalledWith({ questionId: 'c2', ablation: true });
@@ -42,7 +40,19 @@ describe('QueryPanel', () => {
     expect(onContinue).toHaveBeenCalledOnce();
   });
 
-  it('shows the question bar in place on narrow screens', () => {
+  it('marks the questions where the ontology made the measured difference, or says there were none', () => {
+    const props = { selectedAnswerId: null, busy: false, error: null, canContinue: false, onAsk: vi.fn(), onShowAnswer: vi.fn(), onContinue: vi.fn() };
+    const { rerender } = render(<QueryPanel {...props} questions={questionsView} differenceIds={new Set(['c2'])} />);
+    expect(screen.getByText('Measured: here only the answer with the ontology is right')).toBeInTheDocument();
+    expect(screen.queryByText(/open the Aero sample/)).not.toBeInTheDocument();
+
+    rerender(<QueryPanel {...props} questions={questionsView} noDifference />);
+    expect(screen.queryByText('Measured: here only the answer with the ontology is right')).not.toBeInTheDocument();
+    expect(screen.getByText(/open the Aero sample/)).toBeInTheDocument();
+  });
+
+  it('points to the AI assistant for questions of your own', async () => {
+    const onOpenAssistant = vi.fn();
     render(
       <QueryPanel
         questions={{ ...questionsView, history: [] }}
@@ -53,12 +63,14 @@ describe('QueryPanel', () => {
         onAsk={vi.fn()}
         onShowAnswer={vi.fn()}
         onContinue={vi.fn()}
-        composer={<p>bar here</p>}
+        onOpenAssistant={onOpenAssistant}
       />,
     );
 
-    expect(screen.getByText('bar here')).toBeInTheDocument();
-    expect(screen.queryByText(/Type your own question in the bar/)).not.toBeInTheDocument();
+    expect(screen.getByText(/ask it with your own AI assistant/)).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Connect your assistant' }));
+    expect(onOpenAssistant).toHaveBeenCalledOnce();
     expect(screen.queryByRole('button', { name: 'Continue to Break it' })).not.toBeInTheDocument();
   });
 });
@@ -210,7 +222,7 @@ describe('Break it', () => {
     const onKeep = vi.fn();
     const onDiscard = vi.fn();
     const change = { step: 'defineMetrics' as const, targetId: 'revenue', value: { metric: { label: 'Revenue', description: null, grain: 'Invoice', expression: 'SUM(Invoice.Total)', format: 'currency' as const } } };
-    render(<BreakResult result={breakView} busy={false} apiKey="" onApiKey={vi.fn()} onRetry={vi.fn()} onKeep={onKeep} onDiscard={onDiscard} changes={[change]} />);
+    render(<BreakResult result={breakView} busy={false} onKeep={onKeep} onDiscard={onDiscard} changes={[change]} />);
 
     expect(screen.getByRole('heading', { name: 'The change' })).toBeInTheDocument();
     expect(screen.getByText('Revenue · SUM(Invoice.Total)')).toBeInTheDocument();
@@ -230,30 +242,18 @@ describe('Break it', () => {
 
   it('discards the change at once', async () => {
     const onDiscard = vi.fn();
-    render(<BreakResult result={breakView} busy={false} apiKey="" onApiKey={vi.fn()} onRetry={vi.fn()} onKeep={vi.fn()} onDiscard={onDiscard} />);
+    render(<BreakResult result={breakView} busy={false} onKeep={vi.fn()} onDiscard={onDiscard} />);
 
     await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
     expect(onDiscard).toHaveBeenCalledOnce();
   });
 
-  it('asks for a key when the change needs a new query', async () => {
-    const onRetry = vi.fn();
-    render(
-      <BreakResult
-        result={{ ...breakView, after: null, needsModel: true, marks: [] }}
-        busy={false}
-        apiKey="sk"
-        onApiKey={vi.fn()}
-        onRetry={onRetry}
-        onKeep={vi.fn()}
-        onDiscard={vi.fn()}
-      />,
-    );
+  it('points to the prepared changes and the assistant when a change needs a new query', () => {
+    render(<BreakResult result={{ ...breakView, after: null, needsModel: true, marks: [] }} busy={false} onKeep={vi.fn()} onDiscard={vi.fn()} />);
 
     expect(screen.getByText(/This change needs a new query/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Run with this change' })).not.toBeInTheDocument();
     expect(screen.getByText('No later decision was affected.')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Run with this change' }));
-    expect(onRetry).toHaveBeenCalledOnce();
   });
 
   it('words every kind of mark', () => {
@@ -279,36 +279,6 @@ describe('Break it', () => {
     expect(screen.getByText(/updated: Genre was renamed/)).toBeInTheDocument();
     expect(screen.getByText(/removed: the item no longer exists/)).toBeInTheDocument();
     expect(screen.getByText(/new: a new item needs an answer/)).toBeInTheDocument();
-  });
-});
-
-describe('QueryBar', () => {
-  it('asks free text with or without the schema-only answer, once a key is there', async () => {
-    const onAsk = vi.fn();
-    const onApiKey = vi.fn();
-    const props = { busy: false, serverModel: false, onApiKey, onAsk };
-    const { rerender } = render(<QueryBar {...props} enabled={false} apiKey="" />);
-    expect(screen.getByRole('textbox')).toBeDisabled();
-
-    rerender(<QueryBar {...props} enabled apiKey="" />);
-    await userEvent.type(screen.getByRole('textbox', { name: 'Ask a question' }), 'How many tracks?{Enter}');
-    expect(onAsk).not.toHaveBeenCalled();
-    await userEvent.type(screen.getByLabelText(/Your Claude API key/), 'k');
-    expect(onApiKey).toHaveBeenCalledWith('k');
-
-    rerender(<QueryBar {...props} enabled apiKey="sk" />);
-    expect(screen.getByRole('button', { name: 'API key added' })).toBeInTheDocument();
-    await userEvent.click(screen.getByLabelText('Also answer without the ontology (schema only)'));
-    await userEvent.click(screen.getByRole('button', { name: 'Ask' }));
-    expect(onAsk).toHaveBeenCalledWith('How many tracks?', false);
-    expect(screen.getByRole('textbox', { name: 'Ask a question' })).toHaveValue('');
-  });
-
-  it('needs no key with the server model and shows the free quota', () => {
-    render(<QueryBar enabled busy={false} serverModel remaining={{ remaining: 2, limit: 3 }} apiKey="" onApiKey={vi.fn()} onAsk={vi.fn()} />);
-
-    expect(screen.getByText('Free questions left today: 2 of 3.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /API key/ })).not.toBeInTheDocument();
   });
 });
 

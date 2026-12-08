@@ -9,7 +9,8 @@ cevaplarken onu nasıl kullandığını adım adım, yaparak öğretir.
 
 Bir örnek veritabanı seç (ya da kendi SQLite dosyanı yükle) ve altı adımdan geç. Her adımda önce sen karar verirsin;
 sonra sistemin ne önerdiğini ve nedenini görürsün: çalışan kural, kanıtı ve bir AI modeli işin içindeyse onun güveni ve
-gerekçesi. Sonunda düz bir dille soru sorarsın ve aynı sorunun ontolojiyle ve ontolojisiz cevaplandığını görürsün.
+gerekçesi. Sonunda hazır soruları seçersin ya da kendi sorunu AI asistanınla MCP üzerinden sorarsın; aynı sorunun
+ontolojiyle ve ontolojisiz cevaplandığını görürsün.
 
 **Canlı demo:** https://ontology.omerturkyilmaz.com (arayüz tarayıcın Türkçeyse Türkçe açılır)
 
@@ -47,7 +48,8 @@ adımın rehberinde bir **Perde arkası** bölümü var.
 ## Diller
 
 Arayüz İngilizce ve Türkçedir: tarayıcının dilini izler, başlıktaki seçim de tercihini hatırlar. Örneklerin rehber
-notları ve hazır soruları şimdilik İngilizce.
+notları, adım girişleri, hazır soruları ve açıklamaları da Türkçe gösterilir. Modelin kendi metinleri (AI önerilerinin
+gerekçeleri, hazır cevabın hazırlandığı İngilizce soru) İngilizce kalır ve uygulama bunu belirtir.
 
 <a id="kurulum"></a>
 
@@ -79,8 +81,8 @@ ekle.
    ```
 
 4. Terminalde `Now listening on: http://[::]:8080` yazınca tarayıcında **http://localhost:8080** adresini aç.
-5. **Bir örnek seç** ve adımları izle. Hazır sorular API anahtarı gerektirmez. Kendi soruların için 5. adımda bir
-   Claude API anahtarı yapıştır; anahtar o tarayıcı sekmesinde kalır ve hiç saklanmaz.
+5. **Bir örnek seç** ve adımları izle. Uygulamanın hiçbir yerinde API anahtarı gerekmez. Kendi sorularını AI
+   asistanınla MCP üzerinden sor ([Kendi AI asistanınla sor](#kendi-ai-asistaninla-sor)).
 6. **Durdurmak için** terminale dön ve Ctrl+C'ye bas. Daha sonra **güncellemek için**
    `docker pull ghcr.io/turkyilmazomer/tables-to-meaning:1` çalıştır ve yeniden başlat.
 
@@ -101,10 +103,10 @@ Geliştirme için (.NET 10 SDK ve Node 22):
 dotnet run --project src/TablesToMeaning.AppHost     # API + Vite geliştirme sunucusu, Aspire paneliyle
 ```
 
-Örnekler için API anahtarı gerekmez: hazır sorular anahtarsız çalışır. Kendi veritabanında AI önerileri almak ya da
-kendi sorularını sormak için [docs/llm-providers.md](docs/llm-providers.md) (İngilizce) sayfasına bak (Claude, Ollama
-üzerinden yerel bir model ya da OpenAI uyumlu herhangi bir uç nokta). Tarayıcıda kendi anahtarını da kullanabilirsin:
-her istekle gönderilir, hiç saklanmaz ve loglanmaz.
+Uygulama API anahtarı istemez: hazır sorular önceden hesaplandı, kendi soruların AI asistanınla MCP üzerinden gider.
+Sunucunun yüklenen veritabanlarında AI önerisi üretmesi için işletmecisi bir sağlayıcı ayarlar:
+[docs/llm-providers.md](docs/llm-providers.md) (İngilizce; Claude, Ollama üzerinden yerel bir model ya da OpenAI uyumlu
+herhangi bir uç nokta).
 
 <a id="kendi-ai-asistaninla-sor"></a>
 <a id="claudeunla-sor"></a>

@@ -40,7 +40,7 @@ yazar.
 | R2RML | Bir SQL tablosunun satırlarının RDF üçlülerine nasıl dönüşeceğini söyleyen W3C dili. |
 | SHACL | Verinin uyması gereken kurallar için W3C dili ("her uçuşun tam bir uçağı vardır"). |
 | Bilgi grafı | Veritabanının satırları üçlüler olarak, artı kuralların onlardan çıkardığı üçlüler. |
-| Ayrıntı düzeyi (grain) | Bir metrik için: her satırı bir kez sayılan tablo. |
+| Ayrıntı düzeyi (grain) | Bir metrik için: satırlarını birer kez saydığı tablo. |
 
 <a id="step-1"></a>
 
@@ -90,9 +90,9 @@ gösterdiği) olan bir **OWL nesne özelliğine** dönüşür. İşaretledikleri
 | İşaretlediğin | Ontolojide | Etkisi |
 |---|---|---|
 | `reportsTo` gibi bir ad ve bir yön | `rdfs:domain` ve `rdfs:range` ile `owl:ObjectProperty` | Ajan onu bir birleştirmede izleyebilir |
-| Fonksiyonel (satır başına tek değer) | `owl:FunctionalProperty` | Bir SHACL denetimi: en fazla bir değer |
+| Fonksiyonel (satır başına tek değer) | `owl:FunctionalProperty` | Bir SHACL denetimi: en fazla bir değer. OWL'da fonksiyonel özellik bir denetim değildir (iki değer aynı birey sayılır) ve çıkarım motoru onu kullanmaz |
 | Ters yön için bir ad | `owl:inverseOf` | Çıkarım motoru ters bağlantıları ekler |
-| Zincir (geçişli) | Geçişli bir özellik | Çıkarım motoru dolaylı bağlantıları ekler (a, b'ye bağlı; b, c'ye → a, c'ye) |
+| Zincir (geçişli) | İlişkinin alt özelliği olduğu (`rdfs:subPropertyOf`) ayrı, geçişli bir özellik (`reportsToChain`) | Çıkarım motoru dolaylı bağlantıları (a, b'ye; b, c'ye → a reportsToChain c) zincir özelliğine ekler; ilişkinin kendisi doğrudan bağlantı anlamını korur ve fonksiyonel kalabilir. OWL 2 DL'de bir özellik hem fonksiyonel hem geçişli olamaz |
 | Her değer için bir sınıf (yalnızca kısa listeler) | `owl:hasValue` sınıfları | Örneğin *Aircraft (In maintenance)* |
 
 **Adım tamamlanınca bilgi grafı** arka planda kurulur:
@@ -104,7 +104,8 @@ gösterdiği) olan bir **OWL nesne özelliğine** dönüşür. İşaretledikleri
    geçişli, simetrik, `hasValue`) yeni bir şey çıkmayana kadar çalıştırır. Her kuralın okunur bir SPARQL tanımı da vardır
    ve bir test ikisinin aynı sonucu verdiğini denetler. Çıkarılan her üçlü kuralını ve öncüllerini hatırlar.
 4. **SHACL doğrulaması.** Şekiller şemadan (`NOT NULL`, tipler, yabancı anahtarlar, fonksiyonel) ve veriden (satırların
-   %95'inde dolu bir kolon, değerlerin %95'inin uyduğu bir desen) gelir. Kalite raporu ihlalleri listeler.
+   %95'inde dolu bir kolon, değerlerin %95'inin uyduğu bir desen) gelir. Bir değer listesine giden ilişki, değerin o
+   listede olduğunu da (`skos:inScheme`) denetler. Kalite raporu ihlalleri listeler.
 
 Grafın **Veri** görünümü bu bireyleri gösterir; kesik çizgi, çıkarılmış bir bağlantıdır. "Neden?" kuralı ve öncülleri
 gösterir: hangi tablo, satır ve kolon, ve 3. adımdaki hangi kararın.
@@ -145,6 +146,9 @@ flowchart LR
     G --> R["Sonuç ve iz"]
 ```
 
+Hazır cevaplar rehberin ontolojisiyle bu şekilde üretildi. Uygulamanın arayüzünde kendi sorun için bir kutu yok:
+onu AI asistanınla MCP üzerinden sorarsın (aşağıda); modelin aşamalarını asistan kendisi yapar.
+
 1. **Bağlama (model).** Model ontolojinin öğelerini kimlikleriyle alır ve sorudaki ifadeleri onlara bağlar. Yalnızca
    JSON ile cevap verir.
 2. **Kapsam denetimi (kurallar).** Temel bir ifadenin karşılığı yoksa SQL yazılmaz ve cevap neyin eksik olduğunu söyler.
@@ -161,13 +165,14 @@ ele alır.
 **Ontolojisiz karşılaştırma.** Aynı soru yalnızca `CREATE TABLE` ifadeleriyle de cevaplanır (1–3. aşamalar atlanır).
 İki cevap arasındaki fark, ontolojinin kattığı şeydir.
 
-**Kendi ajanınla (MCP).** Ajanın (claude.ai, Claude Desktop, VS Code, Cursor, Claude Code) 1. ve 4. aşamaları uygulamanın
-araçlarıyla kendisi yapabilir: ontolojiyi okur (`get_ontology`), yolları ister (`find_paths`, 3. aşamadaki aynı planlayıcı)
+**Kendi soruların: AI asistanınla (MCP).** Asistanın (claude.ai, Claude Desktop, VS Code, Cursor, Claude Code ve
+diğerleri) 1. ve 4. aşamaları uygulamanın araçlarıyla kendisi yapar: ontolojiyi okur (`get_ontology`), yolları ister (`find_paths`, 3. aşamadaki aynı planlayıcı)
 ve tek bir SELECT gönderir (`run_query`); sorgu aynı korumadan geçer. Sunucu hiç model çağırmaz. Bkz.
 [mcp.tr.md](mcp.tr.md).
 
 **Hazır sorular** rehberin ontolojisiyle bu şekilde bir kez cevaplandı ve izleri saklandı. Senin oturumunda saklanan
-SQL, veritabanının senin kopyasında yeniden çalışır; bu yüzden anahtar ve model gerekmez.
+SQL, veritabanının senin kopyasında yeniden çalışır; bu yüzden model gerekmez. Liste, son ölçümde yalnızca ontolojili
+cevabın doğru olduğu soruları işaretler ([query-evaluation.md](query-evaluation.md), İngilizce).
 
 <a id="step-6"></a>
 
@@ -175,8 +180,34 @@ SQL, veritabanının senin kopyasında yeniden çalışır; bu yüzden anahtar v
 
 Bir değişiklik (örneğin "her gecikmeyi geç say") kararlarının bir kopyasına uygulanır. Ontoloji şemadan ve bu
 kararlardan yeniden kurulur, aynı soru önce ve sonra çalıştırılır. Yalnızca bir metrik değiştiyse kayıtlı sorgu yeni
-tanımla, model olmadan yeniden açılır. Değişen karardan sonraki kararlar gözden geçirilmek üzere işaretlenir, çünkü her
+tanımla, model olmadan yeniden açılır. Yeni sorgu gerektiren bir değişiklik uygulamada çalıştırılmaz: hazır bir
+değişikliği dene ya da değişikliği tutup soruyu AI asistanınla yeniden sor. Değişen karardan sonraki kararlar gözden geçirilmek üzere işaretlenir, çünkü her
 adım öncekilerden hesaplanır.
+
+<a id="rules"></a>
+
+## Kuralların kodları
+
+Uygulama her kural önerisini onu üreten kuralın koduyla etiketler.
+
+| Kod | Adım | Kural |
+|---|---|---|
+| C1 | 1 | Birincil anahtar tam olarak iki yabancı anahtardan oluşuyor ve başka kolon yok: bağlantı tablosu. |
+| C2 | 1 | Tek bir metin kolonu, dışarı giden yabancı anahtar yok, başka tablolar ona başvuruyor: değer listesi. |
+| C3 | 1 | Bunların dışında her şey: kavram. |
+| N1–N4 | 2 | Tablo adını kelimelere böl (N1), son kelimeyi tekil yap (N2), her kelimeyi büyük harfle başlat ama ID gibi kısa büyük harfli kelimeleri koru (N3) ve farklıysa ham tablo adını eş anlamlı olarak öner (N4). |
+| R1 | 3 | Ad: Id/ID/_id/Key ekini at ve başına "has" koy; ek yoksa kolon adını camelCase olarak koru. |
+| R2 | 3 | Yön: yabancı anahtarın yönü. |
+| R3 | 3 | Fonksiyonel: kendi tablosuna başvurmayan bir yabancı anahtar satır başına tek değer tutar. |
+| R4 | 3 | Zincir: kendi tablosuna başvuran bir yabancı anahtar fonksiyonel değil, zincir (geçişli) olarak önerilir. |
+| R5 | 3 | Bağlantı tablosu: ilk anahtarın hedefinden ikincisine çoktan çoğa bir ilişki; adı "has" + hedefin etiketi, özelliği yok. |
+| R6 | 3 | Hedef bir değer listesi: değer kümesi listenin kavram şemasıdır. Ters ad önerilmez. |
+| MT1 | 4 | Gelir: fiyat ve miktarı olan ilk kavram tablosunda fiyat × miktar toplamı (indirim kolonu varsa × 1 − indirim). |
+| MT2 | 4 | Satılan adet: miktar toplamı. |
+| MT3 | 4 | Ortalama sipariş değeri: gelirin farklı üst satır sayısına bölümü (InvoiceLine → Invoice). |
+| MT4 | 4 | Kullanım oranı: bir sayım kolonunun çoktan bire ilişkilerle ulaşılan bir kapasite kolonuna bölümü. |
+| MT5 | 4 | Zamanında: dakika cinsinden gecikme tutan bir kolonda 15 dakikadan az geç kalan satırların payı (sektörün D15/A15'i). |
+| MT6 | 4 | Ortalama gecikme: o kolonun tüm satırlar üzerindeki ortalaması. |
 
 ## AI modeli ne yapar, ne asla yapmaz
 
@@ -186,7 +217,7 @@ adım öncekilerden hesaplanır.
 | Sorudaki kelimeleri ontoloji öğelerine bağlar | Ontolojinin sorunun gerektirdiğinden fazlasını görmek |
 | Bir soru için tek bir SELECT yazar | Kendi başına bir şey çalıştırmak: sorguyu sunucu korumadan geçirerek çalıştırır |
 
-Modelin her cevabı bir şemaya göre denetlenen JSON'dur; her çıktıyı sunucu kendisi üretir.
+Modelin her cevabı bir şemaya göre denetlenen JSON'dur; her çıktıyı sunucu kendisi üretir. Kendi sözlüğünün terimleri (`ttm:`; köken, kaynak ve metrikler için) [vocabulary.md](vocabulary.md) sayfasında listelenir (İngilizce).
 
 ## Kodda nerede
 

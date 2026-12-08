@@ -5,7 +5,6 @@ import type { Ontology } from '../api/types';
 import { t } from '../i18n';
 import { formatAnswer } from '../guided/format';
 import { ImpactList } from './ImpactList';
-import { KeyField } from './KeyField';
 import { Comparison } from './QueryTraceView';
 
 interface ChangeEditorProps {
@@ -106,9 +105,6 @@ export function ChangeEditor({ sessionId, step, targetId, busy, onRun }: ChangeE
 interface BreakResultProps {
   result: BreakView;
   busy: boolean;
-  apiKey: string;
-  onApiKey: (value: string) => void;
-  onRetry: () => void;
   onKeep: () => void;
   onDiscard: () => void;
   /** The decisions that were changed for this run. */
@@ -132,7 +128,7 @@ function ChangeLine({ change }: { change: DecisionChange }) {
  * Before and after a what-if change: the change itself, whether the result changed, the two queries and results, and
  * what it does to later decisions. Nothing is saved unless the user keeps the change and confirms it.
  */
-export function BreakResult({ result, busy, apiKey, onApiKey, onRetry, onKeep, onDiscard, changes = [] }: BreakResultProps) {
+export function BreakResult({ result, busy, onKeep, onDiscard, changes = [] }: BreakResultProps) {
   const [confirming, setConfirming] = useState(false);
   return (
     <div className="break-result">
@@ -158,13 +154,7 @@ export function BreakResult({ result, busy, apiKey, onApiKey, onRetry, onKeep, o
           <Comparison left={result.before} right={result.after} leftTitle={t('breakIt.before')} rightTitle={t('breakIt.after')} />
         </section>
       ) : (
-        <div className="answer-form">
-          <p className="panel__hint">{t('breakIt.needsModel')}</p>
-          <KeyField apiKey={apiKey} onChange={onApiKey} need={t('key.need.breakIt')} />
-          <button type="button" className="button button--primary" disabled={busy || apiKey.trim().length === 0} onClick={onRetry}>
-            {t('breakIt.try')}
-          </button>
-        </div>
+        <p className="notice">{t('breakIt.needsModel')}</p>
       )}
       {changes.length === 0 && result.changedElements.length > 0 && <p className="facts__meta">{t('breakIt.changed', { list: result.changedElements.join(', ') })}</p>}
       <section className="inspector__section">
@@ -218,8 +208,6 @@ interface BreakCardProps {
   edit: { step: GuidedStep; targetId: string } | null;
   result: BreakView | null;
   busy: boolean;
-  apiKey: string;
-  onApiKey: (value: string) => void;
   onRun: (change: DecisionChange | null) => void;
   onKeep: () => void;
   onDiscard: () => void;
@@ -227,7 +215,7 @@ interface BreakCardProps {
 }
 
 /** Step 6, right panel: the change being tried and its result. */
-export function BreakCard({ sessionId, title, edit, result, busy, apiKey, onApiKey, onRun, onKeep, onDiscard, changes = [] }: BreakCardProps) {
+export function BreakCard({ sessionId, title, edit, result, busy, onRun, onKeep, onDiscard, changes = [] }: BreakCardProps) {
   return (
     <article className="decision-card break-card" aria-labelledby="break-card-title">
       <h3 id="break-card-title" className="decision-card__title">
@@ -238,11 +226,6 @@ export function BreakCard({ sessionId, title, edit, result, busy, apiKey, onApiK
         <BreakResult
           result={result}
           busy={busy}
-          apiKey={apiKey}
-          onApiKey={onApiKey}
-          onRetry={() => {
-            onRun(null);
-          }}
           onKeep={onKeep}
           onDiscard={onDiscard}
           changes={changes}

@@ -95,19 +95,14 @@ export function parseServerSentEvents(buffer: string): { events: LlmEvent[]; res
   return { events, rest };
 }
 
-/**
- * Generates AI suggestions and reports progress. A key the user brings is sent in a header for this request only;
- * it is never stored in the browser.
- */
+/** Generates AI suggestions with the server's configured provider and reports progress. */
 export async function generateLlmSuggestions(
   sessionId: string,
   dataPolicy: DataPolicy,
   model: string | null,
-  apiKey: string | null,
   onEvent: (event: LlmEvent) => void,
 ): Promise<void> {
   const headers = new Headers({ Accept: 'text/event-stream', 'Content-Type': 'application/json' });
-  if (apiKey) headers.set('X-Llm-Api-Key', apiKey);
   const response = await fetch(`${base(sessionId)}/suggestions`, { method: 'POST', headers, body: JSON.stringify({ dataPolicy, model }) });
   if (!response.ok || !response.body) {
     throw new ApiError(response.statusText, response.status);

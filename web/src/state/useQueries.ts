@@ -24,7 +24,6 @@ export function useQueries(sessionId: string | null, available: boolean) {
   } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [apiKey, setApiKey] = useState('');
 
   const questions = sessionId && state?.sessionId === sessionId ? state.questions : null;
   const answer = sessionId && answerState?.sessionId === sessionId ? answerState.view : null;
@@ -79,11 +78,11 @@ export function useQueries(sessionId: string | null, available: boolean) {
     (request: AskRequest) => {
       if (!sessionId) return Promise.resolve();
       return run(async () => {
-        setAnswer(await askQuestion(sessionId, request, apiKey.trim() || null));
+        setAnswer(await askQuestion(sessionId, request));
         await reload();
       });
     },
-    [run, reload, sessionId, apiKey, setAnswer],
+    [run, reload, sessionId, setAnswer],
   );
 
   const showAnswer = useCallback(
@@ -97,10 +96,10 @@ export function useQueries(sessionId: string | null, available: boolean) {
     (request: BreakRequest) => {
       if (!sessionId) return Promise.resolve();
       return run(async () => {
-        setBroken(await breakIt(sessionId, request, apiKey.trim() || null));
+        setBroken(await breakIt(sessionId, request));
       });
     },
-    [run, sessionId, apiKey, setBroken],
+    [run, sessionId, setBroken],
   );
 
   return {
@@ -109,8 +108,6 @@ export function useQueries(sessionId: string | null, available: boolean) {
     broken: active ? broken : null,
     busy,
     error,
-    apiKey,
-    setApiKey,
     ask,
     showAnswer,
     /** Shows an answer that arrived from elsewhere (the user's agent) and reloads the list it belongs to. */

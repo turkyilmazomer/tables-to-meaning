@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ItemReveal, MatchResult, Suggestion } from '../api/guided';
 import { getLocale, t } from '../i18n';
+import { rulesDocsUrl } from './BehindTheScenes';
 import { sampleLang, sampleText } from '../i18n/sampleContent';
 import { describeAssumption, describeField, evidenceText, formatAnswer, sameProposal, servedModel } from '../guided/format';
 
@@ -115,6 +116,11 @@ export function RevealPanel({ reveal }: { reveal: ItemReveal }) {
         applied={ai !== null && reveal.appliedSource === 'rule'}
       >
         <p className="suggestion__why">{reveal.suggestion.provenance.evidence.map(evidenceText).join(' ')}</p>
+        {rule && (
+          <a className="suggestion__rule-link" href={rulesDocsUrl()} target="_blank" rel="noopener noreferrer">
+            {t('reveal.ruleDocs', { rule })}
+          </a>
+        )}
       </SuggestionCard>
 
       {ai && (

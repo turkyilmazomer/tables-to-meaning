@@ -125,15 +125,20 @@ public static class ShapeBuilder
         }
     }
 
-    /// <summary>Relationships whose subject is this class: the object's class, and at most one object when functional.</summary>
+    /// <summary>
+    /// Relationships whose subject is this class: the object's class (for a value list, a concept of that list's scheme),
+    /// and at most one object when functional.
+    /// </summary>
     private static IEnumerable<PropertyConstraint> RelationshipConstraints(OntologyModel ontology, OntClass ontClass)
     {
         var enumerations = ontology.Classes.Where(candidate => candidate.Role == TableRole.Enumeration).Select(candidate => candidate.Id).ToHashSet(StringComparer.Ordinal);
         foreach (var property in ontology.ObjectProperties.Where(property => property.DomainClassId == ontClass.Id && property.Source != ObjectPropertySource.Chain))
         {
             var path = ontology.BaseIri + property.Id;
-            var range = enumerations.Contains(property.RangeClassId) ? RdfVocabulary.SkosConcept : ontology.BaseIri + property.RangeClassId;
-            yield return new PropertyConstraint(string.Empty, path, null, ConstraintSource.ForeignKey, ShapeSeverity.Violation, ClassIri: range);
+            var valueList = enumerations.Contains(property.RangeClassId);
+            var range = valueList ? RdfVocabulary.SkosConcept : ontology.BaseIri + property.RangeClassId;
+            var scheme = valueList ? ontology.BaseIri + property.RangeClassId : null;
+            yield return new PropertyConstraint(string.Empty, path, null, ConstraintSource.ForeignKey, ShapeSeverity.Violation, ClassIri: range, SchemeIri: scheme);
             if (property.Characteristics.Contains(PropertyCharacteristic.Functional))
             {
                 yield return new PropertyConstraint(string.Empty, path, null, ConstraintSource.Functional, ShapeSeverity.Violation, MaxCount: 1);

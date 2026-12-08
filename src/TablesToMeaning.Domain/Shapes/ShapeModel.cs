@@ -94,6 +94,7 @@ public sealed record NodeShape(
 /// <param name="Pattern"><c>sh:pattern</c>.</param>
 /// <param name="MinInclusive"><c>sh:minInclusive</c>.</param>
 /// <param name="FilledShare">Share of rows with a value (usually-filled constraints).</param>
+/// <param name="SchemeIri">For a value list: the SKOS concept scheme the value must be in (<c>skos:inScheme</c>).</param>
 public sealed record PropertyConstraint(
     string Id,
     string PathIri,
@@ -106,7 +107,8 @@ public sealed record PropertyConstraint(
     string? ClassIri = null,
     string? Pattern = null,
     decimal? MinInclusive = null,
-    double? FilledShare = null)
+    double? FilledShare = null,
+    string? SchemeIri = null)
 {
     /// <summary>Gets a value indicating whether the constraint was inferred from the data rather than declared.</summary>
     public bool InferredFromData => Source is ConstraintSource.ProfileUsuallyFilled or ConstraintSource.ProfilePattern or ConstraintSource.ProfileNonNegative;

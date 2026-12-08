@@ -61,12 +61,12 @@ export function useLlm(sessionId: string | null, ready: boolean, onChanged: () =
   );
 
   const generate = useCallback(
-    (dataPolicy: DataPolicy, model: string | null, apiKey: string | null) =>
+    (dataPolicy: DataPolicy, model: string | null) =>
       run(async () => {
         if (!sessionId) return;
         const outcome: { failure: string | null } = { failure: null };
         try {
-          await generateLlmSuggestions(sessionId, dataPolicy, model, apiKey, (event) => {
+          await generateLlmSuggestions(sessionId, dataPolicy, model, (event) => {
             if (event.type === 'llm.table') setProgress({ done: event.done, total: event.total });
             if (event.type === 'llm.failed') outcome.failure = event.message ?? event.type;
           });

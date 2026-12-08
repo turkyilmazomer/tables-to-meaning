@@ -41,8 +41,6 @@ describe('BreakCard', () => {
         edit={{ step: 'defineMetrics', targetId: 'revenue' }}
         result={null}
         busy={false}
-        apiKey=""
-        onApiKey={vi.fn()}
         onRun={onRun}
         onKeep={vi.fn()}
         onDiscard={vi.fn()}
@@ -82,8 +80,6 @@ describe('BreakCard', () => {
         edit={{ step: 'defineRelationships', targetId: 'revenue' }}
         result={null}
         busy={false}
-        apiKey=""
-        onApiKey={vi.fn()}
         onRun={onRun}
         onKeep={vi.fn()}
         onDiscard={vi.fn()}
@@ -112,8 +108,6 @@ describe('BreakCard', () => {
         edit={{ step: 'nameConcepts', targetId: 'revenue' }}
         result={null}
         busy={false}
-        apiKey=""
-        onApiKey={vi.fn()}
         onRun={onRun}
         onKeep={vi.fn()}
         onDiscard={vi.fn()}
@@ -131,9 +125,8 @@ describe('BreakCard', () => {
     });
   });
 
-  it('shows the result and retries a change that needs a model', async () => {
+  it('shows the result of a change that needs a model without asking for a key', () => {
     guided.fetchStep.mockRejectedValue(new Error('gone'));
-    const onRun = vi.fn();
     render(
       <BreakCard
         sessionId="s1"
@@ -142,15 +135,13 @@ describe('BreakCard', () => {
         edit={null}
         result={{ ...breakView, after: null, needsModel: true }}
         busy={false}
-        apiKey="sk"
-        onApiKey={vi.fn()}
-        onRun={onRun}
+        onRun={vi.fn()}
         onKeep={vi.fn()}
         onDiscard={vi.fn()}
       />,
     );
 
-    await userEvent.click(screen.getByRole('button', { name: 'Run with this change' }));
-    expect(onRun).toHaveBeenCalledWith(null);
+    expect(screen.getByText(/This change needs a new query/)).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 });

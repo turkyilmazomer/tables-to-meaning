@@ -6,7 +6,8 @@ public sealed class SpaFallbackTests(ApiFactory factory) : IClassFixture<ApiFact
 {
     [Theory]
     [InlineData("/")]
-    [InlineData("/explore/chinook")]
+    [InlineData("/app")]
+    [InlineData("/watch/abcdefgh12345678")]
     public async Task Client_routes_serve_the_spa_index(string path)
     {
         using var client = factory.CreateClient();
