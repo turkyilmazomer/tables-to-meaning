@@ -2265,6 +2265,12 @@ input[type='file']::file-selector-button:hover {
     border-color: var(--border-strong);
   }
 
+  .watch-shell .app-header__actions .watch-shell__try {
+    min-height: 44px;
+    margin-right: 0;
+    border-color: var(--accent);
+  }
+
   .watch-shell__detail {
     padding: 16px;
   }
@@ -2378,6 +2384,14 @@ input[type='file']::file-selector-button:hover {
 .app-header__actions .button,
 .app-header__actions .chip {
   min-height: var(--control-sm);
+}
+
+/* The example and watch pages: the way into the app, said plainly and set apart from the settings. */
+.app-header__actions .watch-shell__try {
+  min-height: var(--control-md);
+  margin-right: 8px;
+  padding: 0 14px;
+  font-weight: 600;
 }
 
 /* The six steps: a rail; done steps carry a check, the viewed one is filled, the open one waiting is ringed. */
@@ -3864,26 +3878,26 @@ input[type='file']::file-selector-button:hover {
   }
 }
 
-/* The product mark: an indigo tile with three linked points. */
+/* The product mark: an indigo tile with three white linked points, the same in both themes (and as the favicon). */
 .brand-mark {
   flex: none;
   display: block;
 }
 
 .brand-mark__tile {
-  fill: var(--accent);
+  fill: light-dark(#3b4396, #545dcc);
 }
 
 .brand-mark__line {
   fill: none;
-  stroke: var(--on-accent);
+  stroke: #ffffff;
   stroke-width: 1.2;
   stroke-linecap: round;
-  opacity: 0.7;
+  opacity: 0.75;
 }
 
 .brand-mark__node {
-  fill: var(--on-accent);
+  fill: #ffffff;
 }
 
 /* A note that the model's reason is shown as the model wrote it. */
@@ -4241,11 +4255,11 @@ input[type='file']::file-selector-button:hover {
 .landing__footer-brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   color: var(--text);
-  font-size: var(--fs-base);
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-size: var(--fs-lg);
+  font-weight: 750;
+  letter-spacing: -0.025em;
   text-decoration: none;
   white-space: nowrap;
 }

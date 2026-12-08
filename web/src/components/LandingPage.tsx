@@ -114,7 +114,7 @@ export function LandingPage({ onUpload }: { onUpload: (file: File) => void }) {
     <div className="landing">
       <header className="landing__header">
         <a className="landing__brand" href="/">
-          <BrandMark />
+          <BrandMark size={24} />
           {t('app.title')}
         </a>
         <div className="landing__actions">

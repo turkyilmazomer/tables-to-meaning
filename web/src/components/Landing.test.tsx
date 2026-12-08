@@ -79,7 +79,7 @@ describe('Landing page and routes', () => {
     expect(await screen.findByRole('heading', { name: answer.question })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Tables to Meaning · Example · Chinook');
     expect(screen.getByRole('link', { name: 'Tables to Meaning' })).toHaveAttribute('href', '/');
-    expect(screen.getByRole('link', { name: 'Open the app' })).toHaveAttribute('href', '/app?sample=chinook');
+    expect(screen.getByRole('link', { name: 'Try this sample yourself' })).toHaveAttribute('href', '/app?sample=chinook');
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/example/chinook');
     expect(eventSource).not.toHaveBeenCalled();
     vi.unstubAllGlobals();

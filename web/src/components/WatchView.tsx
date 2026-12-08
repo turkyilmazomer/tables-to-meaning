@@ -6,6 +6,7 @@ import { t } from '../i18n';
 import { sampleText } from '../i18n/sampleContent';
 import { useAgentFeed } from '../state/useAgentFeed';
 import { BrandMark } from './BrandMark';
+import { Icon } from './Icon';
 import { AnswerCard, useStages } from './AnswerCard';
 import { LanguageSwitch } from './LanguageSwitch';
 import { ThemeSwitch } from './ThemeSwitch';
@@ -80,8 +81,9 @@ export function WatchView({ watchId, exampleId }: WatchViewProps) {
             <p className="app-tagline">{t(watchId ? 'watch.tagline' : 'example.tagline')}</p>
           </div>
           <div className="app-header__actions">
-            <a className="button button--ghost" href={watchId ? '/' : `/app?sample=${exampleId ?? 'chinook'}`}>
-              {t('watch.openApp')}
+            <a className="button button--primary watch-shell__try" href={watchId ? '/' : `/app?sample=${exampleId ?? 'chinook'}`}>
+              {t(watchId ? 'watch.tryApp' : 'example.trySample')}
+              <Icon name="arrow" size={14} />
             </a>
             <LanguageSwitch />
             <ThemeSwitch />
