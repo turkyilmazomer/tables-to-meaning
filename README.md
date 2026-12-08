@@ -60,7 +60,7 @@ docker run --rm -p 8080:8080 ghcr.io/turkyilmazomer/tables-to-meaning:1
 # open http://localhost:8080
 ```
 
-`:1` is the newest 1.x release; use `:1.0.0` to pin one version or `:latest` for the newest. Sessions are kept inside
+`:1` is the newest 1.x release; use `:1.1.0` to pin one version or `:latest` for the newest. Sessions are kept inside
 the container and disappear when it stops; to keep them, add `-v ttm-sessions:/data -e Sessions__Root=/data/sessions`.
 
 ### Step by step, without developer tools

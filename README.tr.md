@@ -64,7 +64,7 @@ docker run --rm -p 8080:8080 ghcr.io/turkyilmazomer/tables-to-meaning:1
 # http://localhost:8080 adresini aç
 ```
 
-`:1` en yeni 1.x sürümüdür; tek bir sürüme sabitlemek için `:1.0.0`, en yenisi için `:latest` kullan. Oturumlar
+`:1` en yeni 1.x sürümüdür; tek bir sürüme sabitlemek için `:1.1.0`, en yenisi için `:latest` kullan. Oturumlar
 konteynerin içinde tutulur ve konteyner durunca kaybolur; saklamak için `-v ttm-sessions:/data -e Sessions__Root=/data/sessions`
 ekle.
 
