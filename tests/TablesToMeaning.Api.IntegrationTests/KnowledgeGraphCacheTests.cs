@@ -17,7 +17,12 @@ public sealed class KnowledgeGraphCacheRunsAlone;
 [Collection(nameof(KnowledgeGraphCacheRunsAlone))]
 public sealed class KnowledgeGraphCacheTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
-    private static readonly TimeSpan Patience = TimeSpan.FromMinutes(5);
+    /// <summary>
+    /// Longer than the warm-up may legitimately take: it waits up to 3 minutes for the pipeline and 3 more for the
+    /// knowledge graph (<c>HiddenSampleSession.MaxWait</c>). On a slow CI runner under coverage it once finished after a
+    /// 5-minute patience had run out, and the test failed although the warm-up succeeded.
+    /// </summary>
+    private static readonly TimeSpan Patience = TimeSpan.FromMinutes(8);
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
