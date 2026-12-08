@@ -113,8 +113,7 @@ assistant reads the ontology through the app's tools, writes one SELECT, and the
 entered anywhere and no sign-in is needed; your assistant's own account pays for its thinking. Every query appears live
 in the app.
 
-**Address:** `https://ontology.omerturkyilmaz.com/mcp` (also `https://tables-to-meaning-production.up.railway.app/mcp`;
-your own Docker install: `http://localhost:8080/mcp`).
+**Address:** `https://ontology.omerturkyilmaz.com/mcp` (your own Docker install: `http://localhost:8080/mcp`).
 
 **Your own ontology or database, in three steps:**
 

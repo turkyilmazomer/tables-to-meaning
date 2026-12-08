@@ -24,7 +24,7 @@ flowchart TD
     GUARD --> ANS["İzi ile birlikte cevap"]
     DB -. "yalnızca CREATE TABLE" .-> SO["Ontolojisiz cevap<br/>(karşılaştırma için)"]
     KG --> WHY["Veri görünümü ve “Neden?”"]
-    ONT --> BRK["6 · Boz ve gör<br/>bir kararı değiştir, yeniden çalıştır"]
+    ONT --> BRK["6 · Bir kararı değiştir<br/>bir kararı değiştir, yeniden çalıştır"]
 ```
 
 Tek cümleyle: tablolar bir **ontolojiye** (verinin ne anlama geldiği), ontoloji ve satırlar bir **bilgi grafına**
@@ -176,7 +176,7 @@ cevabın doğru olduğu soruları işaretler ([query-evaluation.md](query-evalua
 
 <a id="step-6"></a>
 
-## 6. adım: Boz ve gör
+## 6. adım: Bir kararı değiştir
 
 Bir değişiklik (örneğin "her gecikmeyi geç say") kararlarının bir kopyasına uygulanır. Ontoloji şemadan ve bu
 kararlardan yeniden kurulur, aynı soru önce ve sonra çalıştırılır. Yalnızca bir metrik değiştiyse kayıtlı sorgu yeni
@@ -230,4 +230,4 @@ Modelin her cevabı bir şemaya göre denetlenen JSON'dur; her çıktıyı sunuc
 | Web uygulaması | `web/src` |
 
 Daha fazla ayrıntı (İngilizce): [knowledge-graph.md](knowledge-graph.md) (metrikler, eşleme, kurallar, SHACL),
-[querying.md](querying.md) (sorular, Boz ve gör), [llm-providers.md](llm-providers.md) (bir modele ne gönderilir).
+[querying.md](querying.md) (sorular, 6. adım), [llm-providers.md](llm-providers.md) (bir modele ne gönderilir).

@@ -200,7 +200,7 @@ into place, and a test reproduces the race.
 
 ### On Railway
 
-Measured on 7 December 2026 against https://tables-to-meaning-production.up.railway.app (Hobby plan, region
+Measured on 7 December 2026 against the public deployment (Hobby plan, region
 `asia-southeast1`, client in Turkey, so every request includes about 0.45 s of network round trip), with the rate
 limits raised to 1000 for the run and removed afterwards; median and maximum seconds per user, no failures:
 

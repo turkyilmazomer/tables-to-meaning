@@ -335,6 +335,7 @@ Davranış, API, MCP ve ontoloji mantığı aynı; yeni paket ve font dosyası y
 - Hero'daki üç buton kaldırıldı; tamamlanmış örnek bağlantısı örneklerin yanında.
 - Numaralı mono etiketler ve ince çizgiler yerine tam genişlik bantlar: örnekler (beyaz), kendi veritabanın (açık ton), altı adım (dolu numaralı kartlar), AI ile (her iki temada koyu lacivert bant). Sayfanın kendi daha yüksek kontrastlı paleti var; ikincil metinler koyulaştırıldı, başlıklar büyütüldü.
 - Altı adım örnek kartlarıyla aynı tarzda: üstte adıma özel renkli alan (simge ve büyük numara), altta başlık ve açıklama. Çalışma alanı ekran görüntüsü ve üst bardaki "Başla" butonu kaldırıldı.
+- Başlık "Tablolarına anlam kazandır." / "Give your tables meaning."; paylaşım görseli (`og.png`) aynı tarzda yeniden üretildi. 6. adımın Türkçe adı "Boz ve gör" yerine "Bir kararı değiştir" (kısa hali "Kararı değiştir"); belgeler de güncellendi.
 
 ### Hesaplar ve MCP OAuth (taslak, main'de değil)
 E-posta bağlantısıyla hesap, hesapta 3 ontoloji × 20 MB, Resend bildirimi (A) ve MCP için OAuth (B) çalışması `wip/accounts` dalında yedekli; main'e alınmadı. Kararlar: volume (root olarak başla, setpriv ile yetki düşür), DNS proxy kapalı, günlük 90 e-posta, OpenIddict 7.10.1 + EF Core Sqlite 10.0.15 (B için onaylı), redirect URI'de yalnızca birebir eşleşme, yönetici sayfası yok.

@@ -92,7 +92,7 @@ Kurmaya izin veren bir kodla asistan, kullanıcının uygulamada yaptığı gibi
   uygulamadakiyle aynı iz (kavramlar, graftaki yol, SQL ve sonuç). İzleme kimliği rastgeledir, bağlam kimliğinden ayrıdır
   ve bağlamla birlikte (24 saat) biter.
 - **Kendi oturumu:** sorular çalıştıkça 5. adımda görünür (sunucu gönderimli olaylar, SSE), *asistanın sordu* diye işaretlenir
-  ve cevap kartında açılır. Oturumun geçmişine eklenir; Boz ve gör de onları kullanabilir.
+  ve cevap kartında açılır. Oturumun geçmişine eklenir; 6. adım (bir kararı değiştir) da onları kullanabilir.
 
 ## Bağlantı kodları
 

@@ -25,7 +25,7 @@ ontolojiyle ve ontolojisiz cevaplandığını görürsün.
 | 3 | İlişkileri tanımla | Ad, yön, özellikler (geçişli, ters, fonksiyonel) | Nesne özellikleri, çıkarım |
 | 4 | Metrikleri tanımla | "Gelir" tam olarak nasıl hesaplanır? Tanımı onayla | Anlam katmanı (semantic layer), onaylı tanımlar |
 | 5 | Soru sor | Ajan ontolojiyle cevaplar; aynı soru ontolojisiz de sorulur | Ontolojinin değeri |
-| 6 | Boz ve gör | Bilerek yanlış bir tanımı onayla ve cevabın değiştiğini izle | İnsan onayının neden önemli olduğu |
+| 6 | Bir kararı değiştir | Bilerek yanlış bir tanımı onayla ve cevabın değiştiğini izle | İnsan onayının neden önemli olduğu |
 
 **Otomatik mod** 1–4. adımları tek tıkla tamamlar: bir örneği keşfederken rehberin cevaplarıyla (böylece hazır
 cevaplar ontolojinle eşleşir), kendi veritabanınla kurarken önerilerle. 3. adımdan sonra uygulama verinden bir bilgi
@@ -118,8 +118,7 @@ ontolojiyi uygulamanın araçlarıyla okur, tek bir SELECT yazar, sorguyu uygula
 API anahtarı girilmez, giriş de gerekmez; düşünme maliyeti asistanının kendi hesabından gider. Her sorgu uygulamada canlı
 görünür.
 
-**Adres:** `https://ontology.omerturkyilmaz.com/mcp` (ayrıca `https://tables-to-meaning-production.up.railway.app/mcp`;
-kendi Docker kurulumunda: `http://localhost:8080/mcp`).
+**Adres:** `https://ontology.omerturkyilmaz.com/mcp` (kendi Docker kurulumunda: `http://localhost:8080/mcp`).
 
 **Kendi ontolojin ya da veritabanın, üç adımda:**
 
@@ -209,7 +208,7 @@ Bu proje ise veriden başlar:
 | [docs/operations.md](docs/operations.md) | Ayarlar, barındırma (Docker, Railway), ontoloji IRI'leri, yük ve dışa aktarma denetimleri (İngilizce) |
 | [docs/llm-providers.md](docs/llm-providers.md) | Model sağlayıcıları, neyin gönderildiği, örnek önerilerinin önceden hesaplanması (İngilizce) |
 | [docs/knowledge-graph.md](docs/knowledge-graph.md) | Metrikler, eşleme, çıkarım kuralları, SHACL (İngilizce) |
-| [docs/querying.md](docs/querying.md) | Sorular, ontolojili / ontolojisiz karşılaştırma, Boz ve gör, kotalar (İngilizce) |
+| [docs/querying.md](docs/querying.md) | Sorular, ontolojili / ontolojisiz karşılaştırma, bir kararı değiştirmek (6. adım), kotalar (İngilizce) |
 | [docs/evaluation.md](docs/evaluation.md) | AI önerilerinin nasıl değerlendirildiği (İngilizce) |
 | [docs/query-evaluation.md](docs/query-evaluation.md) | Sorgu karşılaştırmasının sonuçları (İngilizce) |
 | [samples/README.md](samples/README.md) | Örnek veritabanları, kaynakları ve lisansları (İngilizce) |
