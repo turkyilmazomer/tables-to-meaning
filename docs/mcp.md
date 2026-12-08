@@ -24,16 +24,18 @@ Setup per assistant, with the plans each one supports and the official sources:
 | Microsoft Copilot Studio | MCP tool in an agent, auth *None* allowed | Business licence |
 | VS Code, Cursor, Claude Code | Local configuration | Any |
 
-An **Ask your AI assistant** line at the top of the steps panel (from step 1) opens the panel on the right: it shows the address with
-one line on adding it in claude.ai, creates a connection code with one click and shows a ready message, in the UI
-language and naming no assistant, to copy: *"Connect to Tables to Meaning with this connection code: {code}. Then answer
-this question about the database: "*. It also has one-click install links for VS Code (`vscode:mcp/install?…`, the
-JSON of the server) and Cursor (`cursor://anysphere.cursor-deeplink/mcp/install?…`, its base64 configuration). The
-start page explains the flow and lists the assistants above.
+An **Ask your AI assistant** line at the top of the steps panel (from step 1) opens the panel on the right, in three
+steps: add the app to the assistant (the address, with a tab per assistant: Claude, ChatGPT, code editors and others,
+each with its own steps and official guide), create a connection code with one click, and copy a ready message, in the
+UI language and naming no assistant: *"Connect to Tables to Meaning with this connection code: {code}. Then answer this
+question about the database: "*. The code editors tab has one-click install links for VS Code
+(`vscode:mcp/install?…`, the JSON of the server) and Cursor (`cursor://anysphere.cursor-deeplink/mcp/install?…`, its
+base64 configuration). The start page explains the flow and has the same tabs.
 
 ## The tools
 
-Every tool is read-only (`readOnlyHint: true`, `destructiveHint: false`, `openWorldHint: false`). The descriptions tell
+The tools in this table are read-only (`readOnlyHint: true`, `destructiveHint: false`, `openWorldHint: false`); the build
+tools [below](#building-the-ontology-through-mcp) are the only ones that write. The descriptions tell
 the agent when to call each tool and in which order; the server's instructions repeat the order, and every result ends
 with a `next` hint.
 
@@ -48,7 +50,8 @@ with a `next` hint.
 
 `open_sample` needs no code: the samples are opened with their walkthrough ontology, built once from a hidden session
 (the knowledge graph warm-up hands it over at start-up) and shared read-only; queries read the sample's own database.
-`open_session` is only for the user's own ontology or upload; the session must have finished steps 1 to 3 (an ontology with relationships; metrics are optional).
+`open_session` is only for the user's own ontology or upload. Reading and querying need steps 1 to 3 finished (an ontology
+with relationships; metrics are optional); a code that allows building opens the session from step 1.
 
 A metric placeholder is expanded by the server with the certified expression, exactly as for the app's own questions
 ([querying.md](querying.md#metric-macros)). A failed query comes back as `error` with the guard's code
@@ -102,7 +105,8 @@ With a code that allows building, the assistant goes through steps 1 to 4 itself
 - Created in the *Ask your AI assistant* panel (*Create a connection code*); *Let the assistant make decisions* sets whether it also allows building. 16 random bytes (22 characters), shown once, kept only in the page's
   memory. The server stores only the SHA-256 hash: `agent-codes/{hash}.json` next to the sessions, and the hash in the
   session.
-- A code is not the session id: it cannot open the session in a browser or change a decision, only read through the tools.
+- A code is not the session id: it cannot open the session in a browser. Through the tools it reads and queries, and it
+  makes decisions in steps 1 to 4 only if it allows building.
 - Creating a new code revokes the old one; *Revoke* ends it at once, and open contexts of that session answer
   `agent.codeInvalid` from then on. A code ends with its session (24 hours).
 - No tool output, link or log contains the code or the session id (an integration test checks the outputs and the logs).

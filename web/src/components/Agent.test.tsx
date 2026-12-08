@@ -94,6 +94,9 @@ describe('Ask your AI assistant', () => {
     );
     render(<AssistantPanel sessionId="s1" queriesReady={false} />);
 
+    expect(screen.getByText(/it can build this ontology with you in steps 1 to 4/)).toBeInTheDocument();
+    expect(screen.queryByText(/Your ontology is ready/)).not.toBeInTheDocument();
+    expect(screen.getByText(/that data goes to your assistant's account/)).toBeInTheDocument();
     const allow = screen.getByRole('checkbox', { name: /Let the assistant make decisions/ });
     expect(allow).toBeChecked();
     await userEvent.click(allow);
@@ -110,7 +113,7 @@ describe('Ask your AI assistant', () => {
   it('writes the message and the guide link in Turkish, naming no single assistant', () => {
     setLocale('tr');
     try {
-      expect(assistantMessage('KOD')).toBe("Tables to Meaning'e şu bağlantı koduyla bağlan: KOD. Sonra bu veritabanı hakkında şu soruyu yanıtla: ");
+      expect(assistantMessage('KOD')).toBe("Tables to Meaning'e şu bağlantı koduyla bağlan: KOD. Sonra bu veritabanı hakkında şu soruyu cevapla: ");
       expect(assistantGuideUrl()).toMatch(/README\.tr\.md#kendi-ai-asistaninla-sor$/);
     } finally {
       setLocale('en');

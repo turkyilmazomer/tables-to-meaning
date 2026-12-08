@@ -337,6 +337,12 @@ Davranış, API, MCP ve ontoloji mantığı aynı; yeni paket ve font dosyası y
 - Altı adım örnek kartlarıyla aynı tarzda: üstte adıma özel renkli alan (simge ve büyük numara), altta başlık ve açıklama. Çalışma alanı ekran görüntüsü ve üst bardaki "Başla" butonu kaldırıldı.
 - Başlık "Tablolarına anlam kazandır." / "Give your tables meaning."; paylaşım görseli (`og.png`) aynı tarzda yeniden üretildi. 6. adımın Türkçe adı "Boz ve gör" yerine "Bir kararı değiştir" (kısa hali "Kararı değiştir"); belgeler de güncellendi.
 
+### M10.8 — Denetim düzeltmeleri
+- 6. adımda değişikliği tutarken bir istek başarısız olursa hata artık yakalanıyor: kartta gösteriliyor, onay penceresi açık kalıyor ve düğmeler işlem süresince kilitli. Başarılı kayıttan sonra "Değişiklik kaydedildi" bildirimi çıkıyor (`useQueries.keepBreak`, testli). Asistanın kararlarıyla tetiklenen arka plan yenilemesinin hatası da yakalanıyor.
+- Asistan paneli: 3. adımdan önce giriş cümlesi artık "Ontolojin hazır" demiyor, asistanın ontolojiyi kurabileceğini söylüyor; asistanın sorgu sonuçlarını (sorgu başına en fazla 50 satır) gördüğü ve yüklenen veritabanında bu verilerin asistan hesabına gittiği yazıyor (docs/mcp bunu zaten iddia ediyordu). Dar panelde son sekmenin kesilmesi giderildi.
+- MCP belgeleri kurma araçlarıyla uyumlu hâle getirildi: araçların hepsinin salt okunur olduğu, kodun yalnızca okuma izni verdiği ve ChatGPT Pro'da her şeyin çalıştığı ifadeleri düzeltildi (README, docs/mcp, docs/architecture, arayüz metni).
+- Türkçe metinler: "sen" hitabında birlik ("yüklemeyin" kalktı), "altın cevap" yerine "referans cevap", "yanıt" yerine "cevap", "Taslak" yerine "Liste" görünümü, çoğul sorularda "hangileri/kimler", "çoka çok" yerine "çoktan çoğa", yer tutucuya bitişik yanlış ek ("%{share}'si") ve düz tırnaklar düzeltildi. Kullanılmayan 15 çeviri anahtarı silindi.
+
 ### Hesaplar ve MCP OAuth (taslak, main'de değil)
 E-posta bağlantısıyla hesap, hesapta 3 ontoloji × 20 MB, Resend bildirimi (A) ve MCP için OAuth (B) çalışması `wip/accounts` dalında yedekli; main'e alınmadı. Kararlar: volume (root olarak başla, setpriv ile yetki düşür), DNS proxy kapalı, günlük 90 e-posta, OpenIddict 7.10.1 + EF Core Sqlite 10.0.15 (B için onaylı), redirect URI'de yalnızca birebir eşleşme, yönetici sayfası yok.
 
@@ -405,9 +411,9 @@ Tüm yollar `/api` altında. Oran sınırları: oturum oluşturma 5/dk, sorgu ve
 
 | Karar | Varsayılan |
 |-------|------------|
-| Hedef kitle / UI dili | İngilizce UI, Türkçe resource sonradan |
-| Varsayılan LLM sağlayıcısı | OpenAI uyumlu endpoint, model ayardan; local dev için Ollama |
+| Hedef kitle / UI dili | İngilizce ve Türkçe arayüz (tarayıcı diline göre, başlıktan değiştirilebilir); örnek içerikleri de Türkçe. |
+| Varsayılan LLM sağlayıcısı | Sunucuda varsayılan `Llm:Provider=None` (model çağrılmaz); Claude, Ollama ve OpenAI uyumlu uç noktalar ayarla açılır ([docs/llm-providers.md](docs/llm-providers.md)). Örneklerin önceden hesaplanmış çıktısı Claude ile üretildi. |
 | Enum tablolar | OWL alt sınıf yerine SKOS concept scheme |
 | Materyalizasyon limiti | 200.000 üçlü |
-| Base IRI / domain | `https://example.org/tables-to-meaning/`; domain alınmıyor, demo Railway'in `*.up.railway.app` adresinde. Sözlük: `ttm:` = `https://example.org/tables-to-meaning/vocab#`. Domain gerekirse `Ontology__BaseIri` ile değişir. |
+| Base IRI / domain | İlk varsayılan `https://example.org/tables-to-meaning/` idi; proje alan adı alındı: `https://ontology.omerturkyilmaz.com/` (`Ontology__BaseIri` ile değişir). Sözlük: `ttm:` = `https://ontology.omerturkyilmaz.com/vocab#`, kurulumdan bağımsız sabit ([docs/operations.md](docs/operations.md)). |
 | Proje adı | M6 taraması (7 Aralık 2026): Microsoft'un aynı adlı açık kaynak projesi var (microsoft.github.io/Ontology-Playground, MIT). Alan farklı: o, Fabric IQ için statik bir öğrenme aracı (katalog, şablonlar, görsel editör; NL sorgu ontoloji varlıklarına eşlenir, SQL'den ontoloji çıkarmaz). README'de fark yazıldı, araç tamamlayıcı kaynak olarak anıldı. Aynı ad karışıklık yaratacağı için ad değişecek; adayların taraması sonrası kullanıcı seçecek, Railway ad seçilince. **Seçilen ad (7 Aralık 2026): Tables to Meaning**, alt başlık "Build an ontology from your own database and see how an AI agent uses it.", slug `tables-to-meaning`. Aday taraması: DataToOntology ve Tables to Meaning çakışmasız; Groundwork, Schema Lens, OntoForge, Ontoloom, SchemaSense, Tablewise çakışmalı. |

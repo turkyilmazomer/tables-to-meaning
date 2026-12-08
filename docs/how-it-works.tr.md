@@ -24,7 +24,7 @@ flowchart TD
     GUARD --> ANS["İzi ile birlikte cevap"]
     DB -. "yalnızca CREATE TABLE" .-> SO["Ontolojisiz cevap<br/>(karşılaştırma için)"]
     KG --> WHY["Veri görünümü ve “Neden?”"]
-    ONT --> BRK["6 · Bir kararı değiştir<br/>bir kararı değiştir, yeniden çalıştır"]
+    ONT --> BRK["6 · Bir kararı değiştir<br/>aynı soruyu önce ve sonra çalıştır"]
 ```
 
 Tek cümleyle: tablolar bir **ontolojiye** (verinin ne anlama geldiği), ontoloji ve satırlar bir **bilgi grafına**
@@ -119,7 +119,7 @@ gösterir: hangi tablo, satır ve kolon, ve 3. adımdaki hangi kararın.
 Metrik, bir ayrıntı düzeyi olan toplu (aggregate) bir SQL ifadesidir; örneğin havayolu örneğindeki zamanında kalkış
 oranı: `FLT_LEG` ayrıntı düzeyinde `100.0 * SUM(CASE WHEN FLT_LEG.DLY_MIN < 15 THEN 1 ELSE 0 END) / COUNT(*)`.
 
-- Birleştirmeleri hiç yazmazsın. Sunucu ayrıntı düzeyi tablosundan, ifadenin kullandığı her tabloya çoka-bir ilişkileri
+- Birleştirmeleri hiç yazmazsın. Sunucu ayrıntı düzeyi tablosundan, ifadenin kullandığı her tabloya çoktan bire ilişkileri
   izleyerek gider; aynı tabloya eşit uzunlukta iki yol ifadeyi belirsiz kılar ve ifade reddedilir.
 - Oluşan sorgu SQL korumasından geçer ve tam olarak tek bir sayı döndürmelidir. **Kontrol et**, hiçbir şey
   kaydedilmeden önce bunu gösterir.
@@ -180,7 +180,7 @@ cevabın doğru olduğu soruları işaretler ([query-evaluation.md](query-evalua
 
 Bir değişiklik (örneğin "her gecikmeyi geç say") kararlarının bir kopyasına uygulanır. Ontoloji şemadan ve bu
 kararlardan yeniden kurulur, aynı soru önce ve sonra çalıştırılır. Yalnızca bir metrik değiştiyse kayıtlı sorgu yeni
-tanımla, model olmadan yeniden açılır. Yeni sorgu gerektiren bir değişiklik uygulamada çalıştırılmaz: hazır bir
+tanımla, model olmadan yeniden oluşturulur. Yeni sorgu gerektiren bir değişiklik uygulamada çalıştırılmaz: hazır bir
 değişikliği dene ya da değişikliği tutup soruyu AI asistanınla yeniden sor. Değişen karardan sonraki kararlar gözden geçirilmek üzere işaretlenir, çünkü her
 adım öncekilerden hesaplanır.
 

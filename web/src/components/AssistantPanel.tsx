@@ -86,7 +86,8 @@ export function AssistantPanel({ sessionId, queriesReady = true }: AssistantPane
       <h3 id="assistant-panel-title" className="assistant-panel__title">
         {t('agent.title')}
       </h3>
-      <p className="assistant-panel__lead">{t('agent.lead')}</p>
+      <p className="assistant-panel__lead">{t(queriesReady ? 'agent.lead' : 'agent.leadBuild')}</p>
+      <p className="assistant-panel__note">{t('agent.dataNote')}</p>
       <ol className="connect-steps assistant-panel__steps">
         <li>
           <span>{t('agent.step.add')}</span>

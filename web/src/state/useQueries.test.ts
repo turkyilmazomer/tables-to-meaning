@@ -64,6 +64,44 @@ describe('useQueries', () => {
   });
 });
 
+describe('useQueries: keeping a Break it change', () => {
+  it('saves the change, reloads the questions and says it was kept; a failure stays as the error', async () => {
+    query.breakIt.mockResolvedValue(breakView);
+    const { result } = renderHook(() => useQueries('s1', true));
+    await waitFor(() => {
+      expect(result.current.questions).not.toBeNull();
+    });
+    await act(() => result.current.runBreak({ askedId: 'q1', scenarioId: 'x' }));
+
+    const failing = vi.fn().mockRejectedValue(new Error('That session has expired.'));
+    let saved: boolean | undefined;
+    await act(async () => {
+      saved = await result.current.keepBreak(failing);
+    });
+    expect(saved).toBe(false);
+    expect(result.current.error).toBe('That session has expired.');
+    expect(result.current.broken).toEqual(breakView);
+    expect(result.current.kept).toBe(false);
+    expect(result.current.busy).toBe(false);
+
+    const save = vi.fn().mockResolvedValue(undefined);
+    await act(async () => {
+      saved = await result.current.keepBreak(save);
+    });
+    expect(saved).toBe(true);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(query.fetchQuestions).toHaveBeenCalledTimes(2);
+    expect(result.current.error).toBeNull();
+    expect(result.current.broken).toBeNull();
+    expect(result.current.kept).toBe(true);
+
+    act(() => {
+      result.current.clearBreak();
+    });
+    expect(result.current.kept).toBe(false);
+  });
+});
+
 describe('useStages', () => {
   it('reveals the stages one by one and replays', () => {
     vi.useFakeTimers();

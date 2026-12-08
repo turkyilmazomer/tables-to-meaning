@@ -106,7 +106,8 @@ export function App({ initialUpload = null }: AppProps = {}) {
     [queriesAvailable, queries],
   );
   const showAgentDecision = useCallback(() => {
-    void reloadGuided();
+    // A failed refresh is not shown: the next decision, or the user's next action, loads the step again.
+    reloadGuided().catch(() => undefined);
     refreshOntology();
   }, [reloadGuided, refreshOntology]);
   useAgentFeed(sessionId ? sessionAgentEvents(sessionId) : null, showAgentAnswer, showAgentDecision);
@@ -184,14 +185,16 @@ export function App({ initialUpload = null }: AppProps = {}) {
       runBreak({ questionId: target.questionId, scenarioId: target.scenarioId }, scenario?.changes ?? []);
     }
   };
+  /** Saves the tried change as the user's decisions; a failure stays on the card with the error, nothing is lost. */
   const keepBreak = async () => {
     if (!sessionId || !breakRun) return;
-    for (const change of breakRun.changes) await submitDecision(sessionId, change.step, change.targetId, change.value);
-    refreshOntology();
-    await guided.reload();
-    await queries.reload();
-    queries.clearBreak();
-    setBreakTarget(null);
+    const { changes } = breakRun;
+    const saved = await queries.keepBreak(async () => {
+      for (const change of changes) await submitDecision(sessionId, change.step, change.targetId, change.value);
+      refreshOntology();
+      await guided.reload();
+    });
+    if (saved) setBreakTarget(null);
   };
   const selectClass = (classId: string | null) => {
     const sourceTable = state.ontology?.classes.find((candidate) => candidate.id === classId)?.sourceTable;
@@ -280,7 +283,8 @@ export function App({ initialUpload = null }: AppProps = {}) {
             ontology={state.ontology}
             selectedAskedId={breakAskedId}
             busy={queries.busy}
-            error={queries.error}
+            error={breakTarget && queries.broken ? null : queries.error}
+            kept={queries.kept}
             onSelectAsked={setBreakAskedId}
             onRun={startBreak}
           />
@@ -424,6 +428,7 @@ export function App({ initialUpload = null }: AppProps = {}) {
         edit={breakEdit}
         result={queries.broken}
         busy={queries.busy}
+        error={queries.error}
         onRun={(change) => {
           if (change && breakTarget.kind === 'edit') runBreak({ askedId: breakTarget.askedId, changes: [change] }, [change]);
           else if (breakRun) runBreak(breakRun.request, breakRun.changes);

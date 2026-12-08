@@ -2125,6 +2125,14 @@ input[type='file']::file-selector-button:hover {
   line-height: 1.45;
 }
 
+/* What the assistant receives: the rows its queries return. */
+.assistant-panel__note {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
 .assistant-panel__steps li > .button {
   justify-self: start;
 }
@@ -3761,6 +3769,17 @@ input[type='file']::file-selector-button:hover {
   color: var(--ok);
 }
 
+/* Step 6: a tried change was kept as the user's decision. */
+.break-kept {
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--ok) 30%, var(--border));
+  border-left: 2px solid var(--ok);
+  border-radius: var(--radius-sm);
+  background: var(--ok-soft);
+  font-size: var(--fs-sm);
+}
+
 .break-result__actions,
 .break-confirm {
   padding-top: 14px;
@@ -4086,6 +4105,11 @@ input[type='file']::file-selector-button:hover {
 /* Inside the app's panel the steps are already in a card: the tabs sit flush. */
 .assistant-panel .connect-panel {
   padding: 14px 14px 16px;
+}
+
+/* The side panel is narrow: tighter tabs keep all four in view instead of clipping the last one. */
+.assistant-panel .connect-tab {
+  padding: 0 12px;
 }
 
 .assistant-panel__steps > li > span:first-child {

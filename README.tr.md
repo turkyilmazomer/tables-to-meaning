@@ -126,10 +126,10 @@ görünür.
 2. Uygulamada 3. adımı (ilişkiler) bitir ya da asistana kurdur (aşağıda). Adımlar panelinin üstündeki **Kendi AI
    asistanınla sor** satırı paneli sağda açar, orada *Bağlantı kodu oluştur*'a tıkla.
 3. *Mesajı kopyala*'ya tıkla, asistanına yapıştır ve sonuna sorunu yaz. Mesaj şöyledir: *"Tables to Meaning'e şu bağlantı
-   koduyla bağlan: … Sonra bu veritabanı hakkında şu soruyu yanıtla: …"*. Asistanın sorguları çalıştıkça 5. adımda görünür.
+   koduyla bağlan: … Sonra bu veritabanı hakkında şu soruyu cevapla: …"*. Asistanın sorguları çalıştıkça 5. adımda görünür.
 
-Kod yalnızca o veritabanına okuma erişimi verir, bir kez gösterilir, oturumla (24 saat) biter ve *İptal et* ile iptal
-edilebilir.
+Kod yalnızca o veritabanında geçerlidir: okur ve sorgular; 1–4. adımlarda karar vermesi yalnızca kurmaya izin verirsen
+mümkündür (aşağıda). Bir kez gösterilir, oturumla (24 saat) biter ve *İptal et* ile iptal edilebilir.
 
 **Ontolojiyi asistanın kursun:** **Kendi AI asistanınla sor** satırı 1. adımdan itibaren oradadır. Kodu *Asistan karar
 da verebilsin* açıkken oluştur, hazır mesajı yapıştır; asistan kurma araçlarıyla 1–4. adımlardan geçer, sen her kararı
@@ -149,16 +149,16 @@ herkese açık adres gerekir.
 | Asistan | Planlar | Nasıl eklenir |
 |---|---|---|
 | **Claude** (claude.ai, Claude Desktop ve mobil) | Tüm planlar; Free: tek özel bağlayıcı. Team ve Enterprise'da önce bir Owner kuruluşa ekler. | Ayarlar → Connectors → **Add custom connector**, ad *Tables to Meaning*, yukarıdaki adres, kimlik doğrulama yok. [Anthropic](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) |
-| **ChatGPT** | Business, Enterprise ve Edu (tam MCP, web); Pro (okuma ve getirme izinli özel MCP sunucuları; bu araçların yaptığı da yalnızca bu). Plus ve Free listede yok. | Geliştirici modunda: Ayarlar → Plugins → yukarıdaki adresle, kimlik doğrulamasız bir MCP sunucusu ekle (*Create as a plugin*). [OpenAI yardım](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt), [geliştirici rehberi](https://developers.openai.com/api/docs/guides/developer-mode) |
+| **ChatGPT** | Business, Enterprise ve Edu (tam MCP, web); Pro (yalnızca okuma ve getirme izinli özel MCP sunucuları: soru sorulabilir, asistana ontoloji kurdurulamaz). Plus ve Free listede yok. | Geliştirici modunda: Ayarlar → Plugins → yukarıdaki adresle, kimlik doğrulamasız bir MCP sunucusu ekle (*Create as a plugin*). [OpenAI yardım](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt), [geliştirici rehberi](https://developers.openai.com/api/docs/guides/developer-mode) |
 | **Gemini uygulaması** | Kişisel Google hesabı, 18 yaş üstü, ABD'de, Gemini geçmişi açık; iş ve okul hesapları değil. | Web'de Gemini → Bağlı uygulamalar → MCP adresiyle özel uygulama ekle; sonra web ve mobil uygulamada çalışır. Google'ın sayfası kimlik doğrulamasız sunucuların desteklenip desteklenmediğini söylemiyor. [Google](https://support.google.com/gemini/answer/17209137) |
 | **Mistral Le Chat** | Tüm planlar; özel bağlayıcıları yalnızca yönetici ekler (Free, Pro ve Student'ta yönetici sensin). | Connectors → yukarıdaki adresle bir MCP bağlayıcısı ekle, kimlik doğrulama *None*. [Mistral](https://docs.mistral.ai/le-chat/knowledge-integrations/connectors/mcp-connectors) |
 | **Microsoft Copilot Studio** | Kurumsal lisans. | Bir ajana yukarıdaki adresle bir Model Context Protocol aracı ekle, kimlik doğrulama *None*. [Microsoft](https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent) |
-| **VS Code** | Hepsi (Copilot Chat agent modu). | Tek tık: uygulamadaki kutuda *VS Code'a kur*. Ya da: komut paleti → *MCP: Add Server…* → HTTP, ya da `mcp.json` dosyasına: `{"servers": {"tables-to-meaning": {"type": "http", "url": "https://ontology.omerturkyilmaz.com/mcp"}}}`. |
+| **VS Code** | Hepsi (Copilot Chat ajan modu). | Tek tık: uygulamadaki kutuda *VS Code'a kur*. Ya da: komut paleti → *MCP: Add Server…* → HTTP, ya da `mcp.json` dosyasına: `{"servers": {"tables-to-meaning": {"type": "http", "url": "https://ontology.omerturkyilmaz.com/mcp"}}}`. |
 | **Cursor** | Hepsi. | Tek tık: kutuda *Cursor'a kur*. Ya da: Settings → MCP → *Add new MCP server*, ya da `~/.cursor/mcp.json` dosyasına: `{"mcpServers": {"tables-to-meaning": {"url": "https://ontology.omerturkyilmaz.com/mcp"}}}`. |
 | **Claude Code** | Hepsi. | `claude mcp add --transport http tables-to-meaning https://ontology.omerturkyilmaz.com/mcp` |
 
-Araçlar yalnızca okur: kararlarını değiştiren araç yok ve her sorgu korumadan salt okunur geçer (tek ifade, 2 saniye,
-500 satır; asistana en fazla 50 satır gider). Ayrıntılar, sınırlar ve her aracın ne döndürdüğü:
+Her sorgu korumadan salt okunur geçer (tek ifade, 2 saniye, 500 satır; asistana en fazla 50 satır gider). Kararları
+yalnızca kurma araçları değiştirir, o da yalnızca kurmaya izin veren bir kodla. Ayrıntılar, sınırlar ve her aracın ne döndürdüğü:
 [docs/mcp.tr.md](docs/mcp.tr.md).
 
 ## Bir AI modeline ne gider, ne gitmez
@@ -195,7 +195,7 @@ Bu proje ise veriden başlar:
   her önerinin kanıtıyla birlikte kavramlara, niteliklere ve ilişkilere dönüşür; her birine sen karar verirsin.
 - **Gerçek SQL yazan bir ajan gösterir.** Sorular, veritabanında salt okunur bir korumadan geçerek çalışan sorgularla
   cevaplanır; iz, her sorgunun hangi ontoloji öğelerini ve yollarını kullandığını gösterir.
-- **Ontolojinin ne zaman fark yarattığını ölçer.** Her soru yalnızca şemayla da cevaplanır; sonuçlar altın sorgularla
+- **Ontolojinin ne zaman fark yarattığını ölçer.** Her soru yalnızca şemayla da cevaplanır; sonuçlar referans sorgularla
   ve çalıştırmadan önce yazılan tahminlerle karşılaştırılır.
 
 ## Dokümantasyon

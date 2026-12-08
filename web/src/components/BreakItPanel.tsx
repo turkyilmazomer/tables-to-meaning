@@ -13,12 +13,14 @@ interface BreakItPanelProps {
   selectedAskedId: string | null;
   busy: boolean;
   error: string | null;
+  /** A change was just kept as the user's decision. */
+  kept?: boolean;
   onSelectAsked: (askedId: string) => void;
   onRun: (target: BreakTarget) => void;
 }
 
 /** Step 6, left panel: prepared changes, and the elements an asked question depends on. */
-export function BreakItPanel({ questions, ontology, selectedAskedId, busy, error, onSelectAsked, onRun }: BreakItPanelProps) {
+export function BreakItPanel({ questions, ontology, selectedAskedId, busy, error, kept = false, onSelectAsked, onRun }: BreakItPanelProps) {
   const scenarios = (questions?.scenarios ?? []).flatMap((scenario) =>
     scenario.questionIds.map((questionId) => ({
       scenario,
@@ -119,6 +121,11 @@ export function BreakItPanel({ questions, ontology, selectedAskedId, busy, error
             ))}
           </ul>
         </>
+      )}
+      {kept && (
+        <p role="status" className="break-kept">
+          {t('breakIt.kept')}
+        </p>
       )}
       {error && (
         <p role="alert" className="decision-card__error">

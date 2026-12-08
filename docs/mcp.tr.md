@@ -22,16 +22,18 @@ Kısaca (resmî dokümanlar, 7 Aralık 2026'da kontrol edildi):
 | Microsoft Copilot Studio | Ajanda MCP aracı, kimlik doğrulama *None* olabilir | Kurumsal lisans |
 | VS Code, Cursor, Claude Code | Yerel ayar | Hepsi |
 
-Adımlar panelinin üstündeki **Kendi AI asistanınla sor** satırı (1. adımdan itibaren) paneli sağda açar: adresi ve claude.ai'de nasıl
-ekleneceğini tek satırla gösterir, tek tıkla bağlantı kodu üretir ve arayüz dilinde, hiçbir asistanın adını anmayan hazır
-bir mesajı kopyalamaya sunar: *"Tables to Meaning'e şu bağlantı koduyla bağlan: {kod}. Sonra bu veritabanı hakkında şu
-soruyu yanıtla: "*. VS Code (`vscode:mcp/install?…`, sunucunun JSON'u) ve Cursor
-(`cursor://anysphere.cursor-deeplink/mcp/install?…`, base64 ayarı) için tek tık kurulum bağlantıları da var. Tanıtım
-sayfası akışı anlatır ve yukarıdaki asistanları listeler.
+Adımlar panelinin üstündeki **Kendi AI asistanınla sor** satırı (1. adımdan itibaren) paneli sağda açar. Panel üç adımdır:
+uygulamayı asistana eklemek (adres ve her asistan için bir sekme: Claude, ChatGPT, kod editörleri ve diğerleri; her birinde
+kendi adımları ve resmî rehberi), tek tıkla bağlantı kodu üretmek ve arayüz dilinde, hiçbir asistanın adını anmayan hazır
+mesajı kopyalamak: *"Tables to Meaning'e şu bağlantı koduyla bağlan: {kod}. Sonra bu veritabanı hakkında şu soruyu
+cevapla: "*. Kod editörleri sekmesinde VS Code (`vscode:mcp/install?…`, sunucunun JSON'u) ve Cursor
+(`cursor://anysphere.cursor-deeplink/mcp/install?…`, base64 ayarı) için tek tık kurulum bağlantıları var. Başlangıç
+sayfası akışı anlatır ve aynı sekmeleri gösterir.
 
 ## Araçlar
 
-Her araç salt okunurdur (`readOnlyHint: true`, `destructiveHint: false`, `openWorldHint: false`). Açıklamalar ajana her
+Bu tablodaki araçlar salt okunurdur (`readOnlyHint: true`, `destructiveHint: false`, `openWorldHint: false`); yazan
+araçlar yalnızca [aşağıdaki](#ontolojiyi-mcp-ile-kurmak) kurma araçlarıdır. Açıklamalar ajana her
 aracı ne zaman ve hangi sırayla çağıracağını söyler; sunucunun talimatları sırayı tekrarlar ve her sonuç bir `next`
 ipucuyla biter.
 
@@ -46,7 +48,8 @@ ipucuyla biter.
 
 `open_sample` kod istemez: örnekler rehber ontolojileriyle açılır. Bu ontoloji gizli bir oturumdan bir kez kurulur (bilgi
 grafı ısındırması açılışta teslim eder) ve salt okunur paylaşılır; sorgular örneğin kendi veritabanını okur. `open_session`
-yalnızca kullanıcının kendi ontolojisi ya da yüklemesi içindir; oturumun 1–3. adımları tamamlamış olması gerekir (ilişkileriyle bir ontoloji; metrikler isteğe bağlı).
+yalnızca kullanıcının kendi ontolojisi ya da yüklemesi içindir. Okumak ve sorgulamak için 1–3. adımların tamamlanmış olması
+gerekir (ilişkileriyle bir ontoloji; metrikler isteğe bağlı); kurmaya izin veren bir kod oturumu 1. adımdan itibaren açar.
 
 Metrik yer tutucusunu sunucu, uygulamanın kendi sorularındaki gibi onaylı ifadeyle açar
 ([querying.md](querying.md#metric-macros), İngilizce). Başarısız bir sorgu, korumanın koduyla (`guard.action`,
@@ -78,9 +81,9 @@ Kurmaya izin veren bir kodla asistan, kullanıcının uygulamada yaptığı gibi
   değildir: her karar asistan ya da uygulama tarafından yeniden değiştirilebilir.
 - Kararlar kullanıcının cevaplarıyla aynı doğrulamadan geçer. Yanlış bir alan `agent.invalidDecision` ve nedeniyle
   döner (örneğin `role must be concept, linkTable or valueList`).
-- Kendi kökenleriyle, `ttm:AgentDecided`, kaydedilir ve puanlanmaz: puan kullanıcının kendi ilk cevaplarıyla ilgilidir.
+- Kendi kökenleriyle (`ttm:AgentDecided`) kaydedilir ve puanlanmaz: puan kullanıcının kendi ilk cevaplarıyla ilgilidir.
 - Asistan kuralların önerisini görür ama örneklerdeki rehber notlarını görmez; onlar beklenen cevaplardır (uygulamadaki
-  otomatik doldurma onları uygular).
+  otomatik mod onları uygular).
 - Kurmaya izin vermeyen bir kod, kurma araçlarına `agent.readOnlyCode` döner. Yeni kod oluşturmak eskisinin açtığı
   bağlamları hemen kapatır; eski kodun izin verdiği her şey onunla biter.
 - Kurma çağrılarının bağlam başına kendi penceresi vardır (`Mcp:BuildsPerContextPerMinute`, 150); bir örnek art arda
@@ -99,7 +102,8 @@ Kurmaya izin veren bir kodla asistan, kullanıcının uygulamada yaptığı gibi
 - *Kendi AI asistanınla sor* panelinde (*Bağlantı kodu oluştur*) üretilir; *Asistan karar da verebilsin* seçeneği
   kodun kurmaya da izin verip vermediğini belirler: 16 rastgele bayt (22 karakter), bir kez gösterilir, yalnızca sayfanın
   belleğinde tutulur. Sunucu yalnızca SHA-256 özetini saklar: oturumların yanında `agent-codes/{özet}.json` ve oturumda özet.
-- Kod oturum kimliği değildir: oturumu tarayıcıda açamaz ya da bir kararı değiştiremez, yalnızca araçlarla okur.
+- Kod oturum kimliği değildir: oturumu tarayıcıda açamaz. Araçlarla okur ve sorgular; 1–4. adımlarda karar vermesi
+  yalnızca kurmaya izin veriyorsa mümkündür.
 - Yeni kod oluşturmak eskisini iptal eder; *İptal et* onu hemen bitirir ve o oturumun açık bağlamları bundan sonra
   `agent.codeInvalid` döner. Kod oturumuyla (24 saat) biter.
 - Hiçbir araç çıktısı, bağlantı ya da log kodu veya oturum kimliğini içermez (bir entegrasyon testi çıktıları ve logları

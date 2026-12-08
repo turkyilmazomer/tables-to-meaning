@@ -124,8 +124,8 @@ in the app.
    *"Connect to Tables to Meaning with this connection code: … Then answer this question about the database: …"*.
    The assistant's queries appear in step 5 as they run.
 
-The code gives read access to that one database only, is shown once, ends with the session (24 hours) and can be
-revoked with *Revoke*.
+The code works for that one database only: it reads and queries, and makes decisions in steps 1 to 4 only if you
+allow building (below). It is shown once, ends with the session (24 hours) and can be revoked with *Revoke*.
 
 **Let your assistant build the ontology:** the **Ask your AI assistant** line is there from step 1. Create the code with
 *Let the assistant make decisions* on, paste the ready message, and the assistant goes through steps 1 to 4 with the
@@ -145,7 +145,7 @@ address, not `localhost`.
 | Assistant | Plans | How to add it |
 |---|---|---|
 | **Claude** (claude.ai, Claude Desktop and mobile) | Every plan; Free: one custom connector. On Team and Enterprise an Owner adds it to the organization first. | Settings → Connectors → **Add custom connector**, name *Tables to Meaning*, the address above, no authentication. [Anthropic](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) |
-| **ChatGPT** | Business, Enterprise and Edu (full MCP, web); Pro (custom MCP servers with read and fetch, which is all these tools do). Plus and Free are not listed. | In developer mode: Settings → Plugins → add an MCP server (*Create as a plugin*) with the address above, no authentication. [OpenAI help](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt), [developer guide](https://developers.openai.com/api/docs/guides/developer-mode) |
+| **ChatGPT** | Business, Enterprise and Edu (full MCP, web); Pro (custom MCP servers with read and fetch only: asking works, building through the assistant does not). Plus and Free are not listed. | In developer mode: Settings → Plugins → add an MCP server (*Create as a plugin*) with the address above, no authentication. [OpenAI help](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt), [developer guide](https://developers.openai.com/api/docs/guides/developer-mode) |
 | **Gemini app** | Personal Google Account, 18 or older, in the US, with Gemini history on; not work or school accounts. | Gemini on the web → Connected apps → add a custom app by its MCP URL; it then works in the web and mobile apps. Google's page does not say whether servers without authentication are supported. [Google](https://support.google.com/gemini/answer/17209137) |
 | **Mistral Le Chat** | Every plan; only an admin adds custom connectors (on Free, Pro and Student you are the admin). | Connectors → add an MCP connector with the address above, authentication *None*. [Mistral](https://docs.mistral.ai/le-chat/knowledge-integrations/connectors/mcp-connectors) |
 | **Microsoft Copilot Studio** | Business licence. | In an agent, add a Model Context Protocol tool with the address above, authentication *None*. [Microsoft](https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent) |
@@ -153,8 +153,8 @@ address, not `localhost`.
 | **Cursor** | Any. | One click: *Install in Cursor* in the box. Or: Settings → MCP → *Add new MCP server*, or add to `~/.cursor/mcp.json`: `{"mcpServers": {"tables-to-meaning": {"url": "https://ontology.omerturkyilmaz.com/mcp"}}}`. |
 | **Claude Code** | Any. | `claude mcp add --transport http tables-to-meaning https://ontology.omerturkyilmaz.com/mcp` |
 
-The tools only read: no tool changes your decisions, and every query runs read-only through the guard (one statement,
-2 seconds, 500 rows; the assistant receives up to 50). Details, limits and what each tool returns:
+Every query runs read-only through the guard (one statement, 2 seconds, 500 rows; the assistant receives up to 50).
+Only the build tools change decisions, and only with a code that allows building. Details, limits and what each tool returns:
 [docs/mcp.md](docs/mcp.md).
 
 ## What goes to an AI model, and what does not

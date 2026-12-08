@@ -105,6 +105,8 @@ export function ChangeEditor({ sessionId, step, targetId, busy, onRun }: ChangeE
 interface BreakResultProps {
   result: BreakView;
   busy: boolean;
+  /** Why keeping the change failed, shown beside the buttons. */
+  error?: string | null;
   onKeep: () => void;
   onDiscard: () => void;
   /** The decisions that were changed for this run. */
@@ -128,7 +130,7 @@ function ChangeLine({ change }: { change: DecisionChange }) {
  * Before and after a what-if change: the change itself, whether the result changed, the two queries and results, and
  * what it does to later decisions. Nothing is saved unless the user keeps the change and confirms it.
  */
-export function BreakResult({ result, busy, onKeep, onDiscard, changes = [] }: BreakResultProps) {
+export function BreakResult({ result, busy, error = null, onKeep, onDiscard, changes = [] }: BreakResultProps) {
   const [confirming, setConfirming] = useState(false);
   return (
     <div className="break-result">
@@ -161,6 +163,11 @@ export function BreakResult({ result, busy, onKeep, onDiscard, changes = [] }: B
         <h4 className="section-label">{t('breakIt.marks')}</h4>
         <ImpactList marks={result.marks} />
       </section>
+      {error && (
+        <p role="alert" className="decision-card__error">
+          {error}
+        </p>
+      )}
       {confirming ? (
         <div className="break-confirm" role="alertdialog" aria-labelledby="break-confirm-text">
           <p id="break-confirm-text">{t('breakIt.confirm')}</p>
@@ -208,6 +215,7 @@ interface BreakCardProps {
   edit: { step: GuidedStep; targetId: string } | null;
   result: BreakView | null;
   busy: boolean;
+  error?: string | null;
   onRun: (change: DecisionChange | null) => void;
   onKeep: () => void;
   onDiscard: () => void;
@@ -215,7 +223,7 @@ interface BreakCardProps {
 }
 
 /** Step 6, right panel: the change being tried and its result. */
-export function BreakCard({ sessionId, title, edit, result, busy, onRun, onKeep, onDiscard, changes = [] }: BreakCardProps) {
+export function BreakCard({ sessionId, title, edit, result, busy, error = null, onRun, onKeep, onDiscard, changes = [] }: BreakCardProps) {
   return (
     <article className="decision-card break-card" aria-labelledby="break-card-title">
       <h3 id="break-card-title" className="decision-card__title">
@@ -226,6 +234,7 @@ export function BreakCard({ sessionId, title, edit, result, busy, onRun, onKeep,
         <BreakResult
           result={result}
           busy={busy}
+          error={error}
           onKeep={onKeep}
           onDiscard={onDiscard}
           changes={changes}
