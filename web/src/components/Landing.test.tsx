@@ -40,10 +40,14 @@ describe('Landing page and routes', () => {
     expect(screen.queryByRole('img', { name: /The workspace in step 5/ })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Aero/ })).toHaveAttribute('href', '/app?sample=aero');
     expect(screen.getAllByRole('listitem').filter((item) => item.closest('.landing__steps'))).toHaveLength(6);
-    expect(screen.getByRole('heading', { name: 'Try your ontology with an AI assistant' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Use it with your own AI assistant' })).toBeInTheDocument();
+    expect(screen.getByText(/MCP \(Model Context Protocol\), an open standard/)).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem').filter((item) => item.closest('.landing-flow'))).toHaveLength(4);
+    expect(screen.getByText(/it goes through steps 1 to 4 itself/)).toBeInTheDocument();
+    expect(screen.getByText(/create a connection code and paste the ready message/)).toBeInTheDocument();
     expect(screen.getByText(`${window.location.origin}/mcp`)).toBeInTheDocument();
     expect(screen.getByText(/open the chinook sample/)).toBeInTheDocument();
-    expect(screen.getByText(/You do not need to enter an AI API key/)).toBeInTheDocument();
+    expect(screen.getByText(/No API key is entered anywhere/)).toBeInTheDocument();
     expect(screen.getByText(/Sample data: Chinook \(MIT/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Aero.*Synthetic data/ })).toHaveAttribute('href', '/app?sample=aero');
     for (const name of ['Claude', 'ChatGPT', 'Code editors', 'Others']) {

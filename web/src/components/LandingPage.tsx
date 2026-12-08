@@ -58,6 +58,14 @@ const stepIcons: Readonly<Record<GuidedStep, IconName>> = {
   breakIt: 'bolt',
 };
 
+/** How a question asked in the user's assistant is answered, in four steps. */
+const assistantFlow = ['ask', 'read', 'write', 'see'] as const;
+const flowIcons: Readonly<Record<(typeof assistantFlow)[number], IconName>> = { ask: 'message', read: 'graph', write: 'list', see: 'eye' };
+
+/** What the assistant can do with the app. */
+const assistantCan = ['ask', 'build'] as const;
+const canIcons: Readonly<Record<(typeof assistantCan)[number], IconName>> = { ask: 'search', build: 'wand' };
+
 /** What working with your own database involves. */
 const buildFacts: readonly MessageKey[] = ['landing.build.limits', 'landing.build.export', 'landing.build.privacy'];
 
@@ -186,21 +194,51 @@ export function LandingPage({ onUpload }: { onUpload: (file: File) => void }) {
         </Section>
         <Section title="landing.ai.title" id="landing-assistant-title" tone="ink">
           <p className="landing__text">{t('landing.ai.text')}</p>
-          <div className="landing__assistant">
-            <h3 className="landing__subtitle">{t('landing.assistant.connectTitle')}</h3>
-            <AssistantConnect idPrefix="landing-connect" />
-            <p className="landing__label">{t('landing.assistant.trySample')}</p>
-            <CopyRow value={t('landing.assistant.samplePrompt')} label={t('landing.assistant.trySample')} block />
-            <h3 className="landing__subtitle">{t('landing.assistant.ownTitle')}</h3>
-            <ol className="connect-steps landing__own-steps">
-              <li>{t('landing.assistant.flow2')}</li>
-              <li>{t('landing.assistant.flow3')}</li>
-            </ol>
-            <p className="landing__note">{t('landing.assistant.safety')}</p>
-            <a href={assistantGuideUrl()} target="_blank" rel="noopener noreferrer">
-              {t('landing.assistant.guide')}
-            </a>
-          </div>
+          <p className="landing__mcp">{t('landing.ai.mcp')}</p>
+          <h3 className="landing__subtitle">{t('landing.ai.howTitle')}</h3>
+          <ol className="landing-flow">
+            {assistantFlow.map((step, index) => (
+              <li key={step} className="landing-flow__step">
+                <span className="landing-flow__head" aria-hidden="true">
+                  <span className="landing-flow__number">{index + 1}</span>
+                  <Icon name={flowIcons[step]} size={18} />
+                </span>
+                <strong className="landing-flow__title">{t(`landing.ai.flow.${step}`)}</strong>
+                <span className="landing-flow__text">{t(`landing.ai.flow.${step}.text`)}</span>
+              </li>
+            ))}
+          </ol>
+          <h3 className="landing__subtitle">{t('landing.ai.canTitle')}</h3>
+          <ul className="landing-can">
+            {assistantCan.map((ability) => (
+              <li key={ability} className="landing-can__item">
+                <span className="landing-can__icon" aria-hidden="true">
+                  <Icon name={canIcons[ability]} size={20} />
+                </span>
+                <strong className="landing-can__title">{t(`landing.ai.can.${ability}`)}</strong>
+                <span className="landing-can__text">{t(`landing.ai.can.${ability}.text`)}</span>
+              </li>
+            ))}
+          </ul>
+          <h3 className="landing__subtitle">{t('landing.ai.startTitle')}</h3>
+          <ol className="landing-start">
+            <li>
+              <strong className="landing-start__title">{t('landing.assistant.connectTitle')}</strong>
+              <AssistantConnect idPrefix="landing-connect" />
+            </li>
+            <li>
+              <strong className="landing-start__title">{t('landing.assistant.trySample')}</strong>
+              <CopyRow value={t('landing.assistant.samplePrompt')} label={t('landing.assistant.trySample')} block />
+            </li>
+            <li>
+              <strong className="landing-start__title">{t('landing.assistant.ownTitle')}</strong>
+              <span className="landing-start__text">{t('landing.assistant.ownText')}</span>
+            </li>
+          </ol>
+          <p className="landing__note landing__safety">{t('landing.assistant.safety')}</p>
+          <a href={assistantGuideUrl()} target="_blank" rel="noopener noreferrer">
+            {t('landing.assistant.guide')}
+          </a>
         </Section>
       </main>
       <footer className="landing__footer">
