@@ -710,6 +710,7 @@
   "app.menu": "Diğer",
   "session.opening": "Çalışma alanı açılıyor…",
   "session.backToStart": "Başlangıç sayfasına dön",
+  "landing.photoCredits": "Fotoğraflar: Unsplash üzerinden Matthew Chow, Clay Banks ve CHUTTERSNAP.",
   "landing.licenses": "Örnek veriler: Chinook (MIT, Luis Rocha), Northwind (MIT, Microsoft örneğinin JP White tarafından yapılan SQLite sürümü), Aero (Apache-2.0, Tables to Meaning tarafından üretilmiş sentetik veri; havayolu, havalimanı ve uçak tipi adları kamuya açık referans verileridir).",
   "query.ownWithAssistant": "Kendi sorunu sormak için kendi AI asistanınla sor: onu MCP ile bağla, sorguları çalıştıkça burada görünür. API anahtarı gerekmez.",
   "query.openAssistant": "Asistanını bağla",

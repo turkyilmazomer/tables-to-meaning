@@ -331,7 +331,7 @@ Davranış, API, MCP ve ontoloji mantığı aynı; yeni paket ve font dosyası y
 - Analiz düzeltmeleri ayrı commit'te: favicon, paylaşım önizlemesi, HTML 404, kısaltılmış hazır soru listesi, Türkçe kataloğun gecikmeli yüklenmesi, ölü stiller.
 
 ### M10.7 — Ana sayfa yeniden tasarımı
-- Başlığın hemen altında üç örnek (Chinook, Northwind, Aero) büyük kartlar halinde: solda ontoloji grafı, sağda açıklama, özet etiketleri ve "Örneği aç". Kart `/app?sample={id}` açar. Görseller her örneğin Auto mode sonrası grafından, düğüm adları okunacak boyutta, açık ve koyu tema için üretildi (`web/public/landing/samples/*.webp`, 4:3).
+- Başlığın hemen altında üç örnek (Chinook, Northwind, Aero) büyük kartlar halinde: solda konuyu anlatan fotoğraf (plak duvarı, konteyner limanı, uçak; Unsplash lisansı, fotoğrafçılar lisans satırında), sağda açıklama, özet etiketleri ve "Örneği aç". Kart `/app?sample={id}` açar (`web/public/landing/samples/{id}.webp`, 4:3).
 - Hero'daki üç buton kaldırıldı; tamamlanmış örnek bağlantısı örneklerin yanında.
 - Numaralı mono etiketler ve ince çizgiler yerine tam genişlik bantlar: örnekler (beyaz), kendi veritabanın (açık ton), altı adım (dolu numaralı kartlar), AI ile (her iki temada koyu lacivert bant). Sayfanın kendi daha yüksek kontrastlı paleti var; ikincil metinler koyulaştırıldı, başlıklar büyütüldü.
 

@@ -17,14 +17,13 @@ const samples: readonly { id: string; name: string; note: MessageKey; facts: Mes
   { id: 'aero', name: 'Aero', note: 'landing.sample.aero', facts: 'landing.sample.aero.facts', synthetic: true },
 ];
 
-/** A sample as a large card: its ontology graph beside what it is, and a link that opens it. */
+/** A sample as a large card: a photograph of its subject beside what it is, and a link that opens it. */
 function SampleCard({ sample }: { sample: (typeof samples)[number] }) {
   return (
     <li>
       <a className="landing-sample" href={`/app?sample=${sample.id}`}>
         <span className="landing-sample__image">
-          <img className="landing-shot--light" src={`/landing/samples/${sample.id}-light.webp`} alt="" width={2400} height={1800} loading="lazy" />
-          <img className="landing-shot--dark" src={`/landing/samples/${sample.id}-dark.webp`} alt="" width={2400} height={1800} loading="lazy" />
+          <img src={`/landing/samples/${sample.id}.webp`} alt="" width={1600} height={1200} loading="lazy" />
         </span>
         <span className="landing-sample__body">
           <span className="landing-sample__name">
@@ -142,7 +141,9 @@ export function LandingPage({ onUpload }: { onUpload: (file: File) => void }) {
               <SampleCard key={sample.id} sample={sample} />
             ))}
           </ul>
-          <p className="landing__licenses">{t('landing.licenses')}</p>
+          <p className="landing__licenses">
+            {t('landing.licenses')} {t('landing.photoCredits')}
+          </p>
         </Section>
         <Section title="landing.build.title" id="landing-own-title" anchor="upload" tone="tint">
           <div className="landing__own">
