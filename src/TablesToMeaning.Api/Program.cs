@@ -78,6 +78,7 @@ app.MapExportEndpoints();
 app.MapAgentEndpoints();
 app.MapUsageEndpoints();
 app.MapExampleEndpoints();
+app.MapLayerEndpoints();
 app.MapApiFallback();
 app.MapSpa(app.Configuration["Ontology:VocabularyUrl"]);
 

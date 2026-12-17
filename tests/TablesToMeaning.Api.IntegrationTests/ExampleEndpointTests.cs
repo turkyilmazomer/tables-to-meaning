@@ -24,6 +24,22 @@ public sealed class ExampleEndpointTests(ApiFactory factory) : IClassFixture<Api
         unknown.StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
+    [Fact]
+    public async Task The_layers_of_a_sample_are_shown_side_by_side_without_a_session()
+    {
+        using var http = factory.CreateClient();
+
+        var layers = await http.GetFromJsonAsync<JsonElement>("/api/layers/aero", Token);
+        using var unknown = await http.GetAsync("/api/layers/sakila", Token);
+
+        layers.GetProperty("title").GetString().ShouldBe("Aero");
+        layers.GetProperty("documents").EnumerateArray().Select(document => document.GetProperty("layer").GetString()).ShouldBe(["schema", "owl", "ossie", "wren"]);
+        var chain = layers.GetProperty("elements").EnumerateArray().Single(element => element.GetProperty("kind").GetString() == "chain").GetProperty("layers");
+        chain.GetProperty("owl").GetProperty("support").GetString().ShouldBe("kept");
+        chain.GetProperty("wren").GetProperty("support").GetString().ShouldBe("lost");
+        unknown.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
     [Theory]
     [InlineData("/chinook/Album")]
     [InlineData("/aero/data/ACT_STS/MNT")]
@@ -66,6 +82,7 @@ public sealed class ExampleEndpointTests(ApiFactory factory) : IClassFixture<Api
     [InlineData("/")]
     [InlineData("/app")]
     [InlineData("/example")]
+    [InlineData("/layers")]
     [InlineData("/watch/abcdefgh12345678")]
     public async Task The_start_page_the_app_and_the_example_are_served_by_the_single_page_app(string path)
     {

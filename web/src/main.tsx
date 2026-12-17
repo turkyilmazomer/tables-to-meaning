@@ -1,12 +1,15 @@
-import { StrictMode, useEffect, useReducer, useState, useSyncExternalStore } from 'react';
+import { lazy, StrictMode, Suspense, useEffect, useReducer, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App';
 import { LandingPage } from './components/LandingPage';
-import { WatchView } from './components/WatchView';
 import { exampleSample, routeOf } from './routes';
 import './App.css';
 import { getLocaleSnapshot, subscribeLocale } from './i18n';
 import { initTheme } from './state/theme';
+
+// The start page is in the first bundle; the workspace and the other pages load when they are opened.
+const App = lazy(async () => ({ default: (await import('./App')).App }));
+const LayersPage = lazy(async () => ({ default: (await import('./components/LayersPage')).LayersPage }));
+const WatchView = lazy(async () => ({ default: (await import('./components/WatchView')).WatchView }));
 
 /**
  * Picks the page for the address and re-renders when the UI language changes (state is kept: only the texts change).
@@ -35,6 +38,8 @@ function Root() {
       );
     case 'example':
       return <WatchView exampleId={exampleSample} />;
+    case 'layers':
+      return <LayersPage />;
     case 'watch':
       return <WatchView watchId={route.watchId} />;
     default:
@@ -51,6 +56,8 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <Root />
+    <Suspense fallback={null}>
+      <Root />
+    </Suspense>
   </StrictMode>,
 );

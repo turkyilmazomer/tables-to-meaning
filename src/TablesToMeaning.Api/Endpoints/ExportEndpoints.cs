@@ -6,7 +6,7 @@ using TablesToMeaning.Application.Sessions;
 
 namespace TablesToMeaning.Api.Endpoints;
 
-/// <summary>Export of the ontology, the R2RML mapping and the SHACL shapes.</summary>
+/// <summary>Export of the ontology, the R2RML mapping, the SHACL shapes and the semantic models for other tools.</summary>
 public static class ExportEndpoints
 {
     /// <summary>Maps <c>GET /api/sessions/{sessionId}/export</c>.</summary>
@@ -34,7 +34,7 @@ public static class ExportEndpoints
 
         if (!TryParse(artifact, ExportArtifact.Ontology, out ExportArtifact kind) || !TryParse(format, RdfFormat.Turtle, out RdfFormat rdfFormat))
         {
-            return TypedResults.Problem(title: "Use artifact=ontology|mapping|shapes and format=turtle|rdfXml|jsonLd.", statusCode: StatusCodes.Status400BadRequest);
+            return TypedResults.Problem(title: "Use artifact=ontology|mapping|shapes|ossie|wren and format=turtle|rdfXml|jsonLd.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         var result = await export.ExportAsync(id, new ExportRequest(kind, rdfFormat, string.IsNullOrWhiteSpace(baseIri) ? null : baseIri.Trim(), provenance ?? true), cancellationToken);

@@ -30,7 +30,7 @@ Her iki yol da aynı altı adımdan geçer. Her adımda önce kullanıcı karar 
 Ayrıca **Auto mode**: adım 1–4'ü tek tıkla kurar (rehberli akışın kısayolu). Explore'da walkthrough'un cevaplarını, Build'de önerileri uygular (M6'da değişti: hazır cevaplar walkthrough ontolojisiyle hazırlandığı için Explore'da öneriler onları "stale" gösteriyordu).
 
 ### Kapsam dışı (MVP)
-SQL dump yükleme, canlı DB bağlantısı, kullanıcı hesapları, tam ontoloji editörü, OWL DL reasoning, AdventureWorks/WWI, Ossie export (v0.2), NL→SPARQL (v0.2). (MCP M10'a, NVIDIA Auto Ontology karşılaştırması M11'e alındı.)
+SQL dump yükleme, canlı DB bağlantısı, kullanıcı hesapları, tam ontoloji editörü, OWL DL reasoning, AdventureWorks/WWI, NL→SPARQL (v0.2). (MCP M10'a, Ossie export M12'ye, NVIDIA Auto Ontology karşılaştırması M11 ve M12'ye alındı.)
 
 ---
 
@@ -351,6 +351,16 @@ E-posta bağlantısıyla hesap, hesapta 3 ontoloji × 20 MB, Resend bildirimi (A
 
 ### M11 — NVIDIA Auto Ontology karşılaştırması
 Aynı örneklerde Auto Ontology'nin anlam katmanını bizim OWL ontolojimizle yan yana göstermek ve sorgu sonuçlarını karşılaştırmak. Araştırma ve plan (API anahtarları, maliyet) M10'dan sonra.
+- **Durum (17 Aralık 2026):** dosya biçimi düzeyindeki karşılaştırma M12'de yapıldı. Kalan: Auto Ontology'nin aynı veritabanından kendi ürettiği modeli almak ve cevapları ölçmek. Bu, NVIDIA API anahtarı ve servislerini (Docker) ister; kullanıcı çalıştırır. Deneme koşulları üretilen içeriğin yayımlanmasını kısıtlıyor olabilir: yayımlamadan önce okunmalı.
+
+### M12 — V2: ilk izlenim ve katmanlar (tamamlandı)
+Amaç: ziyaretçi ontolojinin neden gerekli olduğunu ilk ekranda görsün; tanımlarını başka araçlara taşıyabilsin.
+- **Ana sayfa açılışı (`AnswerDuel`):** tek soru, tek model, iki cevap (Aero a1: %71,6 ve %80,2). Ziyaretçi önce birini seçer, sonra sayıların nereden geldiğini görür ve "geç sayılma" sınırını sürükleyerek cevabın tanımla değiştiğini izler. Sayılar pakette (`web/src/landing/onTime.json`), bir test veritabanıyla eşler. Ölçümün sınırı aynı kutuda: 31 sorunun 3'ünde fark. Sentetik veride gerçek havayolu adı verilerek sıralama yapılmaz.
+- **Katmanlar (`/layers`, `GET /api/layers/{sampleId}`):** örnek, ham SQL şeması, OWL, Apache Ossie, NVIDIA Auto Ontology (Ossie dosyasını içe aktardıktan sonra kalan) ve Wren AI MDL olarak yan yana. Her öğe için korunuyor / kısmen / kayıp; gerekçe kodla gelir, dosyadaki yeri işaretlenir, seçim adreste durur.
+- **Dışa aktarma:** 3. adımdan sonra `artifact=ossie` (YAML, 0.3.0.dev0) ve `artifact=wren` (MDL JSON). `Domain/Interchange` kurar, `Infrastructure.Semantics` yazar; yeni paket yok (YAML yazıcısı bizim).
+- **Doğrulama:** Ossie dosyaları resmî JSON şemasından, Wren dosyaları kendi şemasından geçer; 9 onaylı metrik Wren CLI ile DuckDB'de aynı değeri verir. Ayrıntı ve denenmeyenler: [docs/layers.md](docs/layers.md).
+- **Yükleme:** ana sayfa artık çalışma alanının kodunu indirmez (ilk paket 143 → 119 KB gzip).
+- **Uygulanan varsayılanlar:** Ossie sürümü 0.3 taslağı (NVIDIA'nın okuduğu tek sürüm; yayımlanınca `OssieModel.Version` güncellenir). Wren bu sürümü sessizce eksik okuduğu için ona ayrı MDL dosyası.
 
 ---
 
@@ -383,7 +393,8 @@ Tüm yollar `/api` altında. Oran sınırları: oturum oluşturma 5/dk, sorgu ve
 | POST | `/api/sessions/{id}/query` | `{ questionId \| question, ablation }` → iz |
 | POST | `/api/sessions/{id}/break` | Break it |
 | POST | `/api/sessions/{id}/steps/{step}/marks/{targetId}/dismiss` | İşaretli kararı olduğu gibi tut |
-| GET | `/api/sessions/{id}/export?artifact=ontology\|mapping\|shapes&format=turtle\|rdfXml\|jsonLd&baseIri=&provenance=` | Export |
+| GET | `/api/sessions/{id}/export?artifact=ontology\|mapping\|shapes\|ossie\|wren&format=turtle\|rdfXml\|jsonLd&baseIri=&provenance=` | Export |
+| GET | `/api/layers/{sampleId}` | Örnek, bütün katmanlarda (oturumsuz) |
 
 ---
 

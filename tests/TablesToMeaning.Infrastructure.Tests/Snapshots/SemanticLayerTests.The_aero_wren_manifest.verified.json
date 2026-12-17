@@ -1,0 +1,650 @@
+﻿{
+  "catalog": "wren",
+  "schema": "public",
+  "layoutVersion": 3,
+  "models": [
+    {
+      "name": "aircraft",
+      "tableReference": {
+        "catalog": "aero",
+        "schema": "main",
+        "table": "ACT"
+      },
+      "columns": [
+        {
+          "name": "ACT_REG",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "TYP_CD",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "ARL_CD",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "STS_CD",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "DLV_DT",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "operated_by",
+          "type": "airline",
+          "relationship": "aircraft_operated_by"
+        },
+        {
+          "name": "has_status",
+          "type": "aircraft_status",
+          "relationship": "aircraft_has_status"
+        },
+        {
+          "name": "of_type",
+          "type": "aircraft_type",
+          "relationship": "aircraft_of_type"
+        }
+      ],
+      "primaryKey": "ACT_REG",
+      "properties": {
+        "description": "Aircraft: One physical aircraft, identified by its registration. Also called: Tail, Plane."
+      }
+    },
+    {
+      "name": "aircraft_status",
+      "tableReference": {
+        "catalog": "aero",
+        "schema": "main",
+        "table": "ACT_STS"
+      },
+      "columns": [
+        {
+          "name": "STS_CD",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "STS_DSC",
+          "type": "VARCHAR",
+          "notNull": true
+        }
+      ],
+      "primaryKey": "STS_CD",
+      "properties": {
+        "description": "Aircraft Status: Whether an aircraft is active, in maintenance, stored or retired."
+      }
+    },
+    {
+      "name": "aircraft_type",
+      "tableReference": {
+        "catalog": "aero",
+        "schema": "main",
+        "table": "ACT_TYP"
+      },
+      "columns": [
+        {
+          "name": "TYP_CD",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "MFR_NM",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "SEAT_CAP",
+          "type": "BIGINT",
+          "notNull": true
+        },
+        {
+          "name": "MTOW_KG",
+          "type": "BIGINT",
+          "notNull": true
+        }
+      ],
+      "primaryKey": "TYP_CD",
+      "properties": {
+        "description": "Aircraft Type: An aircraft model such as the A321 or B737-800. Also called: Equipment, Fleet Type."
+      }
+    },
+    {
+      "name": "airline",
+      "tableReference": {
+        "catalog": "aero",
+        "schema": "main",
+        "table": "ARL"
+      },
+      "columns": [
+        {
+          "name": "ARL_CD",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "ARL_ICAO",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "ARL_NM",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "CTRY_CD",
+          "type": "VARCHAR",
+          "notNull": true
+        }
+      ],
+      "primaryKey": "ARL_CD",
+      "properties": {
+        "description": "Airline: A company that operates or sells flights. Also called: Carrier."
+      }
+    },
+    {
+      "name": "crw_asg",
+      "tableReference": {
+        "catalog": "aero",
+        "schema": "main",
+        "table": "CRW_ASG"
+      },
+      "columns": [
+        {
+          "name": "LEG_ID",
+          "type": "BIGINT",
+          "notNull": true
+        },
+        {
+          "name": "EMP_NO",
+          "type": "BIGINT",
+          "notNull": true
+        },
+        {
+          "name": "emp_no_ref",
+          "type": "crew_member",
+          "relationship": "crw_asg_emp_no_ref"
+        },
+        {
+          "name": "leg_id_ref",
+          "type": "flight_leg",
+          "relationship": "crw_asg_leg_id_ref"
+        }
+      ],
+      "primaryKey": [
+        "LEG_ID",
+        "EMP_NO"
+      ],
+      "properties": {
+        "description": "Link table: Flight Leg crewedBy Crew Member (many to many)."
+      }
+    },
+    {
+      "name": "crew_member",
+      "tableReference": {
+        "catalog": "aero",
+        "schema": "main",
+        "table": "CRW_MBR"
+      },
+      "columns": [
+        {
+          "name": "EMP_NO",
+          "type": "BIGINT",
+          "notNull": true
+        },
+        {
+          "name": "CRW_NM",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "RNK_CD",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "ARL_CD",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "BASE_STN",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "SUPV_EMP",
+          "type": "BIGINT"
+        },
+        {
+          "name": "employed_by",
+          "type": "airline",
+          "relationship": "crew_member_employed_by"
+        },
+        {
+          "name": "based_at",
+          "type": "airport",
+          "relationship": "crew_member_based_at"
+        },
+        {
+          "name": "has_rank",
+          "type": "crew_rank",
+          "relationship": "crew_member_has_rank"
+        },
+        {
+          "name": "reports_to",
+          "type": "crew_member",
+          "relationship": "crew_member_reports_to"
+        }
+      ],
+      "primaryKey": "EMP_NO",
+      "properties": {
+        "description": "Crew Member: A pilot or cabin crew member employed by an airline. Also called: Crew, Employee."
+      }
+    },
+    {
+      "name": "scheduled_flight",
+      "tableReference": {
+        "catalog": "aero",
+        "schema": "main",
+        "table": "FLT"
+      },
+      "columns": [
+        {
+          "name": "FLT_NO",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "ARL_CD",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "DEP_STN",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "ARR_STN",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "STD_LCL",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "BLK_MIN",
+          "type": "BIGINT",
+          "notNull": true
+        },
+        {
+          "name": "marketed_by",
+          "type": "airline",
+          "relationship": "scheduled_flight_marketed_by"
+        },
+        {
+          "name": "arrives_at",
+          "type": "airport",
+          "relationship": "scheduled_flight_arrives_at"
+        },
+        {
+          "name": "departs_from",
+          "type": "airport",
+          "relationship": "scheduled_flight_departs_from"
+        }
+      ],
+      "primaryKey": "FLT_NO",
+      "properties": {
+        "description": "Scheduled Flight: A flight number in the timetable with its route and scheduled time. Also called: Flight, Flight Number."
+      }
+    },
+    {
+      "name": "flight_leg",
+      "tableReference": {
+        "catalog": "aero",
+        "schema": "main",
+        "table": "FLT_LEG"
+      },
+      "columns": [
+        {
+          "name": "LEG_ID",
+          "type": "BIGINT",
+          "notNull": true
+        },
+        {
+          "name": "FLT_NO",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "LEG_DT",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "ACT_REG",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "ATD_UTC",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "ATA_UTC",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "DLY_MIN",
+          "type": "BIGINT",
+          "notNull": true
+        },
+        {
+          "name": "DLY_CD",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "PAX_CNT",
+          "type": "BIGINT",
+          "notNull": true
+        },
+        {
+          "name": "flown_by",
+          "type": "aircraft",
+          "relationship": "flight_leg_flown_by"
+        },
+        {
+          "name": "instance_of",
+          "type": "scheduled_flight",
+          "relationship": "flight_leg_instance_of"
+        },
+        {
+          "name": "aircraft_type_seat_cap",
+          "type": "BIGINT",
+          "isCalculated": true,
+          "expression": "flown_by.of_type.SEAT_CAP"
+        }
+      ],
+      "primaryKey": "LEG_ID",
+      "properties": {
+        "description": "Flight Leg: One operation of a scheduled flight on a given date. Also called: Flight, Sector."
+      }
+    },
+    {
+      "name": "crew_rank",
+      "tableReference": {
+        "catalog": "aero",
+        "schema": "main",
+        "table": "RNK"
+      },
+      "columns": [
+        {
+          "name": "RNK_CD",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "RNK_DSC",
+          "type": "VARCHAR",
+          "notNull": true
+        }
+      ],
+      "primaryKey": "RNK_CD",
+      "properties": {
+        "description": "Crew Rank: The role a crew member holds on board. Also called: Rank, Position."
+      }
+    },
+    {
+      "name": "airport",
+      "tableReference": {
+        "catalog": "aero",
+        "schema": "main",
+        "table": "STN"
+      },
+      "columns": [
+        {
+          "name": "STN_CD",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "ICAO_CD",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "STN_NM",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "CTY_NM",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "CTRY_CD",
+          "type": "VARCHAR",
+          "notNull": true
+        },
+        {
+          "name": "TZ_OFS",
+          "type": "BIGINT",
+          "notNull": true
+        }
+      ],
+      "primaryKey": "STN_CD",
+      "properties": {
+        "description": "Airport: An airport identified by its IATA code. Also called: Station."
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "name": "aircraft_operated_by",
+      "models": [
+        "aircraft",
+        "airline"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "aircraft.ARL_CD = airline.ARL_CD",
+      "properties": {
+        "description": "Aircraft operatedBy Airline."
+      }
+    },
+    {
+      "name": "aircraft_has_status",
+      "models": [
+        "aircraft",
+        "aircraft_status"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "aircraft.STS_CD = aircraft_status.STS_CD",
+      "properties": {
+        "description": "Aircraft hasStatus Aircraft Status."
+      }
+    },
+    {
+      "name": "aircraft_of_type",
+      "models": [
+        "aircraft",
+        "aircraft_type"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "aircraft.TYP_CD = aircraft_type.TYP_CD",
+      "properties": {
+        "description": "Aircraft ofType Aircraft Type."
+      }
+    },
+    {
+      "name": "crw_asg_emp_no_ref",
+      "models": [
+        "crw_asg",
+        "crew_member"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "crw_asg.EMP_NO = crew_member.EMP_NO",
+      "properties": {
+        "description": "crw_asg references crew_member."
+      }
+    },
+    {
+      "name": "crw_asg_leg_id_ref",
+      "models": [
+        "crw_asg",
+        "flight_leg"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "crw_asg.LEG_ID = flight_leg.LEG_ID",
+      "properties": {
+        "description": "crw_asg references flight_leg."
+      }
+    },
+    {
+      "name": "crew_member_employed_by",
+      "models": [
+        "crew_member",
+        "airline"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "crew_member.ARL_CD = airline.ARL_CD",
+      "properties": {
+        "description": "Crew Member employedBy Airline."
+      }
+    },
+    {
+      "name": "crew_member_based_at",
+      "models": [
+        "crew_member",
+        "airport"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "crew_member.BASE_STN = airport.STN_CD",
+      "properties": {
+        "description": "Crew Member basedAt Airport."
+      }
+    },
+    {
+      "name": "crew_member_has_rank",
+      "models": [
+        "crew_member",
+        "crew_rank"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "crew_member.RNK_CD = crew_rank.RNK_CD",
+      "properties": {
+        "description": "Crew Member hasRank Crew Rank."
+      }
+    },
+    {
+      "name": "crew_member_reports_to",
+      "models": [
+        "crew_member",
+        "crew_member"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "crew_member.SUPV_EMP = crew_member.EMP_NO",
+      "properties": {
+        "description": "Crew Member reportsTo Crew Member. This is the direct link only; follow it repeatedly with a recursive query for the whole chain."
+      }
+    },
+    {
+      "name": "scheduled_flight_marketed_by",
+      "models": [
+        "scheduled_flight",
+        "airline"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "scheduled_flight.ARL_CD = airline.ARL_CD",
+      "properties": {
+        "description": "Scheduled Flight marketedBy Airline."
+      }
+    },
+    {
+      "name": "scheduled_flight_arrives_at",
+      "models": [
+        "scheduled_flight",
+        "airport"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "scheduled_flight.ARR_STN = airport.STN_CD",
+      "properties": {
+        "description": "Scheduled Flight arrivesAt Airport."
+      }
+    },
+    {
+      "name": "scheduled_flight_departs_from",
+      "models": [
+        "scheduled_flight",
+        "airport"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "scheduled_flight.DEP_STN = airport.STN_CD",
+      "properties": {
+        "description": "Scheduled Flight departsFrom Airport."
+      }
+    },
+    {
+      "name": "flight_leg_flown_by",
+      "models": [
+        "flight_leg",
+        "aircraft"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "flight_leg.ACT_REG = aircraft.ACT_REG",
+      "properties": {
+        "description": "Flight Leg flownBy Aircraft."
+      }
+    },
+    {
+      "name": "flight_leg_instance_of",
+      "models": [
+        "flight_leg",
+        "scheduled_flight"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "flight_leg.FLT_NO = scheduled_flight.FLT_NO",
+      "properties": {
+        "description": "Flight Leg instanceOf Scheduled Flight."
+      }
+    }
+  ],
+  "cubes": [
+    {
+      "name": "flight_leg_metrics",
+      "baseObject": "flight_leg",
+      "measures": [
+        {
+          "name": "on_time_performance",
+          "expression": "100.0 * SUM(CASE WHEN DLY_MIN < 15 THEN 1 ELSE 0 END) / COUNT(*)",
+          "type": "DOUBLE",
+          "description": "On-Time Departure (D15): Share of legs that departed less than 15 minutes late."
+        },
+        {
+          "name": "average_delay",
+          "expression": "AVG(DLY_MIN)",
+          "type": "DOUBLE",
+          "description": "Average Departure Delay: Average departure delay over all legs."
+        },
+        {
+          "name": "load_factor",
+          "expression": "100.0 * SUM(PAX_CNT) / SUM(aircraft_type_seat_cap)",
+          "type": "DOUBLE",
+          "description": "Load Factor: Passengers as a share of the seats offered, per leg."
+        }
+      ]
+    }
+  ]
+}

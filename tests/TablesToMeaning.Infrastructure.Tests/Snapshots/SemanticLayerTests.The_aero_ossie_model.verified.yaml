@@ -1,0 +1,413 @@
+﻿version: "0.3.0.dev0"
+name: aero
+description: "Semantic model of aero, exported from Tables to Meaning."
+ai_context:
+  instructions: Use the metrics as they are defined here instead of writing your own formula.
+datasets:
+  - name: aircraft
+    source: aero.main.ACT
+    primary_key: [ACT_REG]
+    description: "One physical aircraft, identified by its registration."
+    ai_context:
+      synonyms: [Aircraft, Tail, Plane]
+    fields:
+      - name: ACT_REG
+        expression:
+          sql: ACT_REG
+        datatype: String
+      - name: TYP_CD
+        expression:
+          sql: TYP_CD
+        datatype: String
+      - name: ARL_CD
+        expression:
+          sql: ARL_CD
+        datatype: String
+      - name: STS_CD
+        expression:
+          sql: STS_CD
+        datatype: String
+      - name: DLV_DT
+        expression:
+          sql: DLV_DT
+        dimension:
+          is_time: true
+        datatype: String
+  - name: aircraft_status
+    source: aero.main.ACT_STS
+    primary_key: [STS_CD]
+    description: "Whether an aircraft is active, in maintenance, stored or retired."
+    ai_context:
+      synonyms: ["Aircraft Status"]
+    fields:
+      - name: STS_CD
+        expression:
+          sql: STS_CD
+        datatype: String
+      - name: STS_DSC
+        expression:
+          sql: STS_DSC
+        datatype: String
+  - name: aircraft_type
+    source: aero.main.ACT_TYP
+    primary_key: [TYP_CD]
+    description: An aircraft model such as the A321 or B737-800.
+    ai_context:
+      synonyms: ["Aircraft Type", Equipment, "Fleet Type"]
+    fields:
+      - name: TYP_CD
+        expression:
+          sql: TYP_CD
+        datatype: String
+      - name: MFR_NM
+        expression:
+          sql: MFR_NM
+        datatype: String
+      - name: SEAT_CAP
+        expression:
+          sql: SEAT_CAP
+        datatype: Integer
+      - name: MTOW_KG
+        expression:
+          sql: MTOW_KG
+        datatype: Integer
+  - name: airline
+    source: aero.main.ARL
+    primary_key: [ARL_CD]
+    description: A company that operates or sells flights.
+    ai_context:
+      synonyms: [Airline, Carrier]
+    fields:
+      - name: ARL_CD
+        expression:
+          sql: ARL_CD
+        datatype: String
+      - name: ARL_ICAO
+        expression:
+          sql: ARL_ICAO
+        datatype: String
+      - name: ARL_NM
+        expression:
+          sql: ARL_NM
+        datatype: String
+      - name: CTRY_CD
+        expression:
+          sql: CTRY_CD
+        datatype: String
+  - name: crw_asg
+    source: aero.main.CRW_ASG
+    primary_key: [LEG_ID, EMP_NO]
+    ai_context:
+      instructions: "Link table: Flight Leg crewedBy Crew Member (many to many)."
+    fields:
+      - name: LEG_ID
+        expression:
+          sql: LEG_ID
+        datatype: Integer
+      - name: EMP_NO
+        expression:
+          sql: EMP_NO
+        datatype: Integer
+  - name: crew_member
+    source: aero.main.CRW_MBR
+    primary_key: [EMP_NO]
+    description: A pilot or cabin crew member employed by an airline.
+    ai_context:
+      synonyms: ["Crew Member", Crew, Employee]
+    fields:
+      - name: EMP_NO
+        expression:
+          sql: EMP_NO
+        datatype: Integer
+      - name: CRW_NM
+        expression:
+          sql: CRW_NM
+        datatype: String
+      - name: RNK_CD
+        expression:
+          sql: RNK_CD
+        datatype: String
+      - name: ARL_CD
+        expression:
+          sql: ARL_CD
+        datatype: String
+      - name: BASE_STN
+        expression:
+          sql: BASE_STN
+        datatype: String
+      - name: SUPV_EMP
+        expression:
+          sql: SUPV_EMP
+        datatype: Integer
+  - name: scheduled_flight
+    source: aero.main.FLT
+    primary_key: [FLT_NO]
+    description: A flight number in the timetable with its route and scheduled time.
+    ai_context:
+      synonyms: ["Scheduled Flight", Flight, "Flight Number"]
+    fields:
+      - name: FLT_NO
+        expression:
+          sql: FLT_NO
+        datatype: String
+      - name: ARL_CD
+        expression:
+          sql: ARL_CD
+        datatype: String
+      - name: DEP_STN
+        expression:
+          sql: DEP_STN
+        datatype: String
+      - name: ARR_STN
+        expression:
+          sql: ARR_STN
+        datatype: String
+      - name: STD_LCL
+        expression:
+          sql: STD_LCL
+        datatype: String
+      - name: BLK_MIN
+        expression:
+          sql: BLK_MIN
+        datatype: Integer
+  - name: flight_leg
+    source: aero.main.FLT_LEG
+    primary_key: [LEG_ID]
+    description: One operation of a scheduled flight on a given date.
+    ai_context:
+      synonyms: ["Flight Leg", Flight, Sector]
+    fields:
+      - name: LEG_ID
+        expression:
+          sql: LEG_ID
+        datatype: Integer
+      - name: FLT_NO
+        expression:
+          sql: FLT_NO
+        datatype: String
+      - name: LEG_DT
+        expression:
+          sql: LEG_DT
+        dimension:
+          is_time: true
+        datatype: String
+      - name: ACT_REG
+        expression:
+          sql: ACT_REG
+        datatype: String
+      - name: ATD_UTC
+        expression:
+          sql: ATD_UTC
+        datatype: String
+      - name: ATA_UTC
+        expression:
+          sql: ATA_UTC
+        datatype: String
+      - name: DLY_MIN
+        expression:
+          sql: DLY_MIN
+        datatype: Integer
+      - name: DLY_CD
+        expression:
+          sql: DLY_CD
+        datatype: String
+      - name: PAX_CNT
+        expression:
+          sql: PAX_CNT
+        datatype: Integer
+  - name: crew_rank
+    source: aero.main.RNK
+    primary_key: [RNK_CD]
+    description: The role a crew member holds on board.
+    ai_context:
+      synonyms: ["Crew Rank", Rank, Position]
+    fields:
+      - name: RNK_CD
+        expression:
+          sql: RNK_CD
+        datatype: String
+      - name: RNK_DSC
+        expression:
+          sql: RNK_DSC
+        datatype: String
+  - name: airport
+    source: aero.main.STN
+    primary_key: [STN_CD]
+    description: An airport identified by its IATA code.
+    ai_context:
+      synonyms: [Airport, Station]
+    fields:
+      - name: STN_CD
+        expression:
+          sql: STN_CD
+        datatype: String
+      - name: ICAO_CD
+        expression:
+          sql: ICAO_CD
+        datatype: String
+      - name: STN_NM
+        expression:
+          sql: STN_NM
+        datatype: String
+      - name: CTY_NM
+        expression:
+          sql: CTY_NM
+        datatype: String
+      - name: CTRY_CD
+        expression:
+          sql: CTRY_CD
+        datatype: String
+      - name: TZ_OFS
+        expression:
+          sql: TZ_OFS
+        datatype: Integer
+relationships:
+  - name: aircraft_operated_by
+    from: aircraft
+    to: airline
+    from_columns: [ARL_CD]
+    to_columns: [ARL_CD]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: Aircraft operatedBy Airline.
+  - name: aircraft_has_status
+    from: aircraft
+    to: aircraft_status
+    from_columns: [STS_CD]
+    to_columns: [STS_CD]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: Aircraft hasStatus Aircraft Status.
+  - name: aircraft_of_type
+    from: aircraft
+    to: aircraft_type
+    from_columns: [TYP_CD]
+    to_columns: [TYP_CD]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: Aircraft ofType Aircraft Type.
+  - name: crw_asg_emp_no_ref
+    from: crw_asg
+    to: crew_member
+    from_columns: [EMP_NO]
+    to_columns: [EMP_NO]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: crw_asg references crew_member.
+  - name: crw_asg_leg_id_ref
+    from: crw_asg
+    to: flight_leg
+    from_columns: [LEG_ID]
+    to_columns: [LEG_ID]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: crw_asg references flight_leg.
+  - name: crew_member_employed_by
+    from: crew_member
+    to: airline
+    from_columns: [ARL_CD]
+    to_columns: [ARL_CD]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: Crew Member employedBy Airline.
+  - name: crew_member_based_at
+    from: crew_member
+    to: airport
+    from_columns: [BASE_STN]
+    to_columns: [STN_CD]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: Crew Member basedAt Airport.
+  - name: crew_member_has_rank
+    from: crew_member
+    to: crew_rank
+    from_columns: [RNK_CD]
+    to_columns: [RNK_CD]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: Crew Member hasRank Crew Rank.
+  - name: crew_member_reports_to
+    from: crew_member
+    to: crew_member
+    from_columns: [SUPV_EMP]
+    to_columns: [EMP_NO]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: "Crew Member reportsTo Crew Member. This is the direct link only; follow it repeatedly with a recursive query for the whole chain."
+  - name: scheduled_flight_marketed_by
+    from: scheduled_flight
+    to: airline
+    from_columns: [ARL_CD]
+    to_columns: [ARL_CD]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: Scheduled Flight marketedBy Airline.
+  - name: scheduled_flight_arrives_at
+    from: scheduled_flight
+    to: airport
+    from_columns: [ARR_STN]
+    to_columns: [STN_CD]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: Scheduled Flight arrivesAt Airport.
+  - name: scheduled_flight_departs_from
+    from: scheduled_flight
+    to: airport
+    from_columns: [DEP_STN]
+    to_columns: [STN_CD]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: Scheduled Flight departsFrom Airport.
+  - name: flight_leg_flown_by
+    from: flight_leg
+    to: aircraft
+    from_columns: [ACT_REG]
+    to_columns: [ACT_REG]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: Flight Leg flownBy Aircraft.
+  - name: flight_leg_instance_of
+    from: flight_leg
+    to: scheduled_flight
+    from_columns: [FLT_NO]
+    to_columns: [FLT_NO]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: Flight Leg instanceOf Scheduled Flight.
+metrics:
+  - name: on_time_performance
+    expression:
+      sql: "100.0 * SUM(CASE WHEN flight_leg.DLY_MIN < 15 THEN 1 ELSE 0 END) / COUNT(flight_leg.LEG_ID)"
+    display_name: On-Time Departure (D15)
+    description: Share of legs that departed less than 15 minutes late.
+    datatype: Float
+    nonportable_extensions:
+      - vendor_name: TABLES_TO_MEANING
+        data:
+          grain: flight_leg
+          format: Percent
+  - name: average_delay
+    expression:
+      sql: AVG(flight_leg.DLY_MIN)
+    display_name: Average Departure Delay
+    description: Average departure delay over all legs.
+    datatype: Float
+    nonportable_extensions:
+      - vendor_name: TABLES_TO_MEANING
+        data:
+          grain: flight_leg
+          format: Minutes
+  - name: load_factor
+    expression:
+      sql: "100.0 * SUM(flight_leg.PAX_CNT) / SUM(CASE WHEN flight_leg.LEG_ID IS NOT NULL THEN aircraft_type.SEAT_CAP END)"
+    display_name: Load Factor
+    description: "Passengers as a share of the seats offered, per leg."
+    datatype: Float
+    nonportable_extensions:
+      - vendor_name: NVIDIA_AUTO_ONTOLOGY
+        data:
+          table_refs: [flight_leg, aircraft, aircraft_type]
+      - vendor_name: TABLES_TO_MEANING
+        data:
+          grain: flight_leg
+          format: Percent

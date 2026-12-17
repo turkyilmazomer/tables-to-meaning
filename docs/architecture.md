@@ -62,7 +62,9 @@ use cases need from the outside world is a port in `Application/Ports` (`ISchema
 6. **Break it (step 6).** A change is applied to a copy of the decisions; the same question runs before and after,
    and the affected decisions are marked.
 7. **Export.** Turtle, RDF/XML (OWL) or JSON-LD of the ontology, the R2RML mapping or the SHACL shapes, with any base
-   IRI and with or without provenance annotations.
+   IRI and with or without provenance annotations; or the model other tools read (Apache Ossie, Wren AI), built by
+   `Domain/Interchange`. `/api/layers/{sampleId}` serves a sample in every layer without a session
+   ([layers.md](layers.md)).
 
 Sessions are deleted after 24 hours by a hosted service.
 

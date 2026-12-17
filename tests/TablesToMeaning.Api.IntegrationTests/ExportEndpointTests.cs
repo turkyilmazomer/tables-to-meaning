@@ -40,6 +40,8 @@ public sealed class ExportEndpointTests(ApiFactory factory) : IClassFixture<ApiF
 
         using var mapping = await http.GetAsync(Url(guided, "?artifact=mapping&format=turtle"), Token);
         using var shapes = await http.GetAsync(Url(guided, "?artifact=shapes&format=jsonLd"), Token);
+        using var ossie = await http.GetAsync(Url(guided, "?artifact=ossie"), Token);
+        using var wren = await http.GetAsync(Url(guided, "?artifact=wren"), Token);
         using var badIri = await http.GetAsync(Url(guided, "?baseIri=urn%3Ax"), Token);
         using var badFormat = await http.GetAsync(Url(guided, "?format=csv"), Token);
         using var unknown = await http.GetAsync(new Uri("/api/sessions/not-a-session/export", UriKind.Relative), Token);
@@ -48,6 +50,10 @@ public sealed class ExportEndpointTests(ApiFactory factory) : IClassFixture<ApiF
         (await mapping.Content.ReadAsStringAsync(Token)).ShouldContain("rr:TriplesMap");
         shapes.Content.Headers.ContentType!.MediaType.ShouldBe("application/ld+json");
         JsonDocument.Parse(await shapes.Content.ReadAsStringAsync(Token)).RootElement.ValueKind.ShouldBe(JsonValueKind.Array);
+        ossie.Content.Headers.ContentDisposition!.FileName.ShouldBe("aero-ossie.yaml");
+        (await ossie.Content.ReadAsStringAsync(Token)).ShouldStartWith("version: \"0.3.0.dev0\"\nname: aero\n");
+        wren.Content.Headers.ContentDisposition!.FileName.ShouldBe("aero-wren.json");
+        JsonDocument.Parse(await wren.Content.ReadAsStringAsync(Token)).RootElement.GetProperty("models").GetArrayLength().ShouldBe(10);
         badIri.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         (await badIri.Content.ReadFromJsonAsync<JsonElement>(Token)).GetProperty("title").GetString()!.ShouldContain("ends with / or #");
         badFormat.StatusCode.ShouldBe(HttpStatusCode.BadRequest);

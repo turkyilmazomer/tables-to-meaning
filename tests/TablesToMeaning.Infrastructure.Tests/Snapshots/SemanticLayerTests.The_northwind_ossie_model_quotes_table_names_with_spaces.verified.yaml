@@ -1,0 +1,586 @@
+﻿version: "0.3.0.dev0"
+name: northwind
+description: "Semantic model of northwind, exported from Tables to Meaning."
+ai_context:
+  instructions: Use the metrics as they are defined here instead of writing your own formula.
+datasets:
+  - name: product_category
+    source: northwind.main.Categories
+    primary_key: [CategoryID]
+    description: "A group of related products, such as Beverages or Seafood."
+    ai_context:
+      synonyms: ["Product Category", Category]
+    fields:
+      - name: CategoryID
+        expression:
+          sql: CategoryID
+        datatype: Integer
+      - name: CategoryName
+        expression:
+          sql: CategoryName
+        datatype: String
+      - name: Description
+        expression:
+          sql: Description
+        datatype: String
+      - name: Picture
+        expression:
+          sql: Picture
+        datatype: Opaque
+  - name: customer_customer_demo
+    source: northwind.main.CustomerCustomerDemo
+    primary_key: [CustomerID, CustomerTypeID]
+    ai_context:
+      instructions: "Link table: Customer hasCustomerType Customer Type (many to many)."
+    fields:
+      - name: CustomerID
+        expression:
+          sql: CustomerID
+        datatype: String
+      - name: CustomerTypeID
+        expression:
+          sql: CustomerTypeID
+        datatype: String
+  - name: customer_type
+    source: northwind.main.CustomerDemographics
+    primary_key: [CustomerTypeID]
+    description: A segment that customers can be assigned to.
+    ai_context:
+      synonyms: ["Customer Type", "Customer segment", Demographic]
+    fields:
+      - name: CustomerTypeID
+        expression:
+          sql: CustomerTypeID
+        datatype: String
+      - name: CustomerDesc
+        expression:
+          sql: CustomerDesc
+        datatype: String
+  - name: customer
+    source: northwind.main.Customers
+    primary_key: [CustomerID]
+    description: A company that buys products from Northwind.
+    ai_context:
+      synonyms: [Customer, Client, Account]
+    fields:
+      - name: CustomerID
+        expression:
+          sql: CustomerID
+        datatype: String
+      - name: CompanyName
+        expression:
+          sql: CompanyName
+        datatype: String
+      - name: ContactName
+        expression:
+          sql: ContactName
+        datatype: String
+      - name: ContactTitle
+        expression:
+          sql: ContactTitle
+        datatype: String
+      - name: Address
+        expression:
+          sql: Address
+        datatype: String
+      - name: City
+        expression:
+          sql: City
+        datatype: String
+      - name: Region
+        expression:
+          sql: Region
+        datatype: String
+      - name: PostalCode
+        expression:
+          sql: PostalCode
+        datatype: String
+      - name: Country
+        expression:
+          sql: Country
+        datatype: String
+      - name: Phone
+        expression:
+          sql: Phone
+        datatype: String
+      - name: Fax
+        expression:
+          sql: Fax
+        datatype: String
+  - name: employee_territories
+    source: northwind.main.EmployeeTerritories
+    primary_key: [EmployeeID, TerritoryID]
+    ai_context:
+      instructions: "Link table: Employee covers Sales Territory (many to many)."
+    fields:
+      - name: EmployeeID
+        expression:
+          sql: EmployeeID
+        datatype: Integer
+      - name: TerritoryID
+        expression:
+          sql: TerritoryID
+        datatype: String
+  - name: employee
+    source: northwind.main.Employees
+    primary_key: [EmployeeID]
+    description: A Northwind staff member who handles orders and covers sales territories.
+    ai_context:
+      synonyms: [Employee, "Sales rep", "Staff member"]
+    fields:
+      - name: EmployeeID
+        expression:
+          sql: EmployeeID
+        datatype: Integer
+      - name: LastName
+        expression:
+          sql: LastName
+        datatype: String
+      - name: FirstName
+        expression:
+          sql: FirstName
+        datatype: String
+      - name: Title
+        expression:
+          sql: Title
+        datatype: String
+      - name: TitleOfCourtesy
+        expression:
+          sql: TitleOfCourtesy
+        datatype: String
+      - name: BirthDate
+        expression:
+          sql: BirthDate
+        datatype: Date
+      - name: HireDate
+        expression:
+          sql: HireDate
+        datatype: Date
+      - name: Address
+        expression:
+          sql: Address
+        datatype: String
+      - name: City
+        expression:
+          sql: City
+        datatype: String
+      - name: Region
+        expression:
+          sql: Region
+        datatype: String
+      - name: PostalCode
+        expression:
+          sql: PostalCode
+        datatype: String
+      - name: Country
+        expression:
+          sql: Country
+        datatype: String
+      - name: HomePhone
+        expression:
+          sql: HomePhone
+        datatype: String
+      - name: Extension
+        expression:
+          sql: Extension
+        datatype: String
+      - name: Photo
+        expression:
+          sql: Photo
+        datatype: Opaque
+      - name: Notes
+        expression:
+          sql: Notes
+        datatype: String
+      - name: ReportsTo
+        expression:
+          sql: ReportsTo
+        datatype: Integer
+      - name: PhotoPath
+        expression:
+          sql: PhotoPath
+        datatype: String
+  - name: order_line
+    source: "northwind.main.\"Order Details\""
+    primary_key: [OrderID, ProductID]
+    description: "One product on an order, with its quantity, unit price and discount."
+    ai_context:
+      synonyms: ["Order Line", "Line item", "Order detail"]
+    fields:
+      - name: OrderID
+        expression:
+          sql: OrderID
+        datatype: Integer
+      - name: ProductID
+        expression:
+          sql: ProductID
+        datatype: Integer
+      - name: UnitPrice
+        expression:
+          sql: UnitPrice
+        datatype: Decimal
+      - name: Quantity
+        expression:
+          sql: Quantity
+        datatype: Integer
+      - name: Discount
+        expression:
+          sql: Discount
+        datatype: Float
+  - name: order
+    source: northwind.main.Orders
+    primary_key: [OrderID]
+    description: "A customer's purchase, with order, required and shipped dates."
+    ai_context:
+      synonyms: [Order, Purchase, Sale]
+    fields:
+      - name: OrderID
+        expression:
+          sql: OrderID
+        datatype: Integer
+      - name: CustomerID
+        expression:
+          sql: CustomerID
+        datatype: String
+      - name: EmployeeID
+        expression:
+          sql: EmployeeID
+        datatype: Integer
+      - name: OrderDate
+        expression:
+          sql: OrderDate
+        datatype: DateTime
+      - name: RequiredDate
+        expression:
+          sql: RequiredDate
+        datatype: DateTime
+      - name: ShippedDate
+        expression:
+          sql: ShippedDate
+        datatype: DateTime
+      - name: ShipVia
+        expression:
+          sql: ShipVia
+        datatype: Integer
+      - name: Freight
+        expression:
+          sql: Freight
+        datatype: Decimal
+      - name: ShipName
+        expression:
+          sql: ShipName
+        datatype: String
+      - name: ShipAddress
+        expression:
+          sql: ShipAddress
+        datatype: String
+      - name: ShipCity
+        expression:
+          sql: ShipCity
+        datatype: String
+      - name: ShipRegion
+        expression:
+          sql: ShipRegion
+        datatype: String
+      - name: ShipPostalCode
+        expression:
+          sql: ShipPostalCode
+        datatype: String
+      - name: ShipCountry
+        expression:
+          sql: ShipCountry
+        datatype: String
+  - name: product
+    source: northwind.main.Products
+    primary_key: [ProductID]
+    description: An item Northwind sells.
+    ai_context:
+      synonyms: [Product, Item]
+    fields:
+      - name: ProductID
+        expression:
+          sql: ProductID
+        datatype: Integer
+      - name: ProductName
+        expression:
+          sql: ProductName
+        datatype: String
+      - name: SupplierID
+        expression:
+          sql: SupplierID
+        datatype: Integer
+      - name: CategoryID
+        expression:
+          sql: CategoryID
+        datatype: Integer
+      - name: QuantityPerUnit
+        expression:
+          sql: QuantityPerUnit
+        datatype: String
+      - name: UnitPrice
+        expression:
+          sql: UnitPrice
+        datatype: Decimal
+      - name: UnitsInStock
+        expression:
+          sql: UnitsInStock
+        datatype: Integer
+      - name: UnitsOnOrder
+        expression:
+          sql: UnitsOnOrder
+        datatype: Integer
+      - name: ReorderLevel
+        expression:
+          sql: ReorderLevel
+        datatype: Integer
+      - name: Discontinued
+        expression:
+          sql: Discontinued
+        datatype: String
+  - name: region
+    source: northwind.main.Regions
+    primary_key: [RegionID]
+    description: A sales region that groups territories.
+    ai_context:
+      synonyms: [Region, "Sales region"]
+    fields:
+      - name: RegionID
+        expression:
+          sql: RegionID
+        datatype: Integer
+      - name: RegionDescription
+        expression:
+          sql: RegionDescription
+        datatype: String
+  - name: shipper
+    source: northwind.main.Shippers
+    primary_key: [ShipperID]
+    description: A delivery company that ships orders.
+    ai_context:
+      synonyms: [Shipper, Carrier, "Shipping company"]
+    fields:
+      - name: ShipperID
+        expression:
+          sql: ShipperID
+        datatype: Integer
+      - name: CompanyName
+        expression:
+          sql: CompanyName
+        datatype: String
+      - name: Phone
+        expression:
+          sql: Phone
+        datatype: String
+  - name: supplier
+    source: northwind.main.Suppliers
+    primary_key: [SupplierID]
+    description: A company that supplies products to Northwind.
+    ai_context:
+      synonyms: [Supplier, Vendor]
+    fields:
+      - name: SupplierID
+        expression:
+          sql: SupplierID
+        datatype: Integer
+      - name: CompanyName
+        expression:
+          sql: CompanyName
+        datatype: String
+      - name: ContactName
+        expression:
+          sql: ContactName
+        datatype: String
+      - name: ContactTitle
+        expression:
+          sql: ContactTitle
+        datatype: String
+      - name: Address
+        expression:
+          sql: Address
+        datatype: String
+      - name: City
+        expression:
+          sql: City
+        datatype: String
+      - name: Region
+        expression:
+          sql: Region
+        datatype: String
+      - name: PostalCode
+        expression:
+          sql: PostalCode
+        datatype: String
+      - name: Country
+        expression:
+          sql: Country
+        datatype: String
+      - name: Phone
+        expression:
+          sql: Phone
+        datatype: String
+      - name: Fax
+        expression:
+          sql: Fax
+        datatype: String
+      - name: HomePage
+        expression:
+          sql: HomePage
+        datatype: String
+  - name: sales_territory
+    source: northwind.main.Territories
+    primary_key: [TerritoryID]
+    description: A geographic area assigned to sales employees.
+    ai_context:
+      synonyms: ["Sales Territory", Territory]
+    fields:
+      - name: TerritoryID
+        expression:
+          sql: TerritoryID
+        datatype: String
+      - name: TerritoryDescription
+        expression:
+          sql: TerritoryDescription
+        datatype: String
+      - name: RegionID
+        expression:
+          sql: RegionID
+        datatype: Integer
+relationships:
+  - name: customer_customer_demo_customer_id_ref
+    from: customer_customer_demo
+    to: customer
+    from_columns: [CustomerID]
+    to_columns: [CustomerID]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: customer_customer_demo references customer.
+  - name: customer_customer_demo_customer_type_id_ref
+    from: customer_customer_demo
+    to: customer_type
+    from_columns: [CustomerTypeID]
+    to_columns: [CustomerTypeID]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: customer_customer_demo references customer_type.
+  - name: employee_territories_employee_id_ref
+    from: employee_territories
+    to: employee
+    from_columns: [EmployeeID]
+    to_columns: [EmployeeID]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: employee_territories references employee.
+  - name: employee_territories_territory_id_ref
+    from: employee_territories
+    to: sales_territory
+    from_columns: [TerritoryID]
+    to_columns: [TerritoryID]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: employee_territories references sales_territory.
+  - name: employee_reports_to
+    from: employee
+    to: employee
+    from_columns: [ReportsTo]
+    to_columns: [EmployeeID]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: "Employee reportsTo Employee. This is the direct link only; follow it repeatedly with a recursive query for the whole chain."
+  - name: order_line_part_of_order
+    from: order_line
+    to: order
+    from_columns: [OrderID]
+    to_columns: [OrderID]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: Order Line partOfOrder Order.
+  - name: order_line_for_product
+    from: order_line
+    to: product
+    from_columns: [ProductID]
+    to_columns: [ProductID]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: Order Line forProduct Product.
+  - name: order_placed_by
+    from: order
+    to: customer
+    from_columns: [CustomerID]
+    to_columns: [CustomerID]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: Order placedBy Customer.
+  - name: order_taken_by
+    from: order
+    to: employee
+    from_columns: [EmployeeID]
+    to_columns: [EmployeeID]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: Order takenBy Employee.
+  - name: order_shipped_via
+    from: order
+    to: shipper
+    from_columns: [ShipVia]
+    to_columns: [ShipperID]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: Order shippedVia Shipper.
+  - name: product_in_category
+    from: product
+    to: product_category
+    from_columns: [CategoryID]
+    to_columns: [CategoryID]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: Product inCategory Product Category.
+  - name: product_supplied_by
+    from: product
+    to: supplier
+    from_columns: [SupplierID]
+    to_columns: [SupplierID]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: Product suppliedBy Supplier.
+  - name: sales_territory_in_region
+    from: sales_territory
+    to: region
+    from_columns: [RegionID]
+    to_columns: [RegionID]
+    cardinality: ManyToOne
+    ai_context:
+      instructions: Sales Territory inRegion Region.
+metrics:
+  - name: revenue
+    expression:
+      sql: SUM(order_line.UnitPrice * order_line.Quantity * (1 - order_line.Discount))
+    display_name: Net Revenue
+    description: Money earned from orders after discounts.
+    datatype: Float
+    nonportable_extensions:
+      - vendor_name: TABLES_TO_MEANING
+        data:
+          grain: order_line
+          format: Currency
+  - name: units_sold
+    expression:
+      sql: SUM(order_line.Quantity)
+    display_name: Units Sold
+    description: Number of product units ordered.
+    datatype: Float
+    nonportable_extensions:
+      - vendor_name: TABLES_TO_MEANING
+        data:
+          grain: order_line
+          format: Number
+  - name: average_order_value
+    expression:
+      sql: SUM(order_line.UnitPrice * order_line.Quantity * (1 - order_line.Discount)) / COUNT(DISTINCT order_line.OrderID)
+    display_name: Average Order Value
+    description: Average net revenue per order.
+    datatype: Float
+    nonportable_extensions:
+      - vendor_name: TABLES_TO_MEANING
+        data:
+          grain: order_line
+          format: Currency

@@ -45,6 +45,15 @@ adımın rehberinde bir **Perde arkası** bölümü var.
   birlikte dışa aktar; temel IRI'yi ve köken açıklamalarının kalıp kalmayacağını seç. OWL çıktıları ROBOT'un OWL 2 DL
   profil denetiminden geçer ve Protégé'de açılır ([nasıl denetlendiği](docs/operations.md#export-check), İngilizce).
 
+## Katmanlar: NVIDIA Auto Ontology, Wren AI ve Apache Ossie
+
+Ontolojin [Apache Ossie](https://ossie.apache.org/) (Apache kuluçka projesi) modeli olarak da dışa aktarılır;
+[NVIDIA Auto Ontology](https://github.com/NVIDIA/auto-ontology) bu biçimi içe aktarır. [Wren AI](https://github.com/Canner/WrenAI)
+için de ayrı bir model üretilir. [Katmanlar sayfası](https://ontology.omerturkyilmaz.com/layers) ham şemayı, OWL
+ontolojisini ve bu dosyaları yan yana koyar; her kavramın, ilişkinin ve metriğin nerede ne kadar korunduğunu gösterir:
+zincirler ve değere göre sınıflar yalnızca OWL'da, hesaplanabilen metrikler ise diğerlerinde kalır.
+[Nasıl çalışır, dosyalar nasıl yüklenir](docs/layers.md) (İngilizce).
+
 ## Diller
 
 Arayüz İngilizce ve Türkçedir: tarayıcının dilini izler, başlıktaki seçim de tercihini hatırlar. Örneklerin rehber
@@ -206,6 +215,7 @@ Bu proje ise veriden başlar:
 | [docs/how-it-works.tr.md](docs/how-it-works.tr.md) | Her adımın arkasında ne olduğu, diyagramlarla |
 | [docs/architecture.md](docs/architecture.md) | Kodun nasıl düzenlendiği ve bir oturumun içinden nasıl aktığı (İngilizce) |
 | [docs/operations.md](docs/operations.md) | Ayarlar, barındırma (Docker, Railway), ontoloji IRI'leri, yük ve dışa aktarma denetimleri (İngilizce) |
+| [docs/layers.md](docs/layers.md) | NVIDIA Auto Ontology, Wren AI ve Apache Ossie için dışa aktarma; her birinin neyi koruduğu (İngilizce) |
 | [docs/llm-providers.md](docs/llm-providers.md) | Model sağlayıcıları, neyin gönderildiği, örnek önerilerinin önceden hesaplanması (İngilizce) |
 | [docs/knowledge-graph.md](docs/knowledge-graph.md) | Metrikler, eşleme, çıkarım kuralları, SHACL (İngilizce) |
 | [docs/querying.md](docs/querying.md) | Sorular, ontolojili / ontolojisiz karşılaştırma, bir kararı değiştirmek (6. adım), kotalar (İngilizce) |

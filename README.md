@@ -40,6 +40,14 @@ an R2RML mapping, the materialized triples, rule-based inferences you can ask "W
   SHACL shapes; choose the base IRI and whether to keep provenance annotations. The OWL exports pass ROBOT's OWL 2 DL
   profile check and open in Protégé ([how it is checked](docs/operations.md#export-check)).
 
+## Layers: NVIDIA Auto Ontology, Wren AI and Apache Ossie
+
+Your ontology also exports as an [Apache Ossie](https://ossie.apache.org/) (incubating) model, the format
+[NVIDIA Auto Ontology](https://github.com/NVIDIA/auto-ontology) imports, and as a [Wren AI](https://github.com/Canner/WrenAI)
+model. The [layers page](https://ontology.omerturkyilmaz.com/layers) puts the raw schema, the OWL ontology and these
+files side by side and shows what each keeps of every concept, relationship and metric: chains and classes by value
+survive only in OWL, while calculated metrics survive in the others. [How it works and how to load the files](docs/layers.md).
+
 ## Languages
 
 The interface is in English and Turkish: it follows the browser's language, and the switch in the header remembers a
@@ -202,6 +210,7 @@ This project starts from data instead:
 | [docs/how-it-works.md](docs/how-it-works.md) | What happens behind each step, with diagrams ([Türkçe](docs/how-it-works.tr.md)) |
 | [docs/architecture.md](docs/architecture.md) | How the code is organised and how a session flows through it |
 | [docs/operations.md](docs/operations.md) | Configuration, hosting (Docker, Railway), ontology IRIs, load and export checks |
+| [docs/layers.md](docs/layers.md) | Exports for NVIDIA Auto Ontology, Wren AI and Apache Ossie, and what each keeps |
 | [docs/llm-providers.md](docs/llm-providers.md) | Model providers, what is sent, precomputing sample suggestions |
 | [docs/knowledge-graph.md](docs/knowledge-graph.md) | Metrics, mapping, reasoning rules, SHACL |
 | [docs/querying.md](docs/querying.md) | Questions, ablation, Break it, quotas |

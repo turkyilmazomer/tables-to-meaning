@@ -34,6 +34,8 @@ describe('Landing page and routes', () => {
     for (const id of ['chinook', 'northwind', 'aero']) {
       expect(screen.getByRole('link', { name: new RegExp(`^${id}`, 'i') })).toHaveAttribute('href', `/app?sample=${id}`);
     }
+    expect(screen.getByRole('heading', { level: 2, name: 'What percentage of flight legs departed on time?' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^NVIDIA Auto Ontology/ })).toHaveAttribute('href', '/layers?sample=aero&layer=nvidia');
     expect(screen.getByRole('heading', { level: 2, name: 'Explore a sample database' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Work with your own SQLite database' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'See a finished example' })).toHaveAttribute('href', '/example');

@@ -32,4 +32,16 @@ describe('ExportPanel', () => {
     expect(screen.getByRole('link', { name: 'Download' }).getAttribute('href')).toContain('artifact=shapes');
     expect(screen.queryByLabelText(/Include provenance annotations/)).not.toBeInTheDocument();
   });
+
+  it('offers the models for other tools without the RDF options', async () => {
+    render(<ExportPanel sessionId="s1" baseIri="https://example.org/x/" mappingAvailable />);
+
+    await userEvent.selectOptions(screen.getByLabelText('What'), 'ossie');
+    expect(screen.getByRole('link', { name: 'Download' })).toHaveAttribute('href', '/api/sessions/s1/export?artifact=ossie');
+    expect(screen.getByText(/Settings → Import \/ Export/)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Base IRI')).not.toBeInTheDocument();
+
+    await userEvent.selectOptions(screen.getByLabelText('What'), 'wren');
+    expect(screen.getByText(/copy the tables into DuckDB first/)).toBeInTheDocument();
+  });
 });

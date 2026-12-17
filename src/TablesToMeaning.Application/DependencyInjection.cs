@@ -4,6 +4,7 @@ using TablesToMeaning.Application.Agent;
 using TablesToMeaning.Application.Export;
 using TablesToMeaning.Application.Guided;
 using TablesToMeaning.Application.KnowledgeGraph;
+using TablesToMeaning.Application.Layers;
 using TablesToMeaning.Application.Llm;
 using TablesToMeaning.Application.Suggestions;
 using TablesToMeaning.Application.Pipeline;
@@ -51,6 +52,7 @@ public static class DependencyInjection
         services.AddScoped<CreateSessionFromSample>();
         services.AddScoped<CreateSessionFromUpload>();
         services.AddScoped<ExportService>();
+        services.AddSingleton<LayerService>();
         services.AddScoped<GetSessionSchema>();
         services.AddScoped<GetSessionOntology>();
         services.AddScoped<StreamSessionEvents>();

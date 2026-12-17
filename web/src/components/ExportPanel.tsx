@@ -1,10 +1,14 @@
 import { useState } from 'react';
 import { t } from '../i18n';
 
-type Artifact = 'ontology' | 'mapping' | 'shapes';
+type Artifact = 'ontology' | 'mapping' | 'shapes' | SemanticLayer;
+/** Models for other tools: one format each, names instead of IRIs. */
+type SemanticLayer = 'ossie' | 'wren';
 type Format = 'turtle' | 'rdfXml' | 'jsonLd';
 
-const artifacts: readonly Artifact[] = ['ontology', 'mapping', 'shapes'];
+const artifacts: readonly Artifact[] = ['ontology', 'mapping', 'shapes', 'ossie', 'wren'];
+const guideUrl = 'https://github.com/turkyilmazomer/tables-to-meaning/blob/main/docs/layers.md';
+const isSemanticLayer = (artifact: Artifact): artifact is SemanticLayer => artifact === 'ossie' || artifact === 'wren';
 const formats: readonly Format[] = ['turtle', 'rdfXml', 'jsonLd'];
 const baseIriPattern = /^https?:\/\/\S+[/#]$/;
 
@@ -12,18 +16,19 @@ interface ExportPanelProps {
   sessionId: string;
   /** The session's base IRI, offered as the default. */
   baseIri: string;
-  /** Step 3 is completed, so the mapping and the shapes exist. */
+  /** Step 3 is completed, so the mapping, the shapes and the models exist. */
   mappingAvailable: boolean;
 }
 
-/** Export of the ontology (Turtle, RDF/XML, JSON-LD), the R2RML mapping and the SHACL shapes. */
+/** Export of the ontology (Turtle, RDF/XML, JSON-LD), the R2RML mapping, the SHACL shapes, and the models for other tools. */
 export function ExportPanel({ sessionId, baseIri, mappingAvailable }: ExportPanelProps) {
   const [artifact, setArtifact] = useState<Artifact>('ontology');
   const [format, setFormat] = useState<Format>('rdfXml');
   const [iri, setIri] = useState(baseIri);
   const [provenance, setProvenance] = useState(false);
-  const valid = baseIriPattern.test(iri.trim());
-  const query = new URLSearchParams({ artifact, format, baseIri: iri.trim(), provenance: String(provenance) });
+  const layer = isSemanticLayer(artifact) ? artifact : null;
+  const valid = layer !== null || baseIriPattern.test(iri.trim());
+  const query = new URLSearchParams(layer ? { artifact } : { artifact, format, baseIri: iri.trim(), provenance: String(provenance) });
   const href = `/api/sessions/${encodeURIComponent(sessionId)}/export?${query.toString()}`;
 
   return (
@@ -48,31 +53,46 @@ export function ExportPanel({ sessionId, baseIri, mappingAvailable }: ExportPane
             ))}
           </select>
         </label>
-        <label className="answer-form__field">
-          {t('export.format')}
-          <select
-            value={format}
-            onChange={(event) => {
-              setFormat(event.target.value as Format);
-            }}
-          >
-            {formats.map((option) => (
-              <option key={option} value={option}>
-                {t(`export.format.${option}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="answer-form__field">
-          {t('export.baseIri')}
-          <input
-            value={iri}
-            aria-invalid={!valid}
-            onChange={(event) => {
-              setIri(event.target.value);
-            }}
-          />
-        </label>
+        {layer ? (
+          <p className="panel__hint">
+            {t(`export.hint.${layer}`)}{' '}
+            <a href={guideUrl} target="_blank" rel="noopener noreferrer">
+              {t('export.hint.guide')}
+            </a>
+            {' · '}
+            <a href="/layers" target="_blank" rel="noopener noreferrer">
+              {t('export.hint.compare')}
+            </a>
+          </p>
+        ) : (
+          <>
+            <label className="answer-form__field">
+              {t('export.format')}
+              <select
+                value={format}
+                onChange={(event) => {
+                  setFormat(event.target.value as Format);
+                }}
+              >
+                {formats.map((option) => (
+                  <option key={option} value={option}>
+                    {t(`export.format.${option}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="answer-form__field">
+              {t('export.baseIri')}
+              <input
+                value={iri}
+                aria-invalid={!valid}
+                onChange={(event) => {
+                  setIri(event.target.value);
+                }}
+              />
+            </label>
+          </>
+        )}
         {!valid && <p className="decision-card__error">{t('export.baseIriInvalid')}</p>}
         {artifact === 'ontology' && (
           <label className="answer-form__choice">

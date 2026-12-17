@@ -1,11 +1,13 @@
 import { useState, type ReactNode, type SyntheticEvent } from 'react';
 import { guidedSteps, type GuidedStep } from '../api/guided';
 import { t, type MessageKey } from '../i18n';
+import { AnswerDuel } from './AnswerDuel';
 import { AssistantConnect, CopyRow } from './AssistantConnect';
 import { assistantGuideUrl } from './AssistantPanel';
 import { BrandMark } from './BrandMark';
 import { Icon, type IconName } from './Icon';
 import { LanguageSwitch } from './LanguageSwitch';
+import { SiteHeader } from './SiteHeader';
 import { ThemeSwitch } from './ThemeSwitch';
 
 const repositoryUrl = 'https://github.com/turkyilmazomer/tables-to-meaning';
@@ -66,6 +68,9 @@ const flowIcons: Readonly<Record<(typeof assistantFlow)[number], IconName>> = { 
 const assistantCan = ['ask', 'build'] as const;
 const canIcons: Readonly<Record<(typeof assistantCan)[number], IconName>> = { ask: 'search', build: 'wand' };
 
+/** The layers shown on the start page, each opening its file on the layers page. */
+const layers = ['owl', 'ossie', 'nvidia', 'wren'] as const;
+
 /** What working with your own database involves. */
 const buildFacts: readonly MessageKey[] = ['landing.build.limits', 'landing.build.export', 'landing.build.privacy'];
 
@@ -113,34 +118,29 @@ function Section({ title, id, anchor, tone, children }: { title: MessageKey; id:
 }
 
 /**
- * The start page: what the app does, the samples to open straight away, your own database, the six steps, and trying
+ * The start page: one question with two answers (why definitions matter), what the app does, the samples to open straight away, your own database, the
+ * layers other tools read, the six steps, and trying
  * the ontology with an AI assistant over MCP. Plain statements, no slogans.
  */
 export function LandingPage({ onUpload }: { onUpload: (file: File) => void }) {
   const expired = new URLSearchParams(window.location.search).has('expired');
   return (
     <div className="landing">
-      <header className="landing__header">
-        <a className="landing__brand" href="/">
-          <BrandMark size={24} />
-          {t('app.title')}
-        </a>
-        <div className="landing__actions">
-          <LanguageSwitch />
-          <ThemeSwitch />
-        </div>
-      </header>
+      <SiteHeader />
       <main className="landing__main">
         <section className="landing__hero">
-          <div className="landing__inner">
-            {expired && (
-              <p role="alert" className="landing__notice">
-                {t('session.expired')}
-              </p>
-            )}
-            <h1 className="landing__title">{t('landing.title')}</h1>
-            <p className="landing__lead">{t('landing.lead')}</p>
-            <p className="landing__note">{t('landing.note')}</p>
+          <div className="landing__inner landing__opening">
+            <div>
+              {expired && (
+                <p role="alert" className="landing__notice">
+                  {t('session.expired')}
+                </p>
+              )}
+              <h1 className="landing__title">{t('landing.title')}</h1>
+              <p className="landing__lead">{t('landing.lead')}</p>
+              <p className="landing__note">{t('landing.note')}</p>
+            </div>
+            <AnswerDuel />
           </div>
         </section>
         <Section title="landing.samplesTitle" id="landing-samples-title" anchor="start">
@@ -173,7 +173,26 @@ export function LandingPage({ onUpload }: { onUpload: (file: File) => void }) {
             <UploadForm onUpload={onUpload} />
           </div>
         </Section>
-        <Section title="landing.stepsTitle" id="landing-steps-title">
+        <Section title="landing.layers.title" id="landing-layers-title">
+          <div className="landing__intro">
+            <p className="landing__text">{t('landing.layers.text')}</p>
+            <a className="landing__link" href="/layers">
+              {t('landing.layers.cta')}
+              <Icon name="arrow" size={14} />
+            </a>
+          </div>
+          <ul className="landing-layers">
+            {layers.map((layer) => (
+              <li key={layer}>
+                <a className="landing-layer" href={`/layers?sample=aero&layer=${layer}`}>
+                  <strong className="landing-layer__name">{t(`layers.name.${layer}`)}</strong>
+                  <span className="landing-layer__text">{t(`layers.about.${layer}`)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Section>
+        <Section title="landing.stepsTitle" id="landing-steps-title" tone="tint">
           <p className="landing__text">{t('landing.stepsLead')}</p>
           <ol className="landing__steps">
             {guidedSteps.map((step, index) => (
@@ -248,6 +267,7 @@ export function LandingPage({ onUpload }: { onUpload: (file: File) => void }) {
         </span>
         <nav className="landing__footer-links">
           <a href="/example">{t('landing.exampleOpen')}</a>
+          <a href="/layers">{t('landing.layers.cta')}</a>
           <a href={`${repositoryUrl}#readme`} target="_blank" rel="noopener noreferrer">
             {t('landing.howItWorks')}
           </a>

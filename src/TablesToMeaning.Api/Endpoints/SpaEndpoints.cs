@@ -11,8 +11,8 @@ public static class SpaEndpoints
     /// <summary>The page a browser gets for an unknown address.</summary>
     private const string NotFoundFile = "404.html";
 
-    /// <summary>The client-side routes: the start page, the workspace, the example and an agent's watch page.</summary>
-    private static readonly string[] Pages = ["/", "/app", "/example", "/watch/{watchId}"];
+    /// <summary>The client-side routes: the start page, the workspace, the example, the layers and an agent's watch page.</summary>
+    private static readonly string[] Pages = ["/", "/app", "/example", "/layers", "/watch/{watchId}"];
 
     /// <summary>Maps the app's pages to <c>index.html</c>, <c>/vocab</c> to its documentation and the rest to 404.</summary>
     /// <param name="endpoints">The endpoint route builder.</param>
