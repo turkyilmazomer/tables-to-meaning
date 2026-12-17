@@ -79,9 +79,9 @@ internal sealed class SemanticModelWriter : ISemanticModelWriter
             .Entry("source", dataset.Source)
             .Texts("primary_key", dataset.PrimaryKey)
             .Entry("description", dataset.Description);
-        if (dataset.Synonyms.Count > 0 || dataset.Instructions is not null)
+        if (dataset.Synonyms.Count > 0)
         {
-            yaml.Map("ai_context", context => context.Entry("instructions", dataset.Instructions).Texts("synonyms", dataset.Synonyms));
+            yaml.Map("ai_context", context => context.Texts("synonyms", dataset.Synonyms));
         }
 
         yaml.Items("fields", dataset.Fields, Field);

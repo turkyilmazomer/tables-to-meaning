@@ -86,9 +86,23 @@ public sealed class SemanticLayerTests
         Cell("FLT_LEG", LayerKind.Nvidia).Reason.ShouldBe("synonymsDropped");
 
         // Two relationships from a flight to an airport: NVIDIA's importer keeps one join path.
-        new[] { Cell("FLT.departsFrom", LayerKind.Nvidia).Reason, Cell("FLT.arrivesAt", LayerKind.Nvidia).Reason }.Order(StringComparer.Ordinal).ShouldBe(["join", "secondJoin"]);
+        new[] { Cell("FLT.departsFrom", LayerKind.Nvidia).Reason, Cell("FLT.arrivesAt", LayerKind.Nvidia).Reason }.Order(StringComparer.Ordinal).ShouldBe(["secondJoin", "unnamedJoin"]);
 
         LayerCell Cell(string id, LayerKind layer) => elements.Single(element => element.Id == id).Layers[layer];
+    }
+
+    [Theory]
+    [InlineData("northwind", "Customers", "tableOnly")]
+    [InlineData("northwind", "Categories", "codeName")]
+    [InlineData("northwind", "Order Details", "codeName")]
+    [InlineData("chinook", "InvoiceLine", "tableOnly")]
+    [InlineData("chinook", "MediaType", "codeName")]
+    [InlineData("aero", "FLT_LEG", "codeName")]
+    public async Task A_table_name_counts_as_readable_when_it_spells_the_concept(string sample, string table, string reason)
+    {
+        var (_, _, _, elements) = await BuildAsync(sample);
+
+        elements.Single(element => element.Source == table && element.Kind is LayerElementKind.Concept or LayerElementKind.ValueList).Layers[LayerKind.Schema].Reason.ShouldBe(reason);
     }
 
     [Fact]

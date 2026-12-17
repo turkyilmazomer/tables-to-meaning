@@ -97,8 +97,7 @@ datasets:
   - name: crw_asg
     source: aero.main.CRW_ASG
     primary_key: [LEG_ID, EMP_NO]
-    ai_context:
-      instructions: "Link table: Flight Leg crewedBy Crew Member (many to many)."
+    description: "Link table: Flight Leg crewedBy Crew Member (many to many)."
     fields:
       - name: LEG_ID
         expression:

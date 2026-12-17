@@ -361,6 +361,7 @@ Amaç: ziyaretçi ontolojinin neden gerekli olduğunu ilk ekranda görsün; tan�
 - **Doğrulama:** Ossie dosyaları resmî JSON şemasından, Wren dosyaları kendi şemasından geçer; 9 onaylı metrik Wren CLI ile DuckDB'de aynı değeri verir. Ayrıntı ve denenmeyenler: [docs/layers.md](docs/layers.md).
 - **Yükleme:** ana sayfa artık çalışma alanının kodunu indirmez (ilk paket 143 → 119 KB gzip).
 - **Uygulanan varsayılanlar:** Ossie sürümü 0.3 taslağı (NVIDIA'nın okuduğu tek sürüm; yayımlanınca `OssieModel.Version` güncellenir). Wren bu sürümü sessizce eksik okuduğu için ona ayrı MDL dosyası.
+- **2.0.0 öncesi düzeltme (17 Aralık 2026):** sayfa içe aktarıcının kaynağıyla yeniden karşılaştırıldı. NVIDIA'nın birleştirmelerinin adı ve açıklaması yok; ilişkiler orada "kısmen" (`unnamedJoin`). Bağlantı tablosunun cümlesi Ossie'de `description` alanına taşındı, çünkü NVIDIA `ai_context` okumuyor. Tablo adı kavram adını tekil/çoğul ve boşluk farkıyla yazıyorsa (`Customers`, `InvoiceLine`) şema "okunur ad" sayılır. Tutulan birleştirme kaynaktaki gibi en çok kolonlu, eşitlikte ilk olan.
 
 ---
 

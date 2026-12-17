@@ -45,7 +45,7 @@ public sealed class InterchangeTests
         item.Source.ShouldBe("my_music.main.OrderLine");
         item.PrimaryKey.ShouldBe(["OrderId", "TrackId"]);
         item.Synonyms.ShouldBe(["Order Item", "Line"]);
-        Ossie.Datasets.Single(dataset => dataset.Name == "playlist_track").Instructions.ShouldBe("Link table: Playlist contains Track (many to many).");
+        Ossie.Datasets.Single(dataset => dataset.Name == "playlist_track").Description.ShouldBe("Link table: Playlist contains Track (many to many).");
         Ossie.Datasets.Single(dataset => dataset.Name == "orders").Fields.Single(field => field.Name == "PlacedAt").Datatype.ShouldBe("DateTime");
         Ossie.Datasets.Single(dataset => dataset.Name == "album").Fields.Single(field => field.Name == "Title").IsTime.ShouldBeTrue();
     }
@@ -92,9 +92,9 @@ public sealed class InterchangeTests
         var elements = LayerComparison.Build(MusicSchema.Schema, ontology, Ossie, Manifest);
 
         Reasons("OrderLine").ShouldBe(["codeName", "concept", "named", "synonymsDropped", "named"]);
-        Reasons("Album").ShouldBe(["tableOnly", "concept", "named", "named", "named"]);
+        Reasons("Album").ShouldBe(["tableOnly", "concept", "nameOnly", "nameOnly", "nameOnly"]);
         Reasons("Genre").ShouldBe(["tableOnly", "valueList", "listAsTable", "listAsTable", "listAsTable"]);
-        Reasons("OrderLine.partOf").ShouldBe(["declaredKey", "relationship", "join", "join", "join"]);
+        Reasons("OrderLine.partOf").ShouldBe(["declaredKey", "relationship", "join", "unnamedJoin", "join"]);
         Reasons("Playlist.contains").ShouldBe(["linkTable", "manyToMany", "twoJoins", "twoJoins", "twoJoins"]);
         Reasons("Employee.reportsToChain").ShouldBe(["noChain", "chain", "noChain", "noChain", "noChain"]);
         Reasons("TrackRock").ShouldBe(["noValueClass", "valueClass", "noValueClass", "noValueClass", "noValueClass"]);
@@ -104,6 +104,21 @@ public sealed class InterchangeTests
         Reasons("metric.broken").ShouldBe(["noMetric", "metricStored", "notPortable", "notPortable", "notPortable"]);
 
         IEnumerable<string> Reasons(string id) => elements.Single(element => element.Id == id).Layers.OrderBy(pair => pair.Key).Select(pair => pair.Value.Reason);
+    }
+
+    [Fact]
+    public void Nvidia_keeps_the_join_with_the_most_columns_between_two_tables()
+    {
+        string[] columns = ["OrderId", "TrackId"];
+        var wide = new ForeignKeyInfo(ForeignKeyInfo.CreateId("OrderLine", columns, "Orders", columns), "OrderLine", columns, "Orders", columns,
+            Provenance.Direct(new Evidence("declared-foreign-key", "declared")));
+        var schema = MusicSchema.Schema with { ForeignKeys = [.. MusicSchema.Schema.ForeignKeys, wide] };
+        var ontology = OntologyBuilder.Build(schema, State, BaseIri);
+
+        var elements = LayerComparison.Build(schema, ontology, OssieBuilder.Build(schema, [], State, ontology, "My Music"), MdlBuilder.Build(schema, State, ontology, "My Music"));
+
+        elements.Single(element => element.Source == wide.Id).Layers[LayerKind.Nvidia].Reason.ShouldBe("unnamedJoin");
+        elements.Single(element => element.Id == "OrderLine.partOf").Layers[LayerKind.Nvidia].Reason.ShouldBe("secondJoin");
     }
 
     [Theory]

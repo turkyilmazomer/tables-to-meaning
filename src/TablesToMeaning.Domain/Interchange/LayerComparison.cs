@@ -34,21 +34,42 @@ public static class LayerComparison
         var name = context.Names.Of(ontClass.SourceTable);
         var isList = ontClass.Role == TableRole.Enumeration;
         var table = CreateTable(ontClass.SourceTable);
-        var schemaCell = string.Equals(ontClass.Label, ontClass.SourceTable, StringComparison.OrdinalIgnoreCase)
+        var schemaCell = IsReadableName(ontClass.SourceTable, ontClass.Label)
             ? new LayerCell(LayerSupport.Partial, "tableOnly", table)
             : new LayerCell(LayerSupport.Partial, "codeName", table);
         var layers = isList
             ? Cells(schemaCell, "valueList", ontClass.Id, List(OssieName(name)), List(OssieName(name)), List(WrenName(name)))
-            : Cells(schemaCell, "concept", ontClass.Id, Kept("named", OssieName(name)), Imported(ontClass, name), Kept("named", WrenName(name)));
+            : Cells(schemaCell, "concept", ontClass.Id, Kept(Named(ontClass), OssieName(name)), Imported(ontClass, name), Kept(Named(ontClass), WrenName(name)));
         return new LayerElement(ontClass.Id, isList ? LayerElementKind.ValueList : LayerElementKind.Concept, ontClass.Label, ontClass.SourceTable, layers);
 
         static LayerCell List(string anchor) => new(LayerSupport.Partial, "listAsTable", anchor);
     }
 
     /// <summary>NVIDIA's importer reads a dataset's name and description, not its synonyms.</summary>
-    private static LayerCell Imported(OntClass ontClass, string name) => ontClass.Synonyms is { Count: > 0 }
+    private static LayerCell Imported(OntClass ontClass, string name) => HasSynonyms(ontClass)
         ? new LayerCell(LayerSupport.Partial, "synonymsDropped", OssieName(name))
-        : Kept("named", OssieName(name));
+        : Kept(Named(ontClass), OssieName(name));
+
+    private static string Named(OntClass ontClass) => HasSynonyms(ontClass) ? "named" : "nameOnly";
+
+    private static bool HasSynonyms(OntClass ontClass) => ontClass.Synonyms is { Count: > 0 };
+
+    /// <summary>Whether the table's own name already reads as the label: <c>Customers</c> or <c>InvoiceLine</c> for
+    /// <c>Customer</c> and <c>Invoice Line</c>, but not <c>FLT_LEG</c> for <c>Flight Leg</c>.</summary>
+    private static bool IsReadableName(string table, string label) => Singular(Letters(table)) == Singular(Letters(label));
+
+    private static string Letters(string name) => new([.. name.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant)]);
+
+    private static string Singular(string word)
+    {
+        const string Ies = "ies";
+        if (word.EndsWith(Ies, StringComparison.Ordinal))
+        {
+            return string.Concat(word.AsSpan(0, word.Length - Ies.Length), "y");
+        }
+
+        return word.EndsWith('s') && !word.EndsWith("ss", StringComparison.Ordinal) ? word[..^1] : word;
+    }
 
     private static LayerElement? Relationship(OntObjectProperty property, Context context)
     {
@@ -72,17 +93,22 @@ public static class LayerComparison
 
         var join = context.Names.Of(foreignKey);
         var schemaCell = foreignKey.IsInferred ? Lost("undeclared") : new LayerCell(LayerSupport.Partial, "declaredKey", CreateTable(foreignKey.FromTable));
-        var nvidia = IsFirstJoin(foreignKey, context.Schema) ? Kept("join", OssieName(join)) : new LayerCell(LayerSupport.Partial, "secondJoin", OssieName(join));
+        // NVIDIA's joins and foreign keys have no name or description: the join arrives, what it means does not.
+        var nvidia = new LayerCell(LayerSupport.Partial, IsKeptJoin(foreignKey, context.Schema) ? "unnamedJoin" : "secondJoin", OssieName(join));
         return new LayerElement(property.Id, LayerElementKind.Relationship, property.Label, foreignKey.Id,
             Cells(schemaCell, "relationship", property.Id, Kept("join", OssieName(join)), nvidia, Kept("join", WrenName(join))));
     }
 
-    /// <summary>NVIDIA's importer keeps every foreign key but one join path between the same two tables, the first it reads.</summary>
-    private static bool IsFirstJoin(ForeignKeyInfo foreignKey, SchemaModel schema) =>
+    /// <summary>
+    /// NVIDIA's importer keeps every foreign key but one join path between the same two tables: the one with the most
+    /// columns, the first in the file on a tie. The Ossie file lists relationships in foreign key id order.
+    /// </summary>
+    private static bool IsKeptJoin(ForeignKeyInfo foreignKey, SchemaModel schema) =>
         schema.ForeignKeys
             .Where(other => Same(other.FromTable, foreignKey.FromTable) && Same(other.ToTable, foreignKey.ToTable))
-            .Select(other => other.Id)
-            .Min(StringComparer.Ordinal) == foreignKey.Id;
+            .OrderByDescending(other => other.FromColumns.Count)
+            .ThenBy(other => other.Id, StringComparer.Ordinal)
+            .First().Id == foreignKey.Id;
 
     private static LayerElement ValueClass(OntValueClass valueClass) => new(valueClass.Id, LayerElementKind.ValueClass, valueClass.Label, valueClass.PropertyId,
         Cells(Lost("noValueClass"), "valueClass", valueClass.Id, Lost("noValueClass"), Lost("noValueClass"), Lost("noValueClass")));

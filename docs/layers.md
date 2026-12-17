@@ -25,7 +25,7 @@ Both files are produced by rules from your decisions. No model is called.
 |---|---|---|
 | Concept | Dataset named after the label (`Flight Leg` → `flight_leg`); label and other names in `ai_context.synonyms` | Model; label, description and other names in `properties.description` |
 | Relationship | Many-to-one relationship, `scheduled_flight_departs_from` | Relationship and a column that leads through it |
-| Many-to-many (link table) | The link table as a dataset with two joins, and a sentence | The same |
+| Many-to-many (link table) | The link table as a dataset with two joins; the relationship is a sentence in its `description` | The same |
 | Value list | An ordinary dataset | An ordinary model |
 | Chain (transitive) | Not expressible; the direct link carries a hint to use a recursive query | The same |
 | Class by value | Not expressible | Not expressible |
@@ -75,8 +75,10 @@ Checked on 16 and 17 December 2026, on all three samples:
 - The Wren files pass Wren's `mdl.schema.json` (commit `3655bb3`) and load in its engine. All nine certified metrics,
   run by Wren's CLI (0.18.1) on DuckDB copies of the samples, return the values certified in the app.
 - The NVIDIA column is derived from the rules of its importer (repository commit `48dd493` and the Ossie converter it
-  pins): other names are not read, every foreign key is kept but only one join path between the same two tables, and a
-  metric over several tables needs `table_refs`. A hand-written Ossie file for Aero with the same constructs passed
+  pins): it reads a dataset's name and description but no `ai_context`, so other names are lost; its joins and foreign
+  keys have no name or description, so a relationship arrives as a join without its name or the sentence that says what
+  it means; every foreign key is kept but only one join path between the same two tables (the one with the most columns,
+  the first in the file on a tie); a metric becomes a saved SQL query, and one over several tables needs `table_refs`. A hand-written Ossie file for Aero with the same constructs passed
   that importer's parser offline.
 
 Not checked: the generated files have not been imported into a running NVIDIA Auto Ontology, and no tool's answers were

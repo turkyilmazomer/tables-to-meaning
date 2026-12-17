@@ -48,9 +48,9 @@ public static partial class OssieBuilder
             context.Names.Of(table.Name),
             string.Join('.', new[] { LayerNames.Snake(database), SqliteSchema, table.Name }.Select(SqlIdentifier.QuoteIfNeeded)),
             [.. table.GetPrimaryKey().Select(column => column.Name)],
-            ontClass?.Description,
+            // A link table's relationship goes into the description: importers that read nothing else still keep it.
+            ontClass is null ? LayerTexts.Link(table.Name, context.Ontology) : ontClass.Description,
             ontClass is null ? [] : [.. (ontClass.Synonyms ?? []).Prepend(ontClass.Label).Distinct(StringComparer.OrdinalIgnoreCase)],
-            LayerTexts.Link(table.Name, context.Ontology),
             [.. table.Columns.Select(column => Field(column, profile, Label(context.Ontology, table.Name, column.Name)))]);
     }
 

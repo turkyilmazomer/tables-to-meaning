@@ -23,9 +23,8 @@ public sealed record OssieModel(
 /// <param name="Name">Name.</param>
 /// <param name="Source">The table as <c>database.schema.table</c>, parts quoted when needed.</param>
 /// <param name="PrimaryKey">Field names of the primary key (empty when the table has none).</param>
-/// <param name="Description">Description, if any.</param>
+/// <param name="Description">Description, if any; for a link table, the sentence that says which relationship it holds.</param>
 /// <param name="Synonyms">The business label and the other names.</param>
-/// <param name="Instructions">How a link table reads, for AI tools.</param>
 /// <param name="Fields">Fields.</param>
 public sealed record OssieDataset(
     string Name,
@@ -33,7 +32,6 @@ public sealed record OssieDataset(
     IReadOnlyList<string> PrimaryKey,
     string? Description,
     IReadOnlyList<string> Synonyms,
-    string? Instructions,
     IReadOnlyList<OssieField> Fields);
 
 /// <summary>A field: one column.</summary>

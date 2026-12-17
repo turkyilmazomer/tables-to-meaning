@@ -30,8 +30,7 @@ datasets:
   - name: customer_customer_demo
     source: northwind.main.CustomerCustomerDemo
     primary_key: [CustomerID, CustomerTypeID]
-    ai_context:
-      instructions: "Link table: Customer hasCustomerType Customer Type (many to many)."
+    description: "Link table: Customer hasCustomerType Customer Type (many to many)."
     fields:
       - name: CustomerID
         expression:
@@ -110,8 +109,7 @@ datasets:
   - name: employee_territories
     source: northwind.main.EmployeeTerritories
     primary_key: [EmployeeID, TerritoryID]
-    ai_context:
-      instructions: "Link table: Employee covers Sales Territory (many to many)."
+    description: "Link table: Employee covers Sales Territory (many to many)."
     fields:
       - name: EmployeeID
         expression:
