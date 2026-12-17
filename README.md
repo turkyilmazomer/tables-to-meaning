@@ -64,11 +64,11 @@ Every release is published as a Docker image for Intel/AMD and Apple Silicon/ARM
 needs no installation.
 
 ```bash
-docker run --rm -p 8080:8080 ghcr.io/turkyilmazomer/tables-to-meaning:1
+docker run --rm -p 8080:8080 ghcr.io/turkyilmazomer/tables-to-meaning:2
 # open http://localhost:8080
 ```
 
-`:1` is the newest 1.x release; use `:1.1.0` to pin one version or `:latest` for the newest. Sessions are kept inside
+`:2` is the newest 2.x release; use `:2.0.0` to pin one version or `:latest` for the newest. Sessions are kept inside
 the container and disappear when it stops; to keep them, add `-v ttm-sessions:/data -e Sessions__Root=/data/sessions`.
 
 ### Step by step, without developer tools
@@ -80,14 +80,14 @@ the container and disappear when it stops; to keep them, add `-v ttm-sessions:/d
 3. **Paste this line** and press Enter. The first time it downloads about 130 MB.
 
    ```bash
-   docker run --rm -p 8080:8080 ghcr.io/turkyilmazomer/tables-to-meaning:1
+   docker run --rm -p 8080:8080 ghcr.io/turkyilmazomer/tables-to-meaning:2
    ```
 
 4. **Open http://localhost:8080** in your browser when the terminal shows `Now listening on: http://[::]:8080`.
 5. **Pick a sample** and follow the steps. No API key is needed anywhere in the app. Ask your own questions with
    your AI assistant over MCP (see [Ask your AI assistant](#ask-your-ai-assistant)).
 6. **To stop**, go back to the terminal and press Ctrl+C. **To update** later, run
-   `docker pull ghcr.io/turkyilmazomer/tables-to-meaning:1` and start it again.
+   `docker pull ghcr.io/turkyilmazomer/tables-to-meaning:2` and start it again.
 
 If port 8080 is taken, change the first number: `-p 9090:8080`, then open http://localhost:9090.
 

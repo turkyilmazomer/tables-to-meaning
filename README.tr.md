@@ -69,11 +69,11 @@ Her sürüm, Intel/AMD ve Apple Silicon/ARM bilgisayarlar için bir Docker imaj�
 kurulum gerektirmez.
 
 ```bash
-docker run --rm -p 8080:8080 ghcr.io/turkyilmazomer/tables-to-meaning:1
+docker run --rm -p 8080:8080 ghcr.io/turkyilmazomer/tables-to-meaning:2
 # http://localhost:8080 adresini aç
 ```
 
-`:1` en yeni 1.x sürümüdür; tek bir sürüme sabitlemek için `:1.1.0`, en yenisi için `:latest` kullan. Oturumlar
+`:2` en yeni 2.x sürümüdür; tek bir sürüme sabitlemek için `:2.0.0`, en yenisi için `:latest` kullan. Oturumlar
 konteynerin içinde tutulur ve konteyner durunca kaybolur; saklamak için `-v ttm-sessions:/data -e Sessions__Root=/data/sessions`
 ekle.
 
@@ -86,14 +86,14 @@ ekle.
 3. **Bu satırı yapıştır** ve Enter'a bas. İlk seferde yaklaşık 130 MB indirir.
 
    ```bash
-   docker run --rm -p 8080:8080 ghcr.io/turkyilmazomer/tables-to-meaning:1
+   docker run --rm -p 8080:8080 ghcr.io/turkyilmazomer/tables-to-meaning:2
    ```
 
 4. Terminalde `Now listening on: http://[::]:8080` yazınca tarayıcında **http://localhost:8080** adresini aç.
 5. **Bir örnek seç** ve adımları izle. Uygulamanın hiçbir yerinde API anahtarı gerekmez. Kendi sorularını AI
    asistanınla MCP üzerinden sor ([Kendi AI asistanınla sor](#kendi-ai-asistaninla-sor)).
 6. **Durdurmak için** terminale dön ve Ctrl+C'ye bas. Daha sonra **güncellemek için**
-   `docker pull ghcr.io/turkyilmazomer/tables-to-meaning:1` çalıştır ve yeniden başlat.
+   `docker pull ghcr.io/turkyilmazomer/tables-to-meaning:2` çalıştır ve yeniden başlat.
 
 8080 portu doluysa ilk sayıyı değiştir: `-p 9090:8080`, sonra http://localhost:9090 adresini aç.
 
